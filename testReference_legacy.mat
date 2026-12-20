@@ -1,0 +1,232 @@
+# Created by Octave 8.4.0, Wed Nov 11 15:55:11 2026 EST <root@vm>
+# name: reference
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 2
+# name: jetcat
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 21
+# name: phi
+# type: scalar
+0.1162879447004436
+
+
+# name: I_B
+# type: scalar
+0.64895448188715377
+
+
+# name: mismatch
+# type: scalar
+-22.28202896445903
+
+
+# name: r1s
+# type: scalar
+0.04742323911883084
+
+
+# name: beta1h
+# type: scalar
+-0.73391679153539191
+
+
+# name: beta1s
+# type: scalar
+-1.2180595650418378
+
+
+# name: ZI
+# type: scalar
+16.448094343420596
+
+
+# name: beta2
+# type: scalar
+-0.5728220847305372
+
+
+# name: sigma
+# type: scalar
+0.87089127711767889
+
+
+# name: lambda
+# type: scalar
+1.0920683362226715
+
+
+# name: deHaller
+# type: scalar
+0.74441536553241228
+
+
+# name: b2geo
+# type: scalar
+0.0066515239407071913
+
+
+# name: K
+# type: scalar
+0.14039057068455729
+
+
+# name: wrap_hub
+# type: scalar
+-1.543121242106595
+
+
+# name: thick_TE
+# type: scalar
+0.0025400000000000002
+
+
+# name: thick_LE
+# type: scalar
+0.0012700000000000001
+
+
+# name: Cp
+# type: scalar
+0.55392092800286308
+
+
+# name: PR_stage
+# type: scalar
+4.1514655308657433
+
+
+# name: A_th
+# type: scalar
+0.0019092239391992494
+
+
+# name: margin_geo
+# type: scalar
+-0.31788658473951004
+
+
+# name: CrRatio
+# type: scalar
+0.56863818255685084
+
+
+
+
+# name: nasa
+# type: scalar struct
+# ndims: 2
+ 1 1
+# length: 21
+# name: phi
+# type: scalar
+0.10419399845159748
+
+
+# name: I_B
+# type: scalar
+0.65766824055232265
+
+
+# name: mismatch
+# type: scalar
+10.968171472725549
+
+
+# name: r1s
+# type: scalar
+0.046492053623114142
+
+
+# name: beta1h
+# type: scalar
+-0.73767200013667766
+
+
+# name: beta1s
+# type: scalar
+-1.2163027992966724
+
+
+# name: ZI
+# type: scalar
+17.194995747885862
+
+
+# name: beta2
+# type: scalar
+-0.58352760449273966
+
+
+# name: sigma
+# type: scalar
+0.87527944622388276
+
+
+# name: lambda
+# type: scalar
+1.0914200530842177
+
+
+# name: deHaller
+# type: scalar
+0.73153388252995011
+
+
+# name: b2geo
+# type: scalar
+0.0053446442689433701
+
+
+# name: K
+# type: scalar
+0.13461815481694822
+
+
+# name: wrap_hub
+# type: scalar
+-1.5642183909771721
+
+
+# name: thick_TE
+# type: scalar
+0.0025400000000000002
+
+
+# name: thick_LE
+# type: scalar
+0.0012700000000000001
+
+
+# name: Cp
+# type: scalar
+0.51841913741116286
+
+
+# name: PR_stage
+# type: scalar
+5.5780498868105868
+
+
+# name: A_th
+# type: scalar
+0.0017044044627749035
+
+
+# name: margin_geo
+# type: scalar
+-0.35041745186228213
+
+
+# name: CrRatio
+# type: scalar
+0.49996385094489154
+
+
+
+
+
+

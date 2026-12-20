@@ -1,0 +1,520 @@
+function cfg = meanlineConfig(mode, varargin)
+% MEANLINECONFIG  Build a complete, frozen input configuration.
+%
+% No prompts, no printing, no solving. Everything the pipeline needs is
+% assembled here so that meanlineSolve() is a pure function of cfg -- which
+% is what makes parameter sweeps, regression tests and batch validation
+% possible without editing the driver.
+%
+% Usage
+%   cfg = meanlineConfig(1, 'model', 'jetcat')          % built-in case
+%   cfg = meanlineConfig(2, 'm_dot',0.9, 'PR',3.6, ...) % explicit inputs
+%   cfg = meanlineConfig(3, 'm_dot',0.9, 'PR',3.6, ...) % PR-target solve
+%   cfg = meanlineConfig(1, 'model','jetcat', 'opts.outer.BLmax', 0.85)
+%
+% MODES
+%   1  Built-in validation case. 'model' is 'jetcat' (default) or 'nasa'.
+%   2  Explicit duty and geometry: r2 and N are GIVEN.
+%   3  PR-target design point: r2 and N are SOLVED by designPoint.m to
+%      meet PR_target at maximum polytropic efficiency, subject to the
+%      constraints in opts.designPoint. This is the mode in which PR is
+%      genuinely a target rather than an input that has nowhere to go.
+%
+% OVERRIDES
+%   Any top-level cfg field may be overridden by name. Nested option fields
+%   use dotted names, e.g. 'opts.diffuser.k', 0.015. This is the hook the
+%   sensitivity study uses -- every knob that governs the result is
+%   reachable from here without touching a module.
+%
+% The returned cfg is validated (see validateConfig below) so that a bad
+% input fails here with a clear message rather than deep inside a loop.
+
+if nargin < 1 || isempty(mode), mode = 1; end
+
+% ---------------- gas ----------------
+cfg.mode = mode;
+cfg.gas  = gasProperties('air');
+
+% ---------------- expert knobs, with the modules' own defaults ----------
+% These previously lived as hardcoded inputParser defaults inside each
+% module, invisible to any caller. Values here are unchanged from those
+% defaults, so behaviour is identical until something is overridden.
+cfg.opts.inlet.ZI_guess         = 15;
+cfg.opts.inlet.tB1              = NaN;      % NaN -> 0.02*r2, module default
+cfg.opts.inlet.alpha1p_bar_deg  = 60;
+cfg.opts.inlet.i1_bar_deg       = 0;
+cfg.opts.inlet.r1s0_r2          = 0.55;
+cfg.opts.inlet.Nslice           = 40;
+cfg.opts.inlet.Relax            = 0.7;
+
+cfg.opts.outer.BLmax            = 0.9;
+cfg.opts.outer.LBratio          = 1.0;
+cfg.opts.outer.Z0               = 15;
+cfg.opts.outer.beta2_0_deg      = -30;
+cfg.opts.outer.MaxIter          = 60;
+cfg.opts.outer.TolZ             = 1e-4;
+
+cfg.opts.geom.Krake             = 'auto';
+cfg.opts.geom.ShroudMethod      = 'spline';
+cfg.opts.geom.tB1               = NaN;      % NaN -> inherit inlet tB1
+cfg.opts.geom.tB2               = NaN;      % NaN -> 2*tB1
+cfg.opts.geom.Npts              = 101;
+% Blade thickness law -- see bladeThickness.m for sources and the scope
+% warning on 'naca66'. Default 'schiff' reproduces the thesis law exactly;
+% 'tapered' is the recommended law for new work (Casey & Robinson eq 19.1
+% spanwise taper + elliptical LE blend).
+cfg.opts.geom.ThicknessLaw      = 'schiff';
+cfg.opts.geom.TaperRatio        = 0.40;    % t_shroud/t_hub ('tapered')
+cfg.opts.geom.LEfrac            = 0.10;
+cfg.opts.geom.TEfrac            = 0;       % 0 disables the TE blend
+
+cfg.opts.diffuser.r3_r2         = 1.10;
+cfg.opts.diffuser.b3_b2         = 0.90;
+cfg.opts.diffuser.r5_r2         = 1.80;
+cfg.opts.diffuser.b5_b3         = 1.00;
+cfg.opts.diffuser.k             = 0.010;
+cfg.opts.diffuser.Nstep         = 400;
+
+cfg.opts.designPoint.r2max      = Inf;
+cfg.opts.designPoint.Nmax       = Inf;
+cfg.opts.designPoint.M1s_max    = Inf;
+cfg.opts.designPoint.deHaller_min = 0;
+cfg.opts.designPoint.phiRange   = [0.04 0.18];
+cfg.opts.designPoint.Nphi       = 15;
+cfg.opts.designPoint.optimizeInlet = true;
+% Throat choke constraint for mode 3 (see impellerThroat.m):
+%   'off'       no throat check during the search (default; fast)
+%   'geometric' design flow must pass the geometric throat,
+%               mdot_choke > mdot  (Casey & Robinson eqs 11.30-11.33)
+%   'aungier'   contracted throat must clear Aungier's choking-loss onset,
+%               Cr*A_th/A* >= 1.1  (Aungier eqs 5-31, 5-32)
+% Any setting other than 'off' runs a full solve per candidate point.
+cfg.opts.designPoint.chokeCheck = 'off';
+
+% ---- vaned diffuser + radial-to-axial exit system (diffuserType 'vaned') ----
+% See exitSystem.m / vanedDiffuser.m / radialAxialBend.m / deswirlCascade.m
+cfg.opts.vaned.r3_r2        = NaN;        % NaN -> Aungier (6-25)
+cfg.opts.vaned.i3_deg       = -0.5;       % Aungier sec 6.3 preliminary value
+cfg.opts.vaned.i3max_deg    = 4.0;        % raise i3 up to this for choke margin
+cfg.opts.vaned.CrMin        = 1.1;        % Cr*A_th/A* target, Aungier (5-32) onset
+cfg.opts.vaned.Z            = NaN;        % NaN -> Aungier sec 6.7 rule
+cfg.opts.vaned.twoThetaGrid = 10.5:-0.5:7;   % Aungier sec 6.7 scan [deg]
+cfg.opts.vaned.ARgrid       = 2.4:-0.1:1.4;  % Aungier sec 6.7 scan
+cfg.opts.vaned.Lmax         = 1/3;        % Aungier (9-12)
+cfg.opts.vaned.selection    = 'maxP0';    % 'maxP0' | 'aungierFirst' (sec 6.7 literal)
+cfg.opts.vaned.K3           = 1;          % camberline loading parameters
+cfg.opts.vaned.K4           = 1;          % (9-24); 1 = cot(beta) linear in r
+cfg.opts.vaned.tLE          = NaN;        % [m] NaN -> 0.01*r2
+cfg.opts.vaned.tMax         = NaN;        % [m] NaN -> 0.02*r2
+cfg.opts.vaned.Npts         = 41;
+cfg.opts.vaned.debug        = false;
+cfg.opts.exit.axial         = true;       % add 90 deg bend + deswirl vanes
+cfg.opts.exit.b5_b4         = 1.0;        % bend exit / inlet width
+cfg.opts.exit.Rch           = NaN;        % [m] NaN -> (b4 + b5)/2, Aungier (6-30)
+cfg.opts.exit.fillToCasing  = true;       % vaneless passage r4 -> bend (Aungier 6.7)
+cfg.opts.casing.rmax        = NaN;        % [m] max gas-path radius (engine casing)
+cfg.opts.deswirl.alpha6_deg = 15;         % exit swirl, C&R 13.8
+cfg.opts.deswirl.DF         = 0.45;       % Lieblein design value, C&R 7.5.10
+cfg.opts.deswirl.aspect     = 1.0;        % h/c
+cfg.opts.deswirl.AR         = 1.0;        % exit/inlet annulus height
+cfg.opts.deswirl.CDp        = 0.018;      % profile drag, Saravanamuttoo Fig 5.29
+cfg.opts.deswirl.sigmaMin   = 0.5;
+cfg.opts.deswirl.sigmaMax   = 4.0;
+cfg.opts.deswirl.rows       = 'auto';     % 1, 2 or 'auto' (C&R 13.8 double row)
+cfg.opts.deswirl.M6max      = 0.25;       % combustor inlet, C&R 1.5.1
+cfg.opts.deswirl.swirlMax   = 20;         % [deg] combustor inlet, C&R 1.5.1
+
+% Stage-PR trim for mode 3. designPoint places (r2, N) with Aungier's STAGE
+% efficiency correlation; the analysed stage (impeller eta_I + vaneless
+% diffuser march) then delivers a somewhat different PR. With matchStagePR
+% the speed N is trimmed at FIXED r2 (r2 is the packaging constraint) until
+% the analysed diffuser-exit PR equals PR_target. Secant on ln(PR).
+cfg.opts.designPoint.matchStagePR = true;
+cfg.opts.designPoint.matchTol     = 1e-4;  % relative PR error
+cfg.opts.designPoint.matchMaxIter = 12;
+
+% Loss bookkeeping (see impellerOuterLoop note 3 and polytropic.m)
+%   impellerHead  'etaI'  impeller tip from Aungier eq (6-9): eta_I on blade
+%                         work, parasitic work as heat only (default)
+%                 'stage' OLD: stage target mu_p applied at the impeller tip
+%   headRelation  'polytropic'  P0x/P01 = tau^(eta_p*g/(g-1))   (default)
+%                 'thesis'      Schiff eq (3.17) as printed (old)
+% 'stage' + 'thesis' reproduce the pre-2026-11-24 package numbers.
+cfg.opts.loss.impellerHead      = 'etaI';
+cfg.opts.loss.headRelation      = 'polytropic';
+% Stage efficiency TARGET (large machine), see stageTargetEta.m:
+%   'aungier'        eqs (6-1)/(6-2), phi only (default, as before)
+%   'caseyRobinson'  C&R eq (10.55), phi and Mu2 -- recommended when
+%                    Mu2 > 1 or when splitting PR with an axial stage
+cfg.opts.loss.stageTarget       = 'aungier';
+
+% Size, Reynolds, roughness and clearance corrections (sizeCorrection.m,
+% C&R eqs 8.57, 10.23-10.24, 10.36-10.37). Reference machine = the same
+% duty scaled to Dref with clearance epsRef, same absolute roughness.
+cfg.opts.corr.enabled           = true;
+cfg.opts.corr.Ra                = 1.6e-6;   % [m] CLA roughness; C&R: ks = Ra
+cfg.opts.corr.clearance         = 0.2e-3;   % [m] tip gap; micro GT typical
+                                            % 0.15-0.2 mm (Czarnecki & Olsen 2018)
+cfg.opts.corr.Dref              = 0.30;     % [m] correlation reference size
+cfg.opts.corr.epsRef            = 0.4e-3;   % [m] C&R 11.3.1: 0.3-0.5 mm, D2>200 mm
+cfg.opts.corr.Kcl               = -0.3;     % C&R eq 8.57 exchange rate
+cfg.opts.corr.dEta              = 0;        % calibration offset on eta_p,imp
+
+% Blade work input. 'correlation' = Aungier I_B(phi) (default);
+% 'specified' = I_B given here, backsweep solved to deliver it. Use it to
+% calibrate against an engine whose wheel absorbs a different work.
+cfg.opts.work.mode              = 'correlation';
+cfg.opts.work.I_B               = NaN;
+
+% Impeller throat and choke margin (impellerThroat.m)
+cfg.opts.throat.enabled         = true;
+cfg.opts.throat.Nlayers         = 21;      % span layers for the throat area
+cfg.opts.throat.ZetaMax         = 0.6;     % throat search window on the blade
+
+cfg.opts.export.dir             = 'CAD_export';
+cfg.opts.export.writeCSV        = true;
+cfg.opts.export.writeBladeGen   = true;
+cfg.opts.export.name            = 'impeller';
+cfg.opts.export.writeSurfaces   = true;    % pressure/suction surfaces
+cfg.opts.export.Nlayers         = 5;       % spanwise layers for the surfaces
+
+cfg.opts.verbose                = false;
+
+% ---------------- diffuser / impeller type ----------------
+% diffuserType selects the impeller EXIT FLOW ANGLE correlation and gates
+% the diffuser module:
+%   'vaneless' -> eq (3.22), alpha2 = atan(1/(0.26 + 3*phi))
+%   'vaned'    -> eq (3.23), alpha2 = 72 - 0.5*ln(phi) - 585*phi^2  [deg]
+% Each type is self-consistent end to end: 'vaneless' runs the thesis
+% ch. 6 vaneless diffuser; 'vaned' (added 2026-11-25) runs the vaned
+% diffuser + 90 deg bend + axial deswirl system of exitSystem.m, after
+% Aungier sec 6.7 / ch. 9 and C&R sec 13.8. Mixing them (impeller sized
+% for one, diffuser of the other) disagrees by ~6.5 deg in alpha2.
+cfg.diffuserType = 'vaneless';
+cfg.impellerType = 'unshrouded';
+
+% ---------------- inlet stagnation state ----------------
+% 'inletModel': 'fixed' uses T0_1/P0_1 directly; 'altitude' calls
+% altFunction(alt). Flight Mach is carried but UNUSED by altFunction in the
+% current package -- it is kept so a ram-recovery model can be added
+% without another signature change, and flagged rather than silently
+% implying it does something.
+cfg.inletModel = 'fixed';
+cfg.alt        = 1000;
+cfg.mach       = 0.3;         % NOT used by the current altFunction
+cfg.T0_1       = 287;
+cfg.P0_1       = 94598;
+
+% ---------------- duty and geometry per mode ----------------
+switch mode
+    case 1
+        model = getOpt(varargin, 'model', 'jetcat');
+        switch lower(model)
+            case 'jetcat'
+                cfg.caseName   = 'JetCat P500';
+                cfg.m_dot      = 0.9;
+                cfg.PR         = 3.6;
+                cfg.eta        = 0.87;
+                cfg.r2         = 0.127/2;
+                cfg.r1h        = 0.012;
+                cfg.alpha1_deg = 0;
+                cfg.N          = 80000;
+            case 'nasa'
+                cfg.caseName   = 'NASA 8:1';
+                cfg.m_dot      = 0.9072;
+                cfg.PR         = 8;
+                cfg.eta        = 0.87;
+                cfg.r2         = 0.127/2;
+                cfg.r1h        = 0.012;
+                cfg.alpha1_deg = 0;
+                cfg.N          = 90000;
+            otherwise
+                error('meanlineConfig: unknown model "%s" (use jetcat|nasa).', model);
+        end
+
+    case {2,3}
+        cfg.caseName   = getOpt(varargin, 'caseName', 'user');
+        cfg.m_dot      = getOpt(varargin, 'm_dot',      0.9);
+        cfg.PR         = getOpt(varargin, 'PR',         3.6);
+        cfg.eta        = getOpt(varargin, 'eta',        0.87);
+        cfg.r2         = getOpt(varargin, 'r2',         0.127/2);
+        cfg.r1h        = getOpt(varargin, 'r1h',        0.012);
+        cfg.alpha1_deg = getOpt(varargin, 'alpha1_deg', 0);
+        cfg.N          = getOpt(varargin, 'N',          80000);
+
+    otherwise
+        error('meanlineConfig: mode must be 1, 2 or 3 (got %g).', mode);
+end
+
+% ---------------- apply overrides ----------------
+cfg = applyOverrides(cfg, varargin);
+
+% ---------------- resolve inlet stagnation state ----------------
+if strcmpi(cfg.inletModel, 'altitude')
+    if exist('altFunction', 'file') ~= 2
+        error(['meanlineConfig: inletModel = ''altitude'' needs altFunction.m, ' ...
+               'which is not on the MATLAB path.']);
+    end
+    [cfg.T0_1, cfg.P0_1, cfg.rho_1] = altFunction(cfg.alt);
+else
+    cfg.rho_1 = cfg.P0_1/(cfg.gas.R*cfg.T0_1);
+end
+
+% ---------------- mode 3: solve for r2 and N ----------------
+% Done here, not in meanlineSolve, so that by the time cfg leaves this
+% function the geometry is fixed in every mode and the solve stage is
+% identical for all three. cfg.designPoint keeps the full sweep for
+% reporting and for the efficiency-vs-phi plot.
+if mode == 3
+    dpo = cfg.opts.designPoint;
+    % Throat constraint: designPoint itself only runs inlet + outer loop,
+    % so the throat needs a full solve at each candidate (r2, N). Built
+    % here because only this function holds the complete cfg.opts.
+    chokeFn = [];
+    if ~strcmpi(dpo.chokeCheck, 'off')
+        chokeFn = @(r2, N) chokeAt(cfg, r2, N);
+    end
+    dp = designPoint(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.PR, ...
+                     cfg.impellerType, cfg.diffuserType, ...
+                     'r2max',           dpo.r2max, ...
+                     'Nmax',            dpo.Nmax, ...
+                     'M1s_max',         dpo.M1s_max, ...
+                     'deHaller_min',    dpo.deHaller_min, ...
+                     'r1h',             cfg.r1h, ...
+                     'alpha1p_bar_deg', cfg.opts.inlet.alpha1p_bar_deg, ...
+                     'optimizeInlet',   dpo.optimizeInlet, ...
+                     'phiRange',        dpo.phiRange, ...
+                     'Nphi',            dpo.Nphi, ...
+                     'gamma',           cfg.gas.gamma, ...
+                     'R',               cfg.gas.R, ...
+                     'cp',              cfg.gas.cp, ...
+                     'ChokeFn',         chokeFn, ...
+                     'ChokeCheck',      dpo.chokeCheck, ...
+                     'ImpellerHead',    cfg.opts.loss.impellerHead, ...
+                     'HeadRelation',    cfg.opts.loss.headRelation, ...
+                     'StageTarget',     cfg.opts.loss.stageTarget, ...
+                     'WorkIB',          workIBarg(cfg), ...
+                     'Verbose',         cfg.opts.verbose);
+    cfg.designPoint = dp;
+    cfg.r2 = dp.r2;
+    cfg.N  = dp.N;
+    if ~dp.feasible
+        warning(['meanlineConfig: designPoint returned an INFEASIBLE point ' ...
+                 '(binding: %s). Proceeding with the least-violating (r2,N).'], ...
+                 strjoin(cellstr(dp.binding), ', '));
+    end
+    % ---- trim N so the ANALYSED stage meets PR_target at the diffuser exit
+    if dpo.matchStagePR
+        cfg.designPoint.trim = trimStagePR(validateConfig(cfg));
+        cfg.N = cfg.designPoint.trim.N;
+        if isfinite(dpo.Nmax) && cfg.N > dpo.Nmax*(1+1e-9)
+            warning(['meanlineConfig: stage-PR trim needs N = %.0f RPM, above ' ...
+                     'Nmax = %.0f RPM.'], cfg.N, dpo.Nmax);
+        end
+    else
+        cfg.designPoint.trim = struct('applied', false, 'N0', cfg.N, 'N', cfg.N, ...
+            'reason', 'matchStagePR off, or no diffuser model (vaned)');
+    end
+end
+
+cfg = validateConfig(cfg);
+end
+
+% ======================================================================
+function ch = chokeAt(cfg, r2, N)
+% Full solve at a candidate (r2, N) for designPoint's throat constraint.
+% Uses the caller's complete cfg.opts so the throat is evaluated on exactly
+% the geometry the final design would get; all file output is switched off.
+c = cfg;
+c.mode = 2;  c.r2 = r2;  c.N = N;
+c.opts.export.writeCSV      = false;
+c.opts.export.writeBladeGen = false;
+c.opts.export.writeSurfaces = false;
+c.opts.throat.enabled       = true;
+c.opts.verbose              = false;
+c = validateConfig(c);
+ws = warning('off', 'all');
+try
+    d  = meanlineSolve(c);
+    th = d.throat;
+    ch.margin_geo = th.margin_geo;
+    ch.CrRatio    = th.CrRatio;
+    ch.CrValid    = th.CrValid;
+catch err
+    ch.margin_geo = -Inf;  ch.CrRatio = -Inf;  ch.CrValid = false;
+    ch.error      = err.message;
+end
+warning(ws);
+end
+
+% ======================================================================
+function v = workIBarg(cfg)
+v = NaN;
+if strcmpi(cfg.opts.work.mode, 'specified'), v = cfg.opts.work.I_B; end
+end
+
+% ======================================================================
+function tr = trimStagePR(cfg)
+% Secant on f(N) = ln(PR_stage(N)/PR_target) at fixed r2. Each evaluation
+% is a full meanlineSolve with all file output off. Holding r2 (not phi)
+% keeps the r2max packaging constraint exact; phi moves slightly and every
+% correlation is re-evaluated at the new phi inside the solve.
+dpo  = cfg.opts.designPoint;
+PRt  = cfg.PR;
+tr.applied = true;  tr.N0 = cfg.N;  tr.converged = false;  tr.reason = '';
+tr.hist.N = [];  tr.hist.PR = [];
+f = @(N) log(stagePRat(cfg, N)/PRt);
+try
+    N0 = cfg.N;               f0 = f(N0);
+    tr.hist.N(end+1) = N0;    tr.hist.PR(end+1) = PRt*exp(f0);
+    % first step: at fixed geometry ln(PR) scales roughly with U2^2, i.e.
+    % d ln(PR)/d ln(N) ~ 2*ln(PR)
+    N1 = N0*exp(-f0/(2*log(PRt)));
+    f1 = f(N1);
+    tr.hist.N(end+1) = N1;    tr.hist.PR(end+1) = PRt*exp(f1);
+    for it = 1:dpo.matchMaxIter
+        if abs(exp(f1) - 1) < dpo.matchTol, tr.converged = true; break; end
+        if f1 == f0, break; end
+        N2 = N1 - f1*(N1 - N0)/(f1 - f0);
+        N2 = min(max(N2, 0.5*N1), 1.5*N1);    % guard against wild steps
+        N0 = N1;  f0 = f1;  N1 = N2;  f1 = f(N1);
+        tr.hist.N(end+1) = N1;  tr.hist.PR(end+1) = PRt*exp(f1);
+    end
+    tr.N = N1;
+    if ~tr.converged
+        tr.reason = 'secant did not reach matchTol';
+        warning('meanlineConfig: stage-PR trim did not converge (PR err %+.2e).', exp(f1)-1);
+    end
+catch err
+    tr.N = cfg.N;
+    tr.reason = ['trim failed: ' err.message];
+    warning('meanlineConfig: stage-PR trim failed (%s); keeping designPoint N.', err.message);
+end
+tr.dN_pct = 100*(tr.N/tr.N0 - 1);
+end
+
+% ======================================================================
+function PRs = stagePRat(cfg, N)
+c = cfg;
+c.mode = 2;  c.N = N;
+c.opts.export.writeCSV      = false;
+c.opts.export.writeBladeGen = false;
+c.opts.export.writeSurfaces = false;
+c.opts.throat.enabled       = false;
+c.opts.verbose              = false;
+ws = warning('off', 'all');
+try
+    d = meanlineSolve(c);
+catch err
+    warning(ws);  rethrow(err);
+end
+warning(ws);
+if (isempty(d.diffuser) || d.diffuser.choked) && isempty(d.exitSys)
+    error('stage PR undefined at N = %.0f RPM (diffuser missing or choked)', N);
+end
+PRs = d.stage.PR_stage;
+end
+
+% ======================================================================
+function val = getOpt(args, name, default)
+val = default;
+for k = 1:2:numel(args)-1
+    if ischar(args{k}) && strcmpi(args{k}, name)
+        val = args{k+1};
+    end
+end
+end
+
+% ======================================================================
+function cfg = applyOverrides(cfg, args)
+% Applies name/value overrides, including dotted paths into cfg.opts.
+% Names consumed by the mode blocks above are skipped here.
+consumed = {'model','caseName','m_dot','PR','eta','r2','r1h','alpha1_deg','N'};
+for k = 1:2:numel(args)-1
+    name = args{k};
+    if ~ischar(name) && ~isstring(name)
+        error('meanlineConfig: override names must be strings.');
+    end
+    name = char(name);
+    if any(strcmpi(name, consumed)), continue; end
+    val = args{k+1};
+    parts = strsplit(name, '.');
+    if numel(parts) == 1
+        if ~isfield(cfg, parts{1})
+            error('meanlineConfig: unknown override "%s".', name);
+        end
+        cfg.(parts{1}) = val;
+    else
+        % verify the path exists before writing, so a typo is caught here
+        probe = cfg;
+        for q = 1:numel(parts)
+            if ~isstruct(probe) || ~isfield(probe, parts{q})
+                error('meanlineConfig: unknown override path "%s".', name);
+            end
+            probe = probe.(parts{q});
+        end
+        cfg = setfield(cfg, parts{:}, val);  %#ok<SFLD>
+    end
+end
+end
+
+% ======================================================================
+function cfg = validateConfig(cfg)
+mustBePos = {'m_dot','PR','r2','r1h','N','T0_1','P0_1'};
+for k = 1:numel(mustBePos)
+    v = cfg.(mustBePos{k});
+    if ~isscalar(v) || ~isfinite(v) || v <= 0
+        error('meanlineConfig: %s must be a positive finite scalar (got %g).', ...
+              mustBePos{k}, v);
+    end
+end
+if cfg.eta <= 0 || cfg.eta > 1
+    error(['meanlineConfig: eta must be a FRACTION in (0,1], got %g. ' ...
+           'If you meant percent, divide by 100.'], cfg.eta);
+end
+if cfg.r1h >= cfg.r2
+    error('meanlineConfig: r1h (%.4g m) must be smaller than r2 (%.4g m).', ...
+          cfg.r1h, cfg.r2);
+end
+if ~any(strcmpi(cfg.diffuserType, {'vaneless','vaned'}))
+    error('meanlineConfig: diffuserType must be ''vaneless'' or ''vaned''.');
+end
+if ~any(strcmpi(cfg.impellerType, {'unshrouded','open','shrouded','covered','closed'}))
+    error('meanlineConfig: invalid impellerType "%s".', cfg.impellerType);
+end
+if ~any(strcmpi(cfg.opts.geom.ThicknessLaw, {'schiff','tapered','naca66'}))
+    error(['meanlineConfig: opts.geom.ThicknessLaw must be ''schiff'', ' ...
+           '''tapered'' or ''naca66'' (got ''%s'').'], cfg.opts.geom.ThicknessLaw);
+end
+if ~any(strcmpi(cfg.opts.loss.impellerHead, {'etaI','stage'}))
+    error('meanlineConfig: opts.loss.impellerHead must be ''etaI'' or ''stage''.');
+end
+if ~any(strcmpi(cfg.opts.loss.headRelation, {'polytropic','thesis'}))
+    error('meanlineConfig: opts.loss.headRelation must be ''polytropic'' or ''thesis''.');
+end
+if ~any(strcmpi(cfg.opts.loss.stageTarget, {'aungier','caseyRobinson'}))
+    error('meanlineConfig: opts.loss.stageTarget must be ''aungier'' or ''caseyRobinson''.');
+end
+if ~any(strcmpi(cfg.opts.work.mode, {'correlation','specified'}))
+    error('meanlineConfig: opts.work.mode must be ''correlation'' or ''specified''.');
+end
+if strcmpi(cfg.opts.work.mode, 'specified') && ...
+        ~(isscalar(cfg.opts.work.I_B) && isfinite(cfg.opts.work.I_B) && cfg.opts.work.I_B > 0)
+    error('meanlineConfig: opts.work.mode = ''specified'' needs a positive opts.work.I_B.');
+end
+c = cfg.opts.corr;
+if c.clearance < 0 || c.Ra < 0 || c.Dref <= 0 || c.epsRef < 0
+    error('meanlineConfig: opts.corr values must be non-negative (Dref > 0).');
+end
+if ~any(strcmpi(cfg.opts.designPoint.chokeCheck, {'off','geometric','aungier'}))
+    error(['meanlineConfig: opts.designPoint.chokeCheck must be ''off'', ' ...
+           '''geometric'' or ''aungier'' (got ''%s'').'], cfg.opts.designPoint.chokeCheck);
+end
+if cfg.opts.geom.TaperRatio <= 0 || cfg.opts.geom.TaperRatio > 1
+    error('meanlineConfig: opts.geom.TaperRatio must be in (0,1] (got %g).', ...
+          cfg.opts.geom.TaperRatio);
+end
+if mod(cfg.opts.inlet.Nslice, 2) ~= 0
+    error('meanlineConfig: opts.inlet.Nslice must be EVEN (got %d).', cfg.opts.inlet.Nslice);
+end
+end
