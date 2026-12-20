@@ -19,7 +19,8 @@ meanlineReport(design);
 
 ```matlab
 runTests                           % regression suite, both cases
-S = sweep('opts.outer.LBratio', 0.7:0.05:1.3);   % sensitivity study
+S = sweep('opts.outer.LBratio', 0.7:0.05:1.3);   % geometry sweep
+R = sensitivityStudy('N', 70000, 90000, 2500);   % efficiency/PR sensitivity
 ```
 
 ## Structure
@@ -30,7 +31,7 @@ S = sweep('opts.outer.LBratio', 0.7:0.05:1.3);   % sensitivity study
 | Config | `meanlineConfig` | builds and validates `cfg`; mode 3 calls `designPoint` |
 | Solve | `meanlineSolve` | **pure** — `cfg` in, `design` out, no printing |
 | Report | `meanlineReport` | all console output |
-| Harness | `runTests`, `sweep` | regression and sensitivity |
+| Harness | `runTests`, `sweep`, `sensitivityStudy` | regression and sensitivity |
 | Physics | `thermoCalc`, `aungierHead`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
 | Support | `gasProperties`, `reportConvergence` | single fluid source, uniform loop reporting |
 
@@ -57,7 +58,10 @@ cfg = meanlineConfig(1, 'model','jetcat', ...
 ```
 
 Groups: `opts.inlet`, `opts.outer`, `opts.geom`, `opts.diffuser`,
-`opts.designPoint`, `opts.export`.
+`opts.designPoint`, `opts.export`, `opts.vaned`, `opts.exit`, `opts.casing`,
+`opts.deswirl`, `opts.loss`, `opts.corr`, `opts.work`, `opts.throat`.
+For a one-variable study of efficiency and PR, use `sensitivityStudy`
+(below).
 
 ## Run modes
 
@@ -514,6 +518,90 @@ thing that moved the new baseline.
 
 The new report block is `--- STAGE LOSS BOOKKEEPING ---`; everything is in
 `design.stage`.
+
+## Sensitivity study: efficiency and PR (added 2026-12-05)
+
+`sensitivityStudy.m` sweeps one input and reports the stage efficiency and
+pressure ratio. It sits beside `runMeanline`: every point is built with
+`meanlineConfig` and solved with `meanlineSolve`, so nothing in the
+interactive driver is used or changed.
+
+```matlab
+R = sensitivityStudy                                 % prompts: case, mode, diffuser, variable, start/stop/interval
+sensitivityStudy('list')                             % variable catalogue with units
+R = sensitivityStudy('N', 70000, 90000, 2500);       % start, stop, interval
+R = sensitivityStudy('clearance', 0.1, 0.5, 0.05);   % mm
+R = sensitivityStudy('i3', -0.5, 3.5, 0.5, 'Diffuser', 'vaned');
+R = sensitivityStudy('r2max', 55, 65, 2.5, 'Mode', 3);
+R = sensitivityStudy('opts.geom.TaperRatio', [0.3 0.4 0.5]);  % any cfg path, SI
+```
+
+Options: `'Model'` (`jetcat` | `nasa` | `none`), `'Mode'` (1 | 2 | 3),
+`'Diffuser'` (`vaneless` | `vaned`), `'Base'` (further fixed overrides),
+`'Throat'` (default off for speed), `'Plot'`, `'CSV'` (default
+`sensitivity_results/sensitivity_<var>.csv`), `'Quiet'`, `'SI'`.
+
+Catalogue variables take the units shown by `'list'` (r2 in mm, P0_1 in
+kPa, clearance in mm, Ra in µm). Any other cfg path is taken in SI.
+
+**Outputs.** All are read from `design.stage` (see the loss bookkeeping
+section), so they are the same numbers `meanlineReport` prints:
+
+| field | meaning |
+|---|---|
+| `PR_imp` | P02/P01, impeller |
+| `PR_stage` | P0 at the vaneless-diffuser exit, or at station 6 (combustor inlet) for `vaned`, over P01 |
+| `eta_p_imp` | impeller polytropic, eta_I·I_B/I plus the Casey & Robinson corrections |
+| `eta_p_stage`, `eta_s_stage` | stage polytropic and total-to-total isentropic, from the analysis chain |
+| `eta_p_target` | stage target correlation (Aungier 6-1/6-2 or Casey & Robinson 10.55), size-corrected |
+| `PR_target`, `PR_err` | cycle PR and delivered/target − 1 |
+
+Context per point: N, U2, Mu2, phi, shaft power (m·I·U2²), envelope
+warnings, status. Failed points are NaN with the reason in `R.status`;
+solver NOTE messages are collected in `R.solverNotes`.
+
+**Derived quantities.** The reference point is the point nearest the base
+value of the variable, or the middle of the range if the base value lies
+outside it. Changes are ΔPR_stage in % and Δη_p,stage in points from that
+point. The elasticity is the local (x/y)(dy/dx) from a central difference
+over the neighbouring points: +2.3 for PR_stage against N means that 1 %
+more speed gives about 2.3 % more stage PR.
+
+**Guards.** The tool warns before running when the sweep cannot show
+anything:
+- `N` or `r2` in mode 3. Both are solved, so the swept value is
+  overwritten. Sweep `r2max`, `Nmax` or the duty instead.
+- `PR` in modes 1/2. PR is only the cycle target there, so only `PR_err`
+  moves.
+- A vaned-only variable on a vaneless stage.
+
+After the run it notes two further cases:
+- The impeller efficiency stays flat. The correlations are functions of
+  φ (and Mu2), so geometry knobs that leave φ unchanged (BLmax, LBratio,
+  thickness law) only act through the diffuser.
+- The vaned sizing scan re-selects 2θc and AR at every point, so the
+  response can be stepwise. Freeze the geometry with single-value
+  `opts.vaned.twoThetaGrid` / `ARgrid` in `'Base'`.
+
+**Example, JetCat mode 1, vaneless.**
+
+| variable | range | PR_stage | η_p,stage | elasticity PR / η |
+|---|---|---|---|---|
+| N | 70–90 krpm | 3.28 → 5.84 | 0.856 → 0.826 | +2.32 / −0.14 |
+| clearance | 0.1–0.4 mm | 4.43 → 4.32 | 0.846 → 0.832 | −0.017 / −0.012 |
+| m_dot | 0.8–1.0 kg/s | 4.41 → 4.36 | 0.832 → 0.850 | −0.06 / +0.09 |
+
+In mode 3 (PR held at 3.6), r2max from 55 to 65 mm moves η_p,stage from
+0.865 to 0.849.
+
+**Fix needed by the tool.** In mode 1, `meanlineConfig` used to ignore
+explicit `N`, `r2`, `m_dot`, `PR`, `eta`, `r1h` and `alpha1_deg`, because
+the built-in model block overwrote them. A mode-1 sweep of those returned
+a flat line, and the old `sweep.m` had the same blind spot. The model now
+only supplies defaults: an explicit value wins in every mode. Regression
+tests are unchanged, because they pass no such overrides. `sweep.m` now
+reads `PR_stage` from `design.stage`, so it is also valid for vaned
+stages.
 
 ## Known limits of the correlation set
 

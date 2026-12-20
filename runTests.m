@@ -39,6 +39,16 @@ pass = true;
 
 fprintf('\n=== REGRESSION TESTS ===\n');
 
+% Overrides of duty/geometry must win over a built-in model in every mode;
+% sensitivityStudy depends on it (mode 1 used to drop them silently).
+fprintf('\n[config]\n');
+cOv = meanlineConfig(1, 'model', 'jetcat', 'N', 70000, 'r2', 0.06, 'm_dot', 0.8);
+pass = check(pass, 'mode-1 overrides of N, r2, m_dot reach cfg', ...
+             cOv.N == 70000 && cOv.r2 == 0.06 && cOv.m_dot == 0.8);
+cDef = meanlineConfig(1, 'model', 'jetcat');
+pass = check(pass, 'mode-1 model defaults unchanged without overrides', ...
+             cDef.N == 80000 && abs(cDef.r2 - 0.0635) < 1e-12 && cDef.m_dot == 0.9);
+
 for ci = 1:numel(cases)
     name = cases{ci};
     fprintf('\n[%s]\n', name);

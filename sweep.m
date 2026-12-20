@@ -67,9 +67,12 @@ for k = 1:n
         if isfield(d.inlet,'state') && isfield(d.inlet.state,'M1s_rel')
             S.M1s_rel(k) = d.inlet.state.M1s_rel;
         end
-        if ~isempty(d.diffuser)
+        % stage PR from the stage bookkeeping, valid for vaneless and vaned
+        % (station 6) exit systems alike; see sensitivityStudy.m for the
+        % efficiency/PR-focused study
+        S.PR_stage(k) = d.stage.PR_stage;
+        if ~isempty(d.diffuser) && isfield(d.diffuser, 'Cp')
             S.Cp(k)       = d.diffuser.Cp;
-            S.PR_stage(k) = d.diffuser.PR_stage;
         end
         S.converged(k) = d.converged.all;
         S.status{k}    = ternary(d.converged.all, 'ok', 'not converged');

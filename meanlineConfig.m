@@ -206,44 +206,34 @@ cfg.T0_1       = 287;
 cfg.P0_1       = 94598;
 
 % ---------------- duty and geometry per mode ----------------
-switch mode
-    case 1
-        model = getOpt(varargin, 'model', 'jetcat');
-        switch lower(model)
-            case 'jetcat'
-                cfg.caseName   = 'JetCat P500';
-                cfg.m_dot      = 0.9;
-                cfg.PR         = 3.6;
-                cfg.eta        = 0.87;
-                cfg.r2         = 0.127/2;
-                cfg.r1h        = 0.012;
-                cfg.alpha1_deg = 0;
-                cfg.N          = 80000;
-            case 'nasa'
-                cfg.caseName   = 'NASA 8:1';
-                cfg.m_dot      = 0.9072;
-                cfg.PR         = 8;
-                cfg.eta        = 0.87;
-                cfg.r2         = 0.127/2;
-                cfg.r1h        = 0.012;
-                cfg.alpha1_deg = 0;
-                cfg.N          = 90000;
-            otherwise
-                error('meanlineConfig: unknown model "%s" (use jetcat|nasa).', model);
-        end
-
-    case {2,3}
-        cfg.caseName   = getOpt(varargin, 'caseName', 'user');
-        cfg.m_dot      = getOpt(varargin, 'm_dot',      0.9);
-        cfg.PR         = getOpt(varargin, 'PR',         3.6);
-        cfg.eta        = getOpt(varargin, 'eta',        0.87);
-        cfg.r2         = getOpt(varargin, 'r2',         0.127/2);
-        cfg.r1h        = getOpt(varargin, 'r1h',        0.012);
-        cfg.alpha1_deg = getOpt(varargin, 'alpha1_deg', 0);
-        cfg.N          = getOpt(varargin, 'N',          80000);
-
+% A built-in 'model' supplies the DEFAULT duty and geometry; any of those
+% names given explicitly overrides it, in every mode. (Before 2026-12-05,
+% mode 1 silently ignored overrides of N, r2, m_dot, PR, eta, r1h and
+% alpha1_deg, so a mode-1 sweep of, e.g., N returned a flat result.)
+if mode == 1
+    model = getOpt(varargin, 'model', 'jetcat');
+else
+    model = getOpt(varargin, 'model', '');
+end
+switch lower(model)
+    case 'jetcat'
+        def = struct('caseName', 'JetCat P500', 'm_dot', 0.9, 'PR', 3.6, 'eta', 0.87, ...
+                     'r2', 0.127/2, 'r1h', 0.012, 'alpha1_deg', 0, 'N', 80000);
+    case 'nasa'
+        def = struct('caseName', 'NASA 8:1', 'm_dot', 0.9072, 'PR', 8, 'eta', 0.87, ...
+                     'r2', 0.127/2, 'r1h', 0.012, 'alpha1_deg', 0, 'N', 90000);
+    case ''
+        def = struct('caseName', 'user', 'm_dot', 0.9, 'PR', 3.6, 'eta', 0.87, ...
+                     'r2', 0.127/2, 'r1h', 0.012, 'alpha1_deg', 0, 'N', 80000);
     otherwise
-        error('meanlineConfig: mode must be 1, 2 or 3 (got %g).', mode);
+        error('meanlineConfig: unknown model "%s" (use jetcat|nasa).', model);
+end
+if ~any(mode == [1 2 3])
+    error('meanlineConfig: mode must be 1, 2 or 3 (got %g).', mode);
+end
+dn = fieldnames(def);
+for q = 1:numel(dn)
+    cfg.(dn{q}) = getOpt(varargin, dn{q}, def.(dn{q}));
 end
 
 % ---------------- apply overrides ----------------
