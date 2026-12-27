@@ -238,7 +238,7 @@ The 1.02 is for open impellers. S (3.20), p. 22 prints 0.22 for the last constan
 
 **Work equation.** In A the mean tip velocity is $C_{m2}=\dot m/(\rho_2A_2)$ and the core flow is faster by $\lambda$. Only the core follows the blade:
 
-$$I_B=\sigma\left(1+\lambda\frac{C_{m2}}{U_2}\tan\beta_2\right)-\frac{U_1C_{\theta1}}{U_2^2}\qquad\text{(A 4-5, p. 52; 6-20, p. 121; S 3.31, p. 23)}$$
+$$I_B=\sigma\left(1+\lambda\frac{C_{m2}}{U_2}\tan\beta_2\right)-\frac{U_1C_{\theta1}}{U_2^2}\qquad\text{(A 4-5, p. 52; 6-20, p. 121; Aungier 1995 eq 17, p. 5; S 3.31, p. 23)}$$
 
 *Derivation.* For infinitely many blades $W_{\theta2}=\lambda C_{m2}\tan\beta_2$, so $C_{\theta2,\infty}/U_2=1+\lambda C_{m2}\tan\beta_2/U_2$. Slip
 multiplies this by $\sigma$. Euler's equation subtracts the inlet term. Backsweep is negative, so it lowers the work. S (3.29) prints
@@ -383,7 +383,7 @@ Handing over $(\rho_2,C_{m2})$ unchanged gives $Q=\rho_2C_{m2}A/\dot m\neq1$. In
 
 **Conditions.** Mass; angular momentum (no torque outside the wheel, so $C_\theta$ is unchanged at $r_2$); $T_0$ constant; and one more:
 
-*(a) Mixed out* (Johnston & Dean 1966). Meridional momentum on the full area with $p_2$ acting on the wake:
+*(a) Mixed out* (after Johnston & Dean 1966, eq 24 to 26, p. 54-55; they treat incompressible flow, the compressible form below is this project's extension). Meridional momentum on the full area with $p_2$ acting on the wake:
 $p_2A+\dot mC_{m2}=p_mA+\dot mC_{m}$. With $p_m=\dot mRT_m/(AC_m)$ and $T_m=T_\theta-C_m^2/2c_p$, $T_\theta=T_{02}-C_{\theta2}^2/2c_p$:
 
 $$\left(1-\frac{R}{2c_p}\right)C_m^2-\left(\frac{p_2A}{\dot m}+C_{m2}\right)C_m+RT_\theta=0$$
@@ -415,12 +415,14 @@ Static pressure follows algebraically from continuity (S 6.31, p. 82). The deriv
 
 **Check without friction.** Set $F=0$ and $b$ constant. Then $rC_\theta$ is constant, the free vortex.
 
-**Assumptions.** Axisymmetric, one-dimensional, steady. $k=0.010$ is chosen inside the range 0.0056 to 0.025 that S p. 83 reports from Japikse (1996).
+**Assumptions.** Axisymmetric, one-dimensional, steady. $k=0.010$ is chosen inside the range 0.0056 to 0.025 that S p. 86 reports from Japikse (1996). At the design Reynolds number it gives $C_f=0.0095$; Johnston & Dean (p. 59) recommend 0.005 to 0.01.
+
+**Low-Mach check.** Johnston & Dean's incompressible equations (13), (14), p. 52, are the limit of this march for $M\to0$. The code reaches it: loss coefficient 0.31067 at $M=0.05$ against 0.31076.
 
 **If violated.** The equation is singular where $M\cos\alpha=1$, the choking of the annulus. The code stops and flags the design.
 
-**JetCat.** $C_p=0.531$, $M_5=0.407$, $\alpha_5=62.8^\circ$, $p_{05}=410.5$ kPa. The largest single uncertainty in the stage efficiency is $k$: over its published range the stage
-efficiency moves from +2.5 to -7.1 points ([07](07_Optimization_Readiness.md)).
+**JetCat.** $C_p=0.531$, $M_5=0.407$, $\alpha_5=62.8^\circ$, $p_{05}=410.5$ kPa. The largest single uncertainty in the stage efficiency is the friction: over
+Johnston & Dean's range it moves by +2.8 to -0.3 points, over the wider range quoted from Japikse by +2.5 to -7.1 (mode 3, [07](07_Optimization_Readiness.md)).
 
 ---
 

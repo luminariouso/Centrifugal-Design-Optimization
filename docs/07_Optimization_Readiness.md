@@ -34,7 +34,7 @@ Measured at fixed duty: 0.9 kg/s, PR 3.6 re-trimmed at every point, $r_2\le63.5$
 
 Six of the variables that shape the impeller move the throat by up to 33 points and the efficiency by nothing.
 
-**The last row matters most for credibility.** $k$ is known only to a factor of 4. That uncertainty is worth 9.5 points of efficiency, more than every design variable together. Calibrate $k$ before comparing designs by tenths of a point.
+**The last row matters most for credibility.** The range above is the one quoted from Japikse and is worth 9.5 points. Johnston & Dean (p. 59) recommend $C_f=0.005$ to 0.01, which corresponds to $k=0.0053$ to 0.0105 here. That narrows it to +2.5 to -0.3 points, with today's value at the pessimistic end. Three points are still more than any design variable is worth. Calibrate $k$ before comparing designs by tenths of a point.
 
 ## 3. How an optimiser would cheat
 
@@ -58,7 +58,7 @@ Six of the variables that shape the impeller move the throat by up to 33 points 
 | Backsweep, or $I_B$ | higher stability and reaction; more tip speed for the same PR | fixed by A's $I_B(\phi)$ | $\alpha_2$ and $I_B$ as free inputs, impeller losses, stress |
 | Blade count, splitters | slip against friction and throat | from $BL\le0.9$ | loading, friction and diffusion losses; splitter model |
 | Inlet angle, hub radius | relative Mach number, blockage | near minimum $M'_{1s}$ | incidence and shock loss |
-| Incidence | throat against leading-edge loss | fixed input | incidence loss (A p. 82-83); A 6-15 |
+| Incidence | throat against leading-edge loss | fixed input | incidence loss (A p. 82-83); lower bound from A 6-15 (D7) |
 | Thickness | strength against blockage | fixed, sourced | stress check |
 | $r_5/r_2$, pinch | recovery against friction and stability | 1.5 to 2.0; 0.8 to 1.0 | exit-loss accounting, stability limit |
 
@@ -101,6 +101,6 @@ In a turbojet the turbine must supply $w_c$. A smaller $w_c$ leaves more pressur
 1. Decide and correct F1 to F8.
 2. Get one accepted design.
 3. Replace the $\eta_I$ correlation with A's loss set and check it against one measured stage.
-4. Calibrate $k$.
+4. Calibrate $k$ (D10; first comparison in [06 §5](06_Verification_and_Validation.md)).
 5. Add stress limits.
 6. Then optimise, gradient-free, on `eta_s_rank`, in mode 3.

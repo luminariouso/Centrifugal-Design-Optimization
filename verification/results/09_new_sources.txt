@@ -1,0 +1,51 @@
+== A. Aungier (1995) eq (12) at the mean radius, tangent angles
+  jetcat_m1: sin(beta1) at i1 = 0 is 0.500.  W1/a1*' = 1.023.  Needed as printed 1.227 (impossible, above 1); with the meridional velocity 0.614
+  nasa_m1: sin(beta1) at i1 = 0 is 0.500.  W1/a1*' = 1.114.  Needed as printed 1.337 (impossible, above 1); with the meridional velocity 0.669
+  jetcat_m3: sin(beta1) at i1 = 0 is 0.586.  W1/a1*' = 0.973.  Needed as printed 1.167 (impossible, above 1); with the meridional velocity 0.684
+
+== B. Is the printed form usable at all? Relative Mach number above which i1 = 0 violates it, alpha1' = 30 deg from tangent
+  as printed, W1                 W1/a* = 0.417, M' = 0.386
+  meridional, W1 sin(alpha1')    W1/a* = 0.833, M' = 0.809
+  vane, beta3 = 17.5 deg (his defaults alpha3 = 18, i3 = -0.5): as printed C3/a* <= 0.251, i.e. M3 <= 0.23; meridional C3/a* <= 0.811, M3 <= 0.78
+
+== C. Flow margin the meridional form guarantees at the leading edge, rho* a* sin(beta1)/(rho1 Cm1)
+  M1' = 0.8: sin(beta1)/sin(alpha1') >= 1.000, margin +3.8 %
+  M1' = 0.9: sin(beta1)/sin(alpha1') >= 1.098, margin +10.7 %
+  M1' = 1.0: sin(beta1)/sin(alpha1') >= 1.200, margin +20.0 %
+  M1' = 1.1: sin(beta1)/sin(alpha1') >= 1.297, margin +30.8 %
+
+== D. Throat margin with the incidence from the meridional form
+  Sprint 1 default        jetcat_m1  i1  +7.2  hub  +2.8  shroud +0.7 deg   Z 17   margin  -22.3 %   Cr Ath/A* 0.581   PR 4.379
+  Sprint 1 default        nasa_m1    i1 +10.9  hub +10.2  shroud +2.6 deg   Z 18   margin  -20.1 %   Cr Ath/A* 0.529   PR 5.802
+  Sprint 1 default        jetcat_m3  i1  +6.8  hub  +3.7  shroud +0.9 deg   Z 16   margin  -15.2 %   Cr Ath/A* 0.750   PR 3.629
+  sources followed        jetcat_m1  i1  +6.8  hub  +1.9  shroud +0.5 deg   Z 14   margin   -1.0 %   Cr Ath/A* 0.959   PR 4.335
+  sources followed        nasa_m1    i1 +10.4  hub  +9.3  shroud +2.3 deg   Z 15   margin   -0.9 %   Cr Ath/A* 0.916   PR 5.724
+  sources followed        jetcat_m3  i1  +6.4  hub  +3.0  shroud +0.8 deg   Z 14   margin   -1.8 %   Cr Ath/A* 0.959   PR 3.601
+  sources + CR thickness  jetcat_m1  i1  +5.7  hub  +0.1  shroud +0.0 deg   Z 14   margin   +5.4 %   Cr Ath/A* 1.046   PR 4.308
+  sources + CR thickness  nasa_m1    i1  +9.2  hub  +7.1  shroud +1.8 deg   Z 15   margin  +11.0 %   Cr Ath/A* 1.095   PR 5.673
+  sources + CR thickness  jetcat_m3  i1  +5.0  hub  +0.5  shroud +0.1 deg   Z 13   margin   +5.3 %   Cr Ath/A* 1.050   PR 3.581
+
+== E. Johnston and Dean (1966) mixing loss, tip state of Sprint 1
+  jetcat_m1: jet area ratio 0.799 (wake fraction eps 0.201), swirl lambda_i 2.16;  eq (26), incompressible 0.39 % of p02;  compressible balance (Sprint 1) 0.92 %;  M2 0.95
+  nasa_m1: jet area ratio 0.791 (wake fraction eps 0.209), swirl lambda_i 2.33;  eq (26), incompressible 0.41 % of p02;  compressible balance (Sprint 1) 1.07 %;  M2 1.02
+  jetcat_m3: jet area ratio 0.806 (wake fraction eps 0.194), swirl lambda_i 2.03;  eq (26), incompressible 0.37 % of p02;  compressible balance (Sprint 1) 0.82 %;  M2 0.89
+
+== F. Diffuser friction: c_f in the tool against the 0.005 to 0.01 recommended by Johnston and Dean, p. 59
+  jetcat_m1: Re = 2.34e+05
+      cf 0.0050 (k 0.0053): eta_p 0.8619, PR 4.559
+      cf 0.0075 (k 0.0079): eta_p 0.8457, PR 4.431
+      cf 0.0100 (k 0.0105): eta_p 0.8310, PR 4.318
+      cf 0.0095 (k 0.0100): eta_p 0.8339, PR 4.340
+      cf 0.0237 (k 0.0250): eta_p 0.7673, PR 3.860
+  nasa_m1: Re = 2.37e+05
+      cf 0.0050 (k 0.0053): eta_p 0.8503, PR 6.144
+      cf 0.0075 (k 0.0079): eta_p 0.8317, PR 5.905
+      cf 0.0100 (k 0.0106): eta_p 0.8153, PR 5.701
+      cf 0.0095 (k 0.0100): eta_p 0.8186, PR 5.742
+      cf 0.0237 (k 0.0250): eta_p 0.7478, PR 4.937
+  jetcat_m3: Re = 2.31e+05
+      cf 0.0050 (k 0.0053): eta_p 0.8692, PR 3.742
+      cf 0.0075 (k 0.0079): eta_p 0.8547, PR 3.660
+      cf 0.0100 (k 0.0105): eta_p 0.8413, PR 3.586
+      cf 0.0095 (k 0.0100): eta_p 0.8438, PR 3.600
+      cf 0.0238 (k 0.0250): eta_p 0.7809, PR 3.272

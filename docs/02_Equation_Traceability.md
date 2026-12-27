@@ -6,7 +6,7 @@ modified. E engineering assumption. F numerical decision. G original to this pro
 **Checked.** *Yes*: I read the equation on the printed page of the project's copy. *Via S* or *via CR*: only the secondary source was read.
 *UNVERIFIED*: the source could not be read, and what is needed is stated.
 
-Sources: **A** Aungier (2000), **S** Schiff (2013), **CR** Casey & Robinson (2021), **GTT** Saravanamuttoo et al. (7th ed.). Full entries with DOI or ISBN are in
+Sources: **A** Aungier (2000), **A95** Aungier (1995), ASME 95-GT-78, **JD** Johnston & Dean (1966), **S** Schiff (2013), **CR** Casey & Robinson (2021), **GTT** Saravanamuttoo et al. (7th ed.). Full entries with DOI or ISBN are in
 [references.bib](references.bib). The project's PDFs of A and CR are text layers from scans. Where a minus sign or exponent is garbled there, the form was confirmed by a
 second source or by a limit check, and this is stated.
 
@@ -24,7 +24,7 @@ second source or by a limit check, and this is stated.
 | 8 | $\eta_{p,imp}=\eta_II_B/I+\Delta\eta$ | C | from 5 and 6 | derived in [01 §4](01_Mathematical_Foundation.md) | `impellerOuterLoop` | |
 | 9 | $C_{\theta2}=I_BU_2$ | A | A 6-18, p. 121; S 3.52, p. 30 | Yes | `impellerOuterLoop` | zero prewhirl |
 | 10 | $\tan\alpha_2=0.26+3\phi$ (tangent), vaneless | A | A 6-10, p. 115; S 3.22, p. 22 | Yes | `impellerOuterLoop` | first estimate (A) |
-| 11 | $\alpha_2=18°+0.5\ln\phi+585\phi^2$, vaned | A | A 6-13, p. 116; S 3.23, p. 22 | Yes | `impellerOuterLoop` | first estimate |
+| 11 | $\alpha_2=18°+0.5\ln\phi+585\phi^2$, vaned | A | A 6-13, p. 116; S 3.23, p. 22 | Yes | `impellerOuterLoop` | first estimate. A95 (11), p. 4 prints $200\phi^2$, see §7 |
 | 12 | $\Delta W=4\pi r_2U_2I_B/(ZL_B)$ | A | A 4-42, p. 67; S 3.33, p. 24 | Yes | `impellerOuterLoop` | irrotational, triangular loading |
 | 13 | $BL=2\Delta W/(W_1+W_2)\le0.9$ | A | A 6-22, p. 121; S 3.32, p. 24; CR 7.38, p. 245 | Yes | `impellerOuterLoop` | design rule |
 | 14 | $L_B=r_2$ | **D** (F2) | sources use the generated camber length: A p. 53, 67; S p. 29, 35. CR p. 245: "typically close to" $0.5D_2$ | Yes | `opts.outer.LBratio` | generated blades are 77 to 82 mm, not 63.5 |
@@ -33,9 +33,9 @@ second source or by a limit check, and this is stated.
 | 17 | $\sigma=1-\sqrt{\sin\beta_{2t}\sin\alpha_{C2}}/Z^{0.7}$ | A | Wiesner (1967), via A 4-7, p. 55; S 3.25, p. 23 | via A, S | `impellerOuterLoop` | radial exit assumed ($\sin\alpha_{C2}=1$) |
 | 18 | $\varepsilon_{lim}$, corrected $\sigma$ | A | A 4-9, 4-10, p. 56 | Yes | `impellerOuterLoop` | acts when $\bar r_1/r_2>\varepsilon_{lim}$ |
 | 19 | $\lambda$ with $0.022\ln\phi$; factor 1.02 | A | A 6-5 and text, p. 114. S 3.20, p. 22 prints 0.22 | Yes | `impellerOuterLoop` | as 2 |
-| 20 | $K_\lambda$ | A | S 3.21, p. 22; A 6-4, p. 114 | S yes; A's braces garbled, structure agrees with A 4-12, p. 58 | `impellerOuterLoop` | |
-| 21 | $A_2=\lambda\dot m/(\rho_2C_{m2})$ | **D** (F4) | S 3.28, p. 23 supports it. S 3.53, p. 31 and A 4-3, 4-5, 6-20 (p. 52, 121) use $\dot m/(\rho_2C_{m2})$ | Yes | `impellerOuterLoop` | |
-| 22 | $I_B=\sigma(1+C_{m2}\tan\beta_2/U_2)$ | **D** (F4) | A 6-20, p. 121 has $\lambda C_{m2}$ | Yes | `impellerOuterLoop` | follows from 21 |
+| 20 | $K_\lambda$ | A | S 3.21, p. 22; A 6-4, p. 114 | Yes: A95 (4), p. 3 prints it legibly and agrees with S | `impellerOuterLoop` | |
+| 21 | $A_2=\lambda\dot m/(\rho_2C_{m2})$ | **D** (F4) | S 3.28, p. 23 supports it. S 3.53, p. 31 and A 4-3, 4-5, 6-20 (p. 52, 121) use $\dot m/(\rho_2C_{m2})$; A95 (17), p. 5 confirms A | Yes | `impellerOuterLoop` | |
+| 22 | $I_B=\sigma(1+C_{m2}\tan\beta_2/U_2)$ | **D** (F4) | A 6-20, p. 121 and A95 (17), p. 5 have $\lambda C_{m2}$ | Yes | `impellerOuterLoop` | follows from 21 |
 | 23 | sign of $\tan\beta_2$ | B | A 4-5 (tangent angles) converted; S 3.29 prints the opposite sign | Yes | `impellerOuterLoop` | see header |
 
 ## 2. Inlet
@@ -49,7 +49,7 @@ second source or by a limit check, and this is stated.
 | 28 | annulus march | A | S 3.56-3.59, p. 31-33 | Yes | `iterateInletSizing` | |
 | 29 | $\bar\alpha_1'=60°$ from meridional | A | A p. 115 (30° from tangent); S p. 28 | Yes | `opts.inlet` | estimate for minimum $W_1$ |
 | 30 | $\bar i_1=0$ | A | A p. 117 | Yes | `opts.inlet` | "first estimate" only |
-| 31 | incidence limit for choke, impeller | **missing** (F7) | A 6-15, p. 117 | **UNVERIFIED**: the equation is garbled in the scan. Needed: printed p. 117, or ASME 95-GT-078 | not implemented | applied by A to impeller *and* diffuser |
+| 31 | incidence limit for choke, impeller | **missing** (F7) | A95 (12), p. 4 = A 6-15, p. 117: $\sin\beta_1\ge1.2\,W_1/a_1^{*\prime}$ | Yes, as printed. **The printed form cannot be met here**; the reading with $W_{m1}$ is my inference, see [04 §5](04_Throat_Choking_Investigation.md) | not implemented (D7) | applied by A to impeller *and* vaned diffuser |
 
 ## 3. Size corrections
 
@@ -96,7 +96,7 @@ second source or by a limit check, and this is stated.
 | 60 | $x=A_{LE}/A_{th}$ | B | A's $A_1\sin\beta_1$ equals CR 11.29's sum | Yes | `impellerThroat` | |
 | 61 | inducer stall $W_{1s}/W_{th}\ge1.75$ | A | A 5-29, p. 82 | Yes | `impellerThroat` | not evaluable when choked |
 | 62 | acceptance: margin > 0 | E | user decision, Sprint 1 | n/a | `acceptanceGate` | necessary, not sufficient |
-| 63 | mixed-out transition | D | Johnston & Dean (1966), momentum balance | original paper **not read**; balance re-derived. Needed: 10.1115/1.3678477 | `impellerTipTransition` | F8: probably a second count |
+| 63 | mixed-out transition | D | Johnston & Dean (1966), momentum balance | Yes: JD (25), (26), p. 55, incompressible. The code's compressible form is an extension with the same low-Mach limit | `impellerTipTransition` | F8: probably a second count |
 | 64 | $p_0$ held transition | A | A sec. 9.4, p. 177 | Yes | `impellerTipTransition` (option) | |
 
 ## 6. Diffusers and exit system
@@ -106,7 +106,7 @@ second source or by a limit check, and this is stated.
 | 65 | march for $M^2$, $\tan\alpha$ | A | S 6.25, 6.29, p. 81 (after Stanitz 1952) | Yes; independent solution agrees | `vanelessDiffuser` |
 | 66 | static pressure, wrap | A | S 6.31, p. 82; S 6.33 | Yes | `vanelessDiffuser` |
 | 67 | $C_f=k(1.8\times10^5/Re)^{0.2}$ | A | S 6.34, p. 82 | via S. Original Japikse (1996) **UNVERIFIED**: the project PDF has no readable text | `vanelessDiffuser` |
-| 68 | $k=0.010$ | E | inside 0.0056 to 0.025 (Japikse via S p. 83) | via S | `opts.diffuser.k` |
+| 68 | $k=0.010$ | E | inside 0.0056 to 0.025 (Japikse via S p. 86). At design $Re$ it gives $C_f=0.0095$, inside the 0.005 to 0.01 of JD p. 59 | range yes, value is a choice (D10) | `opts.diffuser.k` |
 | 69 | wall shapes | A | S 6.36-6.44, p. 84-85; sign of A in 6.39 corrected | Yes | `vanelessDiffuser` |
 | 70 | $r_3/r_2=1.1$, pinch 0.9, $r_5/r_2=1.8$ | E | A 6-23, p. 121 gives $1.55+\phi$ for $r_4/r_2$ | Yes | `opts.diffuser` |
 | 71 | viscosity | A | S 2.11, p. 12 | Yes | `gasProperties` |
@@ -126,6 +126,17 @@ second source or by a limit check, and this is stated.
 | tip area | (3.28) with $\lambda$, (3.53) without | without; $\lambda$ in the work equation | **open**, decision D4 |
 | total pressure | isentropic law with polytropic head (3.17) | polytropic | GTT 2.15 |
 
+**Aungier's 1995 paper against his 2000 book.** The code follows the book, which is later and says so for the axial length.
+
+| Item | A95 | A (2000) | Effect |
+|---|---|---|---|
+| axial length | $\Delta z/d_2=0.08+1.58\phi$ (3), p. 3 | $0.014+0.023\,d_2/d_{0h}+1.58\phi$ (6-3) | JetCat 33.5 mm against 40.6 mm |
+| vaned $\alpha_2$ | $200\phi^2$ (11), p. 4 | $585\phi^2$ (6-13), also S 3.23 | 19.6° against 24.8° at $\phi=0.116$. Vaned mode only |
+| $b/R_c$ limit | 1 | 0.5 (p. 120) | JetCat 0.493 meets both |
+| $\Delta W$ | (19) prints without $L_B$ and with half the factor | 4-42 and 6-22 agree with CR 7.38 | A95 is dimensionally incomplete as printed. Not used |
+
+Blade thickness: A95 also gives no value and says that it differs between organisations. F5 therefore stays without a source.
+
 ## 8. Citation errors found in the project's notes
 
 - ASME **95-GT-078** is "Centrifugal Compressor Stage Preliminary Aerodynamic Design and Component Sizing". The project notes had attached it to "Mean Streamline Aerodynamic
@@ -134,9 +145,11 @@ second source or by a limit check, and this is stated.
 
 ## 9. What I could not verify, and what is needed
 
+Received and read on 27 December 2026: Aungier 95-GT-78, Johnston & Dean (1966).
+
 | Item | Needed from you |
 |---|---|
-| A eq (6-15), incidence limit | printed p. 117, or ASME 95-GT-078 |
-| Mixing model of Johnston & Dean (1966) | the paper, 10.1115/1.3678477 |
-| Friction constant and range | Japikse (1996), a readable copy |
+| Friction law $C_f=k(1.8\times10^5/Re)^{0.2}$ and its range of $k$ | D. Japikse, *Centrifugal Compressor Design and Performance*, Concepts ETI, 1996. **Not** *Introduction to Turbomachinery* (Japikse & Baines), which is the PDF in the project |
+| Whether A95 (12) means the meridional velocity | your decision (D7). A worked example or a later edition of A would settle it |
+| Ordinate of JD Fig 14 | a second source for that test, see [06 §5](06_Verification_and_Validation.md) |
 | Micro-compressor choke data | Rodgers, ASME 98-GT-032 (library access) |

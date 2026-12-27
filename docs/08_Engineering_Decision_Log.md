@@ -53,7 +53,7 @@ Effect: $Z$ 17/18/16 → 13/14/13. Margin -23.0 / -26.8 / -16.1 %. Fewer blades 
 
 | Option | For | Against |
 |---|---|---|
-| **a. $A_2=\dot m/(\rho_2C_{m2})$, $\lambda$ in the work equation (recommended)** | A 4-3, 4-5, 6-20; S 3.53 and 3.31; mass is conserved at the tip without a correction | exit width 8.5 % smaller (6.29 → 5.75 mm) |
+| **a. $A_2=\dot m/(\rho_2C_{m2})$, $\lambda$ in the work equation (recommended)** | A 4-3, 4-5, 6-20; **Aungier 1995 eq (17), p. 5**; S 3.53 and 3.31; mass is conserved at the tip without a correction | exit width 8.5 % smaller (6.29 → 5.75 mm) |
 | b. Keep $A_2=\lambda\dot m/(\rho_2C_{m2})$ | S 3.28 | creates the mass mismatch that ER-08 then had to repair |
 
 Effect: $\beta_2$ -33.1° → -30.8°. Margin -0.4 to -0.8 points. Decide together with D5.
@@ -62,11 +62,11 @@ Effect: $\beta_2$ -33.1° → -30.8°. Margin -0.4 to -0.8 points. Decide togeth
 
 | Option | For | Against |
 |---|---|---|
-| a. Keep `mixedOut` | conservative; Johnston & Dean (1966) | probably counts A 5-36 and 5-39 a second time |
+| a. Keep `mixedOut` | conservative; same momentum balance as Johnston & Dean (1966) eq (25), (26) | probably counts A 5-36 and 5-39 a second time; their equation is incompressible and gives 0.39 %, the code 0.92 %; they treat separated wakes, with a loss that matters above a wake fraction of 0.25 (here 0.20) |
 | **b. `massAngMom` (recommended with D4a)** | consistent with the origin of $\eta_I$ (A p. 114) and with A sec. 9.4 | relies on my reading of A p. 114 |
 | c. Mixed out for blade metal only | separates the two effects | A 5-39 covers the metal wake as well |
 
-You chose (a) on my advice. The new evidence is A p. 84 and p. 114. Effect of b alone: PR +0.9 to +1.1 %, $\eta_p$ +0.5 points. With D4a: PR +0.1 % and $\eta_p$ +0.05 points (JetCat), so the headline performance hardly moves. The switch already exists: `opts.compat.diffuserInlet`.
+You chose (a) on my advice. The new evidence is A p. 84 and p. 114. Having read Johnston & Dean I keep the recommendation. The paper confirms the mathematics and does not answer the double-counting question. Effect of b alone: PR +0.9 to +1.1 %, $\eta_p$ +0.5 points. With D4a: PR +0.1 % and $\eta_p$ +0.05 points (JetCat), so the headline performance hardly moves. The switch already exists: `opts.compat.diffuserInlet`.
 
 ### D6. Blade thickness (F5)
 
@@ -84,10 +84,13 @@ Effect of b alone: -13.8 / -15.9 / -8.2 %. **Do not adopt b without a root-stres
 | Option | For | Against |
 |---|---|---|
 | a. Keep mean 0° | A's first estimate | hub at -11.3°; chokes |
-| **b. Read A (6-15), then implement it (recommended)** | the method's own answer to this problem | needs the printed page |
-| c. Set +4° by hand | NASA CR-134782 uses +2 to +4.4° | no incidence loss in the model |
+| b. A eq (6-15) exactly as printed | literal | impossible: needs $\sin\beta_1>1$ in all three cases |
+| **c. The same limit with the meridional velocity (recommended)** | calculated, not chosen; matches its stated purpose; brings the hub to about 0° | the reading is my inference and must be declared as such in the thesis; the NASA case gets +9.2° |
+| d. Set +4° by hand | NASA CR-134782 uses +2 to +4.4° | an arbitrary number |
 
-With D1 to D4 and D6b, +4° gives +2.1 / +1.2 / +3.7 %.
+The equation was unreadable at the time of the first audit. I found it in Aungier 1995, eq (12), p. 4 ([04 §5](04_Throat_Choking_Investigation.md)). No option carries an incidence loss, because the model has none.
+
+With D1 to D4 and D6b: c gives +5.4 / +11.0 / +5.3 %, d gives +2.1 / +1.2 / +3.7 %. With D1 to D4 and the present thickness, c gives -1.0 / -0.9 / -1.8 %.
 
 ### D8. Order of splitters
 
@@ -100,6 +103,16 @@ With D1 to D4 and D6b, +4° gives +2.1 / +1.2 / +3.7 %.
 
 **Recommendation:** rename it in reports to "high-speed test case". It does not represent the machine of CR-134782 ([06 §4](06_Verification_and_Validation.md)).
 
+### D10. Diffuser friction constant $k$ (new)
+
+| Option | For | Against |
+|---|---|---|
+| **a. Keep 0.010 until Japikse (1996) is read, and always quote the band (recommended)** | $C_f=0.0095$, inside Johnston & Dean's 0.005 to 0.01; pessimistic side | too much loss for their test stage, see [06 §5](06_Verification_and_Validation.md) |
+| b. $k=0.008$ ($C_f=0.0075$) | middle of their range | no source names this value; PR 4.43 moves further from the rated 3.6 |
+| c. $k=0.0042$, the authors' $C_f=0.005$ at their $Re$ | their own test | one stage at low speed; below the range quoted from Japikse |
+
+Efficiency of JetCat mode 1 over their range: 0.862 to 0.831, that is +2.8 to -0.3 points from today. **Do not choose $k$ to improve the match with the rated PR.** That would be tuning on one number.
+
 ### Combined effect
 
 | | $Z$ | PR | $\eta_p$ | $\eta_s$ | Margin |
@@ -107,9 +120,10 @@ With D1 to D4 and D6b, +4° gives +2.1 / +1.2 / +3.7 %.
 | JetCat mode 1, Sprint 1 | 17 | 4.340 | 0.834 | 0.797 | -33.4 % |
 | D1 to D5 | 13 | 4.332 | 0.833 | 0.796 | -12.0 % |
 | + D6b | 13 | 4.306 | 0.829 | 0.792 | -5.9 % |
-| + D7 at +4° | 14 | 4.308 | 0.830 | 0.792 | +2.1 % |
+| + D7d, +4° | 14 | 4.308 | 0.830 | 0.792 | +2.1 % |
+| + D7c instead, +5.7° | 14 | 4.308 | | | +5.4 % |
 | JetCat mode 3 speed, Sprint 1 | 16 | 3.600 | 0.844 | 0.814 | -23.0 % |
-| all | 13 | 3.581 | 0.840 | 0.810 | +3.7 % |
+| all, with D7d | 13 | 3.581 | 0.840 | 0.810 | +3.7 % |
 
 Computed with the independent Python code, not with changed MATLAB. PR and efficiency barely react because the loss model does not see these changes ([07](07_Optimization_Readiness.md)).
 
@@ -124,4 +138,4 @@ Computed with the independent Python code, not with changed MATLAB. PR and effic
 | Rejected designs to `REJECTED_<name>/` | you | keep |
 | Round $Z$ up | me | keep |
 | $\lambda$ coefficient 0.022, hub cubic factor 2, incidence split 25 % | before Sprint 1 | confirmed against A |
-| $k=0.010$ | before Sprint 1 | unsupported inside a wide range; calibrate |
+| $k=0.010$ | before Sprint 1 | upper part of the range Johnston & Dean recommend; now D10 |

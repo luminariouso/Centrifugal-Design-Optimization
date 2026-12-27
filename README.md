@@ -715,10 +715,12 @@ implementation, and are reported rather than silently absorbed:
   Since 2026-11-25 the level is corrected for size, Reynolds number,
   roughness and clearance, and `'caseyRobinson'` adds the tip-Mach
   dependence -- but blade geometry still does not enter.
-- **Japikse is not citeable from this project.** The copy of *Introduction
-  to Turbomachinery* contains no readable text, so the friction constant
+- **Japikse is not citeable from this project.** The work Schiff cites is
+  *Centrifugal Compressor Design and Performance* (Concepts ETI, 1996). It
+  is not in the project, so the friction constant
   range k = 0.0056–0.025 in `vanelessDiffuser` is cited via the Schiff
-  thesis, not the primary source.
+  thesis (p. 86), not the primary source. Johnston & Dean (1966, p. 59)
+  recommend c_f = 0.005-0.01; k = 0.010 gives 0.0095 (docs/08, D10).
 
 ## Conventions
 

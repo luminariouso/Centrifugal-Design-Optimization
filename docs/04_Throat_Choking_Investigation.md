@@ -12,8 +12,9 @@ narrower than the cited method prescribes, through four modelling errors (F1, F2
 | five departures from the sources removed | -12.0 % | -14.4 % | -8.2 % |
 | + published thickness example (CR p. 649) | -5.9 % | -6.9 % | -2.7 % |
 | + mean incidence +4° | **+2.1 %** | **+1.2 %** | **+3.7 %** |
+| + incidence from Aungier's own limit instead (F7) | **+5.4 %** | **+11.0 %** | **+5.3 %** |
 
-No tuning factor is used anywhere in this table. What remains after the corrections is physical: the mean relative Mach number at the inlet is close to 1, so the leading edge
+No tuning factor is used anywhere in this table. The last row depends on how Aungier's equation is read (section 5, F7, decision D7). What remains after the corrections is physical: the mean relative Mach number at the inlet is close to 1, so the leading edge
 itself has almost no spare area. Real designs get their margin from incidence and thin inducer blades.
 
 **Splitters alone do not solve it.** Added to the Sprint 1 impeller they give -17 % to -21 % (JetCat mode 1). They become useful after the corrections.
@@ -134,7 +135,19 @@ Most of the throat area is near the casing, where the package's blade is four to
 
 **F6. Mid-passage area.** S (3.61) p. 34 removes blade metal and compares net areas. The code compares gross areas, so the passage is too low at mid length, and the spline carries this forward to the throat. Alone it costs 8 points.
 
-**F7. Incidence limit missing.** A p. 117 warns that without a limit on incidence "designs for higher rotational Mach number" can be choked at the design flow, and gives eq (6-15) for impellers *and* vaned diffusers. The code applies it to the diffuser only. The equation is unreadable in the project's scan, so I have not reconstructed it.
+**F7. Incidence limit missing.** A p. 117 warns that without a limit on incidence "designs for higher rotational Mach number" can be choked at the design flow, and gives eq (6-15) for impellers *and* vaned diffusers. The code raises the incidence for the diffuser only, by another criterion ($C_r$, sec. 9.4).
+The equation is legible in the 1995 paper (95-GT-78, eq 12, p. 4), angles from tangent:
+
+$$\sin\beta_1\ge1.2\,\frac{W_1}{a_1^{*\prime}},\qquad \sin\beta_3\ge1.2\,\frac{C_3}{a_3^{*}}$$
+
+*As printed it cannot be right for this duty.* $W_1/a_1^{*\prime}$ is 1.023, 1.114 and 0.973, so $\sin\beta_1$ would have to exceed 1. It would also reject his own default inducer (30°, zero incidence) above $M'=0.39$, and his default vaned diffuser above $M_3=0.23$.
+
+*With the meridional velocity it makes sense.* Replace $W_1$ by $W_1\sin\alpha_1'=C_{m1}$ and $C_3$ by $C_{m3}$:
+
+$$\sin\beta_1\ge1.2\,\frac{C_{m1}}{a_1^{*\prime}}$$
+
+It then starts to act at $M'=0.81$ and $M_3=0.78$, where choking begins to matter, and at $M'=1$ it leaves exactly 20 % flow margin at the leading edge. That is what the text says the limit is for.
+**This reading is my inference, not a printed statement.** The most likely cause is a subscript $m$ or a $\sin\alpha'$ lost in print, in the paper and in the book. It needs your decision (D7). Section 6 shows what it gives. Output: `verification/results/09_new_sources.txt`.
 
 **F8.** Mixing loss, see [03 item 6](03_Sprint1_Verification.md). No effect on the throat.
 
@@ -155,6 +168,18 @@ The tool sets the mean incidence to 0 and the shroud to a quarter of the hub. Wi
 | Sources + CR thickness, JetCat | -5.9 | -1.9 | **+2.1** | +6.1 | +10.0 |
 | same, NASA preset | -6.9 | -2.6 | **+1.2** | +4.8 | +8.7 |
 | same, JetCat mode 3 | -2.7 | +0.5 | **+3.7** | +6.5 | +9.5 |
+
+**Incidence set by Aungier's limit, meridional reading.** The value is calculated from the inlet state, nobody chooses it:
+
+| Geometry | JetCat | NASA | JetCat m3 |
+|---|---|---|---|
+| Sprint 1 | +7.2°: -22.3 % | +10.9°: -20.1 % | +6.8°: -15.2 % |
+| Sources followed | +6.8°: -1.0 % | +10.4°: -0.9 % | +6.4°: -1.8 % |
+| Sources + CR thickness | **+5.7°: +5.4 %** | **+9.2°: +11.0 %** | **+5.0°: +5.3 %** |
+| hub / shroud incidence in the last row | +0.1° / 0.0° | +7.1° / +1.8° | +0.5° / +0.1° |
+| $C_rA_{th}/A^*$ in the last row | 1.05 | 1.09 | 1.05 |
+
+Three things follow. The limit does not rescue the Sprint 1 geometry, so F1 to F6 still come first. With the sources followed but the present thickness, all three cases sit just below zero. With thinner blades all three pass, and the hub incidence of the JetCat cases falls from -11.3° to about zero, inside CR's advice. $C_rA_{th}/A^*$ stays below the 1.1 at which A's choking loss disappears (5-32, p. 83).
 
 At +4° the JetCat hub incidence is still -3.1°. **The model charges no loss for incidence**, so this table shows area only. Do not let an optimiser choose the incidence before a loss model exists ([07](07_Optimization_Readiness.md)).
 
@@ -198,7 +223,7 @@ Splitters buy 3 to 4 points once the rest is right. Their leading edge forms a s
 1. **Correct F1, F2, F3 and F6.** They are departures from the cited method, not choices.
 2. **Decide F4 and F8 together** (D4, D5).
 3. **Replace the thickness assumption** by a sourced, tapered one (D6). A stress check must follow: thin blades at 532 m/s tip speed are not proven here. CR p. 649 gives the root-force formula.
-4. **Choose incidence deliberately** (D7), after reading A eq (6-15).
+4. **Set the incidence by Aungier's limit, meridional reading** (D7), if you accept that reading.
 5. **Then add splitters.** Implemented first, they would be tuned to hide the errors above.
 
-I expect the result to stay marginal: +1 to +4 % geometric margin at 0 losses. A usable compressor needs more. The options are more incidence at the hub, splitters, or a lower speed (mode 3: 73 496 rpm instead of 80 000 rpm).
+I expect the result to stay marginal: +5 % geometric margin for JetCat with Aungier's limit, before any loss. A usable compressor needs more. The options are more incidence at the hub, splitters, or a lower speed (mode 3: 73 496 rpm instead of 80 000 rpm).

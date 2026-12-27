@@ -1,6 +1,6 @@
 # 06 Verification and validation
 
-**Short version.** The code is verified. The model is not validated: neither case has measured data to compare with.
+**Short version.** The code is verified. The model is not validated: neither case has measured data to compare with. One module, the vaneless diffuser, now has a first comparison with a measurement (section 5). It shows too much loss, and the source figure has a flaw.
 
 ## 1. What each word means here
 
@@ -11,7 +11,7 @@
 | Numerical convergence | Does the answer depend on the grid? | [05](05_Numerical_Methods.md) | below 0.3 points of margin |
 | Regression | Did anything move since last time? | four fixtures | unchanged |
 | Physical validation | Do the trends agree with physics? | partly. Incidence and choking have no effect on efficiency, which is unphysical | incomplete |
-| Experimental validation | Does it agree with measurements? | **none** | not done |
+| Experimental validation | Does it agree with measurements? | vaneless diffuser only, one low-speed test stage (section 5) | stage: not done |
 
 Agreement with an older version of the code is regression. It is never evidence that a number is right.
 
@@ -73,7 +73,32 @@ It is useful as a numerical stress case. Please call it "high-speed test case", 
 
 **What the report is good for** is its published inducer geometry, used in [04 §2.5](04_Throat_Choking_Investigation.md). That check is design against design.
 
-## 5. Data that would allow experimental validation
+## 5. Vaneless diffuser against Johnston & Dean (1966)
+
+Their test stage (p. 57-59): $r_i=225.6$ mm, $r_i/b=16$, parallel walls to $R=1.8$, air, about 76 m/s, $Re=7.5\times10^4$. `verifyVanelessDiffuser.m` runs the package's own `vanelessDiffuser.m` on it. Output: `verification/results/11`.
+
+**Code.** For $M\to0$ the march agrees with their equations (13), (14): 0.31067 against 0.31076. My integration of those equations also reproduces their charts (Fig 3).
+
+**Experiment.** Loss coefficient from the four total-pressure traverses, which the authors call their most reliable data:
+
+| Flow factor | Swirl | Measured, as printed | Code, $k=0.010$ | Code against printed | Code against the axis shifted by 0.1 |
+|---|---|---|---|---|---|
+| 0.158 | 6.35 | 0.412 | 0.544 | +32 % | +74 % |
+| 0.252 | 3.45 | 0.317 | 0.410 | +29 % | +89 % |
+| 0.388 | 2.10 | 0.232 | 0.318 | +37 % | +141 % |
+| 0.463 | 1.72 | 0.249 | 0.288 | +16 % | +93 % |
+
+**The flaw in the source.** The theory curves in Fig 14 do not follow from the paper's own equations. Both lie 0.10 to 0.11 too high wherever I could trace them (flow factor 0.285 to 0.435). One axis division is 0.1, and the axis starts at 0.1. Three observations suggest that the axis numbers are one division off (`jd_fig14_check.py`, `results/10`):
+
+1. A constant shift of 0.106 fits both curves with an rms error of 0.004. A friction factor twice as large fits five times worse.
+2. The authors write that $C_f$ slightly below 0.005 fits best. Only the shifted reading comes close to that (0.0046 to 0.0060 from the four traverses). As printed, the points need 0.0080 to 0.0109.
+3. As printed, the diffuser would take 11.5 of the 13 points of loss at peak efficiency, leaving 1.5 for the impeller. With the shift the split is 6.5 and 6.5.
+
+One observation points the other way: the flow angles measured at $R=1.8$ (Fig 13) imply $C_f$ of about 0.015 to 0.020, more than either reading. That much friction would also mean more loss than was measured, so the angle and pressure data contradict each other in this simple model. The authors call the angle data possibly only qualitative (footnote 21).
+
+**Conclusion.** The shift is probable, not proven. Under either reading $k=0.010$ gives too much loss *for this stage*. The matching values are $k=0.0059$ to 0.0083 as printed and 0.0035 to 0.0046 shifted. This is one low-speed stage at a third of our Reynolds number, so it does not fix $k$ for a micro compressor. Decision D10. I have not changed $k$.
+
+## 6. Data that would allow experimental validation
 
 | Source | What it offers | Status |
 |---|---|---|
@@ -84,8 +109,8 @@ It is useful as a numerical stress case. Please call it "high-speed test case", 
 
 Minimum needed for one real validation: hub and shroud coordinates, blade angles and thickness, blade count, clearance, and a measured speed line up to choke.
 
-## 6. Limits of this audit
+## 7. Limits of this audit
 
 - The vaned diffuser, bend and deswirl modules were checked for equation numbers and by the existing tests. They were not re-derived.
-- The CR-134782 curves were read by eye.
+- The CR-134782 curves and Johnston & Dean's figures were read by eye or traced from the scan.
 - My independent code shares my reading of the sources. A second reader should check F1 to F6 against the printed pages.

@@ -1,0 +1,45 @@
+A  Fig 3(e), A = 0.18, R = 2: swirl, xi here, xi read from the chart
+      0    0.180    0.180
+      2    0.297    0.290
+      5    0.462    0.460
+     10    0.606    0.605
+     20    0.734    0.730
+
+B  Fig 14 theory curves: flow factor, read, equations, difference
+   cf 0.0050  0.285  0.296  0.185  +0.111
+   cf 0.0050  0.315  0.278  0.169  +0.109
+   cf 0.0050  0.345  0.267  0.157  +0.110
+   cf 0.0050  0.375  0.257  0.147  +0.110
+   cf 0.0050  0.405  0.249  0.139  +0.110
+   cf 0.0050  0.435  0.243  0.132  +0.111
+   cf 0.0025  0.285  0.207  0.101  +0.106
+   cf 0.0025  0.315  0.195  0.092  +0.103
+   cf 0.0025  0.345  0.186  0.084  +0.102
+   cf 0.0025  0.375  0.179  0.078  +0.101
+   cf 0.0025  0.405  0.174  0.074  +0.100
+   cf 0.0025  0.435  0.170  0.070  +0.100
+   as printed            rms 0.1062
+   friction scaled x2.08  rms 0.0219
+   axis shifted by 0.106 rms 0.0044   (one axis division is 0.1)
+
+C  Points of stage efficiency lost, impeller inlet to R = 1.8 (footnote 20)
+   flow   total | diffuser, left for impeller: as printed | shifted by 0.1
+   0.158   28.5 |   21.1    7.4 |   16.0   12.5
+   0.252   18.5 |   15.2    3.3 |   10.4    8.1
+   0.388   13.0 |   11.5    1.5 |    6.5    6.5
+   0.463   15.0 |   13.3    1.7 |    8.0    7.0
+
+D  Mean friction coefficient that reproduces the traverses
+   flow   as printed   shifted by 0.1
+   0.158     0.0080         0.0051
+   0.252     0.0089         0.0053
+   0.388     0.0089         0.0046
+   0.463     0.0109         0.0060
+   Authors, p. 58: slightly less than 0.005 fits best. p. 59: use 0.005 to 0.01.
+
+E  Friction coefficient implied by the flow angle at R = 1.8 (read, +-2 deg), and the loss it would mean
+   0.158  67.0 deg  cf 0.0199  xi 0.631   measured 0.412 as printed
+   0.252  61.5 deg  cf 0.0186  xi 0.498   measured 0.317 as printed
+   0.388  55.0 deg  cf 0.0146  xi 0.340   measured 0.232 as printed
+   0.463  51.0 deg  cf 0.0148  xi 0.317   measured 0.249 as printed
+   Neither reading of Fig 14 agrees with this. The authors call the probe data possibly only qualitative (footnote 21).

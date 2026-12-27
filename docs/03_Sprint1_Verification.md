@@ -64,7 +64,7 @@ and 16. For comparison, the four micro engine wheels in Czarnecki & Olsen (2018)
 
 - **Sprint 1.** Method unchanged. Only the convergence flag was repaired (item 10) and the blade count passed to it is now an integer.
 - **Audit.** Continuous integral with a two-equation root find: $r_{1s}$ agrees within 0.09 %, $\bar r_1$ within 0.11 %. The difference is the first-order march with 40 slices and disappears with 640.
-- **Open.** A eq (6-15) is not applied to the impeller (F7). The code does apply the same idea to the vaned diffuser. The hub incidence is -11.3°, outside CR's advice (p. 352).
+- **Open.** The incidence limit, A eq (6-15) = A95 eq (12), is not applied to the impeller (F7). The code does apply the same idea to the vaned diffuser. The hub incidence is -11.3°, outside CR's advice (p. 352).
 
 ## 4. Geometry and spline (ER-17)
 
@@ -91,12 +91,14 @@ where the stations sit on it. That is worth 6 to 11 points of margin, more than 
 - **Before.** None at the transition.
 - **Change.** Meridional momentum balance (Johnston & Dean 1966). It costs 0.92 % of $p_{02}$ for JetCat, 1.07 % for NASA.
 - **Effect.** PR -1.4 % and -1.8 %, $\eta_p$ -0.79 and -0.86 points: the largest performance change of Sprint 1.
-- **Audit of the arithmetic.** Solved independently as a quadratic: same $C_m$ within 0.003 %. Low-Mach limit equals Borda-Carnot.
+- **Audit of the arithmetic.** Solved independently as a quadratic: same $C_m$ within 0.003 %. Low-Mach limit equals Borda-Carnot, which is Johnston & Dean's eq (26), p. 55.
+- **Audit against the paper itself.** Johnston & Dean's equation is incompressible. For the JetCat tip state (jet area ratio 0.80, swirl 2.16) it gives 0.39 % of $p_{02}$; the compressible balance in the code gives 0.92 % at $M_2=0.95$. The extension is legitimate, but it is mine, not theirs.
+  They describe wakes of *separated* impeller flow and call the loss significant above a wake fraction of 0.25 (p. 56). Here it is 0.20, and it consists of blade metal and $\lambda$, not separation.
 - **Audit of the physics.** The impeller efficiency is A eq (6-9). A states (p. 114) that these parameters were correlated with the chapter 5 performance analysis. That analysis charges, *inside the impeller*:
   - the distortion loss $\left[(\lambda-1)C_{m2}/W_1\right]^2$, "approximately equal to the well-known abrupt expansion loss" (5-36, p. 84);
   - the blade wake mixing loss, from the wake velocity to $C_{m2}A_2/(\pi d_2b_2)$ (5-38, 5-39, p. 84).
 
-  These are the two mixing processes the Sprint 1 term describes. Charging them again after $\eta_I$ is very probably double counting. A's text does not say it in so many words, so I call it probable, not proven.
+  These are the two mixing processes the Sprint 1 term describes. Charging them again after $\eta_I$ is very probably double counting. A's text does not say it in so many words, so I call it probable, not proven. The two papers of 1966 and 1995 do not settle it either.
 
   **I recommended this option to you in Sprint 1. I had not traced where $\eta_I$ came from. The better-supported choice is `massAngMom`.** It is decision D5.
 

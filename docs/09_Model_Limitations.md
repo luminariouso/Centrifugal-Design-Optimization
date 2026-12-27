@@ -34,7 +34,8 @@ Bold: outside. The JetCat case is outside the correlations in four respects, so 
 
 | Input | Value | Known to | Effect on $\eta_{p,stage}$ |
 |---|---|---|---|
-| Diffuser friction $k$ | 0.010 | 0.0056 to 0.025 | +2.5 to -7.1 points |
+| Diffuser friction $k$ | 0.010 | 0.0053 to 0.0105 (Johnston & Dean p. 59, $C_f$ 0.005 to 0.01) | +2.8 to -0.3 points |
+| the same | | 0.0056 to 0.025 (Japikse via S p. 86) | +2.5 to -7.1 (mode 3) |
 | Tip clearance | 0.2 mm | 0.1 to 0.4 | +0.5 to -0.9 |
 | Roughness | 1.6 µm | 0.8 to 3.2 | ±0.1 |
 | Size correction | -1.6 points | 25 % of itself (CR p. 313) | ±0.4 |
