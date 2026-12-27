@@ -11,7 +11,7 @@ function meanlineReport(design, varargin)
 % there is only ever one inlet state to print, the converged one.
 
 p = inputParser;
-p.addParameter('Sections', {'header','duty','coeff','inlet','outer','geom','throat','diffuser','exitsys','corr','stage','envelope','files'});
+p.addParameter('Sections', {'header','duty','coeff','inlet','outer','geom','throat','diffuser','exitsys','corr','stage','envelope','accept','files'});
 p.addParameter('Compact', false);
 p.parse(varargin{:});
 sec = p.Results.Sections;
@@ -108,11 +108,21 @@ end
 if has(sec,'outer')
     fprintf('\n--- OUTER LOOP (blade count / backsweep) ---\n');
     reportConvergence('outer loop', o.converged, o.history.it(end), 0, cfg.opts.outer.TolZ);
-    fprintf('ZI             : %.2f -> %d blades\n', o.ZI, o.ZI_round);
+    if isfield(design, 'bladeCount')
+        bc = design.bladeCount;
+        fprintf('ZI             : free %.3f -> %d blades  (%s)\n', bc.ZI_free, o.ZI_round, bc.rule);
+    else
+        fprintf('ZI             : %.2f -> %d blades\n', o.ZI, o.ZI_round);
+    end
     fprintf('beta2          : %.2f deg (backsweep)\n', o.beta2*deg);
     fprintf('sigma / lambda : %.4f / %.4f  (Klam %.4f)\n', o.sigma, o.lambda, o.Klam);
-    fprintf('Blade loading  : %.4f (BLmax = %.2f, satisfied by construction)\n', ...
-            o.BL, cfg.opts.outer.BLmax);
+    if isfield(o, 'ZFixed') && o.ZFixed
+        fprintf('Blade loading  : %.4f at %d blades (BLmax = %.2f)%s\n', o.BL, o.ZI_round, ...
+                cfg.opts.outer.BLmax, ternary(o.BL <= cfg.opts.outer.BLmax*(1+1e-6), '', '  <-- ABOVE BLmax'));
+    else
+        fprintf('Blade loading  : %.4f (BLmax = %.2f, at the real-valued ZI)\n', ...
+                o.BL, cfg.opts.outer.BLmax);
+    end
     fprintf('alpha2         : %.2f deg\n', o.alpha2*deg);
     fprintf('Exit velocities: Cu2=%.1f  Cm2=%.1f  C2=%.1f  W2=%.1f m/s\n', ...
             o.Cu2, o.Cm2, o.C2, o.W2);
@@ -215,10 +225,17 @@ end
 if has(sec,'diffuser')
     d = design.diffuser;
     if isempty(d)
-        fprintf('\n--- DIFFUSER ---\nNot run: diffuserType = ''%s''. Only the vaneless\n', cfg.diffuserType);
-        fprintf('diffuser (thesis ch. 6) is implemented; ch. 7 vaned is out of scope.\n');
+        fprintf('\n--- DIFFUSER ---\ndiffuserType = ''%s'': see the EXIT SYSTEM block (exitSystem.m).\n', cfg.diffuserType);
     else
         fprintf('\n--- VANELESS DIFFUSER (ch. 6) ---\n');
+        if isfield(design, 'tipTransition')
+            tt = design.tipTransition;
+            fprintf('Tip transition : %s  Q %.4f -> %.4f  Cm2 %.1f -> %.1f m/s  dP0 %.3f %%\n', ...
+                    tt.mode, tt.Q_in, tt.Q_out, o.Cm2, tt.Cm, 100*tt.dP0);
+        end
+        if isfield(d, 'complete') && ~d.complete
+            fprintf('MARCH CHOKED   : stopped at r/r2 = %.3f, short of r5 -- last point is NOT the exit\n', d.RD(end));
+        end
         fprintf('Geometry       : r3/r2=%.2f  b3/b2=%.2f  r5/r2=%.2f  b5/b3=%.2f  k=%.4f\n', ...
                 d.r3/cfg.r2, d.b3/d.b2, d.r5/cfg.r2, d.b5/d.b3, d.k);
         fprintf('Widths         : b2=%.3f  b3=%.3f  b5=%.3f mm\n', ...
@@ -341,6 +358,21 @@ if has(sec,'envelope') && isfield(design,'envelope')
         if strcmp(it.status,'warn'), mark = '  <-- WARN'; end
         fprintf('  %-4s %-20s %10.4g   limit %-26s %s%s\n', upper(it.status), it.name, ...
                 it.value, it.limit, it.source, mark);
+    end
+end
+
+if has(sec,'accept') && isfield(design,'accept')
+    A = design.accept;
+    fprintf('\n--- ACCEPTANCE GATE (final state) : %s ---\n', ternary(A.ok, 'ACCEPTED', 'REJECTED'));
+    for k = 1:numel(A.items)
+        it = A.items(k);
+        fprintf('  %-4s %-56s %12.6g  %-22s %s\n', ternary(it.ok, 'ok', 'FAIL'), it.name, ...
+                it.value, it.limit, it.source);
+    end
+    if isfield(design, 'exportRejected') && design.exportRejected
+        fprintf('  -> files written to %s (REJECTED), not to the accepted export folder\n', design.exportDir);
+    elseif isfield(design, 'exportSuppressed') && design.exportSuppressed
+        fprintf('  -> no files written (opts.accept.onFail = ''none'')\n');
     end
 end
 

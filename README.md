@@ -32,7 +32,7 @@ R = sensitivityStudy('N', 70000, 90000, 2500);   % efficiency/PR sensitivity
 | Solve | `meanlineSolve` | **pure** — `cfg` in, `design` out, no printing |
 | Report | `meanlineReport` | all console output |
 | Harness | `runTests`, `sweep`, `sensitivityStudy` | regression and sensitivity |
-| Physics | `thermoCalc`, `aungierHead`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
+| Physics | `thermoCalc`, `aungierHead`, `impellerChain`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `clampedSpline3`, `impellerTipTransition`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
 | Support | `gasProperties`, `reportConvergence` | single fluid source, uniform loop reporting |
 
 `attic/` holds superseded drafts (`Meanline_V4`, `Meanline`, `Aungier_Main`,
@@ -167,6 +167,72 @@ guard each one.
 | eq 3.55, incidence ratio | `i1s = 4·i1h` | **`i1s = 0.25·i1h`** (§6.5) | mean incidence −7.4° → 0° |
 | eq 3.29/3.31, backsweep sign | implies forward sweep | **eq (4-3)** `1 − λφ2 cot β2,tan` | backswept, not forward |
 | eq 6.39, hub constant A | `−z2h − Br2 − Cr2²` | `z2h − Br2 − Cr2²` | hub meets the impeller tip |
+
+## Sprint 1 corrections (2026-12-20)
+
+Correctness fixes from the 20 Dec external review (tracker IDs in
+brackets). Every one has an `opts.compat.*` switch; with all of them set
+to `'legacy'` the package reproduces the 5 Dec checkpoint to 1e-12
+(`runTests`: `all compat legacy == 2026-12-05 package`), and the 24 Nov
+and pre-24 Nov fixtures still reproduce with the same switches. That is
+the proof that each correction is the only thing that moved its numbers.
+
+| Item | What was wrong | Correction and source | Switch |
+|---|---|---|---|
+| ER-17 (REQ-008) | Shroud spline: end-slope term of M2 divided by (X3−X2) | (X3−X1), from slope continuity at the interior knot of the clamped spline, Aungier (7-15)-(7-20). Now `clampedSpline3.m`, unit-tested | `shroudSpline` |
+| ER-05 (REQ-036) | Outer loop kept a real ZI; inlet re-run at `round(ZI)`, so slip and blockage used a non-integer count and BL could exceed BLmax (JetCat: 16 blades, BL 0.925) | ZI = ceil(free ZI) = smallest count with BL ≤ BLmax (thesis eqs 3.32-3.33); inlet re-sized and β2, σ, λ re-converged at that count (`impellerOuterLoop 'ZFixed'`) | `bladeCount` |
+| ER-04 (REQ-036) | Mode-3 selector used zero prewhirl, its own tB1 = 0.02·r2max, default outer options, no size correction; optimised inlet angle never reached cfg | Selector evaluates every candidate with `impellerChain`, the final solve's own code; optimised α′1 carried into cfg | `selector` |
+| ER-08 (REQ-033) | Diffuser started from the blocked core (ρ2, Cm2) on the full width 2πr2·b2geo: Q = 1.25 (JetCat), 1.26 (NASA) | Mixed-out transition, `impellerTipTransition.m`: mass, angular momentum, energy and meridional momentum, Johnston & Dean (1966) sudden expansion. Low-Mach limit checked against Borda-Carnot. `'massAngMom'` (P0 held, Aungier sec 9.4) kept as an option | `diffuserInlet` |
+| ER-03 (REQ-035) | Inlet convergence read from a field never written, defaulting to true | Read `state.converged` for both inlet passes; outer (free and integer), size-correction residual and diffuser march added to `design.converged` | — |
+| ER-10 | Choked vaneless march still labelled as the diffuser exit | `diffuser.complete`; fails convergence and acceptance | — |
+| ER-19 | `ex.choked` hard-set false | `ex.choked = C_r·A_th/A* ≤ 1` (Aungier 5-31/5-32); `ex.marchesComplete` | — |
+| ER-06, ER-10, ER-19 (REQ-034) | Limits checked on the seed, not the final state; infeasible designs reached CAD export | `design.accept`: every limit on the FINAL state, each with value, limit and source. Failing designs are written only to `<dir>/REJECTED_<name>/` with `REJECTED_reasons.txt` (`opts.accept.onFail`) | — |
+| ER-18 | MATLAB string keys ignored by `getOpt` | Strings converted to char at entry (`meanlineConfig`, `sensitivityStudy`) | — |
+| ER-12 | Fixtures were Octave text files | All fixtures MATLAB binary; `runTests` saves binary in both environments | — |
+| ER-21 (part) | Size-correction loop stopped after 6 passes silently | Residual stored, `corr.converged` | — |
+
+**Decisions recorded (Jay, 2026-12-20).** Diffuser inlet = mixed-out;
+acceptance choke criterion = geometric margin > 0 (`opts.accept.choke`,
+`'aungier'` available); failing designs export to `REJECTED_<name>/`.
+
+**Acceptance gate** (`opts.accept`, report block `--- ACCEPTANCE GATE ---`):
+convergence of every loop; BL ≤ BLmax at the integer count; impeller
+throat (geometric, Aungier or off); user-set `opts.designPoint` limits
+(r2max, Nmax, M1s_max, deHaller_min) on the final state; stage PR match in
+mode 3; diffuser-inlet continuity; vaneless march complete; and for the
+vaned exit system: march completion, vane throat not choked and clearing
+CrMin, sizing feasible, 2θc/L limits, casing, bend area check, combustor
+swirl/Mach (REQ-011) and deswirl DF.
+
+**Effect on the validation cases** (mode 1, vaneless, all corrections on):
+
+| | JetCat 5 Dec → now | NASA 5 Dec → now |
+|---|---|---|
+| ZI (free → built) | 16.45 → **17** (was 16) | 17.19 → **18** (was 17) |
+| BL at built count | 0.925 (over BLmax) → 0.864 | 0.910 (over BLmax) → 0.850 |
+| β2 | −32.82° → −33.09° | −33.43° → −33.81° |
+| diffuser inlet Q | 1.251 → **1.000** | 1.265 → **1.000** |
+| diffuser inlet Mach | 1.017 → 0.946 | 1.096 → 1.022 |
+| mixing loss at the tip | — → 0.92 % P0 | — → 1.07 % P0 |
+| PR_stage | 4.396 → 4.340 | 5.840 → 5.742 |
+| η_p,stage (vs Aungier target) | 0.8411 → 0.8338 (+1.1 pt) | 0.8265 → 0.8186 (−0.6 pt) |
+| throat margin_geo | −32.6 % → −33.6 % | −35.6 % → −37.1 % |
+
+The throat gets slightly *worse*: the spline fix gains ~1.5 points, but the
+extra blade that BLmax requires adds metal at the throat. Splitter blades
+(Sprint 2) attack exactly this, since they add exit blades without adding
+throat blockage.
+
+**Mode 3** (JetCat duty, r2max 63.5 mm), reproducing the review's figures:
+margin −31.25 % (5 Dec) → −25.45 % with the selector fix alone (review:
+−25.48 %) → **−23.12 %** with all corrections (review, spline + angle:
+−23.01 %). α′1 54.1° instead of 60°. Still not accepted: the throat
+chokes, so Sprint 2 remains the critical path.
+
+**Not changed in Sprint 1** (tracked): splitters (REQ-007), choke margin
+as a mode-3 search constraint by default, hard vs advisory limit table
+(REQ-038), pressure-matched outer search (REQ-032), NASA preset (ER-13/28),
+calibration at preset conditions (ER-23).
 
 ## Implementation bug fixed (2026-10-17)
 

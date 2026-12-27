@@ -217,8 +217,10 @@ cfg.opts.compat.diffuserInlet   = 'mixedOut';
 
 % ---------------- acceptance gate (ER-06, ER-10, ER-19; REQ-034) --------
 % meanlineSolve evaluates every limit on the FINAL state and records the
-% result in design.accept. requireForExport = true writes no CAD/BladeGen
-% files for a design that fails (reasons listed in design.accept.reasons).
+% result in design.accept. With requireForExport = true, a design that
+% fails is never written to the accepted export folder: opts.accept.onFail
+% decides whether it goes to a REJECTED_ folder or nowhere. false exports
+% every design as before (reasons still listed in design.accept).
 cfg.opts.accept.requireForExport = true;
 % Impeller choke criterion used by the gate:
 %   'geometric' design flow passes the geometric throat, margin_geo > 0
@@ -227,6 +229,10 @@ cfg.opts.accept.requireForExport = true;
 %               Cr*A_th/A* >= 1.1 (Aungier eqs 5-31, 5-32) -- stricter
 %   'off'       not checked
 cfg.opts.accept.choke            = 'geometric';
+% Where files of a design that FAILS go (see meanlineSolve):
+%   'rejectedFolder'  <dir>/REJECTED_<name>/ + REJECTED_reasons.txt
+%   'none'            nothing written
+cfg.opts.accept.onFail           = 'rejectedFolder';
 
 % ---------------- diffuser / impeller type ----------------
 % diffuserType selects the impeller EXIT FLOW ANGLE correlation and gates
@@ -618,6 +624,9 @@ if ~any(strcmpi(chkC.selector, {'consistent','legacy'}))
 end
 if ~any(strcmpi(chkC.diffuserInlet, {'mixedOut','massAngMom','legacy'}))
     error('meanlineConfig: opts.compat.diffuserInlet must be ''mixedOut'', ''massAngMom'' or ''legacy''.');
+end
+if ~any(strcmpi(cfg.opts.accept.onFail, {'rejectedFolder','none'}))
+    error('meanlineConfig: opts.accept.onFail must be ''rejectedFolder'' or ''none''.');
 end
 if ~any(strcmpi(cfg.opts.accept.choke, {'geometric','aungier','off'}))
     error('meanlineConfig: opts.accept.choke must be ''geometric'', ''aungier'' or ''off''.');

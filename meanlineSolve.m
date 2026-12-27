@@ -188,21 +188,43 @@ design.accept = acceptanceGate(design, cfg);
 % -------------------------------------------------------------- export --
 design.files = {};
 design.surface = [];
-wantFiles = cfg.opts.export.writeCSV || cfg.opts.export.writeBladeGen || ...
-            cfg.opts.export.writeSurfaces;
-design.exportSuppressed = wantFiles && cfg.opts.accept.requireForExport && ~design.accept.ok;
+% (surfaces write files only together with writeCSV)
+wantFiles = cfg.opts.export.writeCSV || cfg.opts.export.writeBladeGen;
+% A design that fails acceptance is never written where an accepted one
+% goes (REQ-034). opts.accept.onFail:
+%   'rejectedFolder' (default) files go to <dir>/REJECTED_<name>/ with a
+%                    REJECTED_reasons.txt, so the geometry can still be
+%                    inspected in BladeGen/CAD but cannot be mistaken for
+%                    an accepted design
+%   'none'           nothing is written
+% opts.accept.requireForExport = false bypasses the gate entirely.
+eDir = cfg.opts.export.dir;
+design.exportRejected   = false;
+design.exportSuppressed = false;
+if wantFiles && cfg.opts.accept.requireForExport && ~design.accept.ok
+    if strcmpi(cfg.opts.accept.onFail, 'none')
+        design.exportSuppressed = true;
+    else
+        design.exportRejected = true;
+        eDir = fullfile(cfg.opts.export.dir, ['REJECTED_' cfg.opts.export.name]);
+    end
+    warning('meanlineSolve:acceptanceFailed', ...
+            ['meanlineSolve: design FAILS acceptance (%s). %s'], ...
+            strjoin(design.accept.failed, '; '), ...
+            ternary(design.exportSuppressed, 'No CAD/BladeGen files written.', ...
+                    sprintf('Files written to %s, NOT to the accepted export folder.', eDir)));
+end
+design.exportDir = eDir;
 if design.exportSuppressed
-    warning('meanlineSolve:exportSuppressed', ...
-            ['meanlineSolve: design FAILS acceptance -- no CAD/BladeGen files written. ' ...
-             'Failed: %s. Set opts.accept.requireForExport = false to export anyway.'], ...
-            strjoin(design.accept.failed, '; '));
     if cfg.opts.export.writeSurfaces          % analysis output, no files
         design.surface = bladeSurface(geo, 'Nlayers', cfg.opts.export.Nlayers, ...
                                      'ExportDir', '', 'Name', cfg.opts.export.name, ...
                                      'Verbose', false);
     end
 else
-    eDir = cfg.opts.export.dir;
+    if design.exportRejected
+        design.files = [design.files, {writeRejectionNote(eDir, design, cfg)}];
+    end
     if cfg.opts.export.writeCSV
         geoX = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, phi, geoArgs{:}, 'ExportDir', eDir);
         if isfield(geoX, 'files'), design.files = [design.files, geoX.files]; end
@@ -236,6 +258,34 @@ else
         design.files = [design.files, bgFiles];
     end
 end
+end
+
+% ======================================================================
+function fn = writeRejectionNote(eDir, design, cfg)
+% Plain-text record of why the exported geometry was rejected, written
+% next to the files so it travels with them.
+if ~exist(eDir, 'dir'), mkdir(eDir); end
+fn = fullfile(eDir, 'REJECTED_reasons.txt');
+fid = fopen(fn, 'w');
+if fid < 0
+    error('meanlineSolve: cannot write %s.', fn);
+end
+fprintf(fid, 'REJECTED DESIGN -- this geometry FAILED the acceptance gate.\n');
+fprintf(fid, 'Case: %s   mode %d   r2 = %.4f mm   N = %.0f rpm   m_dot = %.4f kg/s\n', ...
+        cfg.caseName, cfg.mode, cfg.r2*1000, cfg.N, cfg.m_dot);
+fprintf(fid, 'Diffuser: %s   choke criterion: %s\n\n', cfg.diffuserType, cfg.opts.accept.choke);
+fprintf(fid, '%-58s %14s  %-26s %s\n', 'check', 'value', 'limit', 'status');
+for k = 1:numel(design.accept.items)
+    it = design.accept.items(k);
+    fprintf(fid, '%-58s %14.6g  %-26s %s   [%s]\n', it.name, it.value, it.limit, ...
+            ternary(it.ok, 'pass', 'FAIL'), it.source);
+end
+fclose(fid);
+end
+
+% ======================================================================
+function s = ternary(c, a, b)
+if c, s = a; else, s = b; end
 end
 
 % ======================================================================
