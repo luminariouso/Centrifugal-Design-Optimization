@@ -35,6 +35,34 @@ function ch = impellerChain(cfg)
 %   'legacy' reproduces the 5 Dec package: the outer loop keeps the real
 %   ZI (slip and blockage at a non-integer count) and only the inlet is
 %   re-run at round(ZI) (ER-05).
+%
+% INPUTS   cfg from meanlineConfig (SI units; angles in opts in degrees).
+% EQUATIONS (functions called, sources)
+%   phi = m_dot/(rho01 pi r2^2 U2)           Schiff (3.1); Aungier's phi
+%   I, I_B, mu_p(phi)      aungierHead       Aungier (6-1), (6-2), (6-6), (6-8)
+%   inlet radii, angles    impellerDesign    Schiff (3.54)-(3.59)
+%   Z, beta2, sigma, lambda impellerOuterLoop Schiff (3.20)-(3.33)
+%   size correction        sizeCorrection    C&R (8.57), (10.23)-(10.37)
+%
+% ITERATION 1, size correction <-> outer loop (outerWithCorrection)
+%   variable   d_eta, the correction to the impeller polytropic efficiency
+%   start      0
+%   residual   |d_eta(new) - d_eta|, dimensionless; tolerance 1e-7
+%   update     fixed point, no relaxation; at most 6 passes. It contracts
+%              quickly because d_eta moves b2 by well under 1 %: the
+%              validation cases take 4 passes.
+%   failure    corr.converged = false; the gate then rejects the design.
+% ITERATION 2, integer blade count
+%   ZI = ceil(free ZI), then +1 until BL <= BLmax*(1 + 1e-6), at most the
+%   number of steps coded below. The step cannot cycle: Z only rises.
+%   failure    bladeCount.BLok = false; the gate rejects the design.
+%
+% ASSUMPTIONS AND LIMITS
+%   The integer rule (round UP) is an engineering decision, not a published
+%   rule: BL <= 0.9 is an upper limit, so rounding down would break it.
+%   The camber length L_B is LBratio*r2, NOT the length of the generated
+%   blade, although the source recomputes it here (Schiff figs 3.5, 3.6,
+%   p. 35). This overstates Z by 3 to 4 blades. Finding F2 in docs/04.
 
 gas   = cfg.gas;
 omega = 2*pi*cfg.N/60;

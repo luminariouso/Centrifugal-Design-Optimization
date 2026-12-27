@@ -1,0 +1,36 @@
+PART A  flat cascade, exact width s cos(beta) - t
+    beta   t [mm]  exact [mm2]   code [mm2]   error [%]
+       0      0.0       314.22       314.22     -0.0000
+       0      1.0       294.22       294.22     -0.0000
+       0      2.0       274.22       274.22     -0.0000
+      30      0.0       272.12       272.11     -0.0050
+      30      1.0       252.12       252.11     -0.0054
+      30      2.0       232.12       232.11     -0.0059
+      45      0.0       222.19       222.17     -0.0100
+      45      1.0       202.19       202.17     -0.0110
+      45      2.0       182.19       182.17     -0.0122
+      60      0.0       157.11       157.09     -0.0150
+      60      1.0       137.11       137.09     -0.0172
+      60      2.0       117.11       117.09     -0.0201
+
+PART B  convergence of the full MATLAB design
+jetcat
+  default (40 slices, 101 points, 21 layers, window 0.6)   A_th  1852.06  A*  2789.19 mm2  margin  -33.60 %
+  inlet slices 160                                         A_th  1854.30  A*  2788.37 mm2  margin  -33.50 %
+  inlet slices 640                                         A_th  1854.87  A*  2788.16 mm2  margin  -33.47 %
+  contour points 201                                       A_th  1853.69  A*  2789.11 mm2  margin  -33.54 %
+  contour points 401                                       A_th  1852.45  A*  2789.30 mm2  margin  -33.59 %
+  span layers 41                                           A_th  1853.15  A*  2788.77 mm2  margin  -33.55 %
+  search window 0.4                                        A_th  1852.06  A*  2789.19 mm2  margin  -33.60 %
+  search window 0.9                                        A_th  1852.06  A*  2789.19 mm2  margin  -33.60 %
+  all refined                                              A_th  1856.23  A*  2788.25 mm2  margin  -33.43 %
+nasa
+  default (40 slices, 101 points, 21 layers, window 0.6)   A_th  1642.67  A*  2612.42 mm2  margin  -37.12 %
+  inlet slices 160                                         A_th  1645.84  A*  2611.75 mm2  margin  -36.98 %
+  inlet slices 640                                         A_th  1646.44  A*  2611.49 mm2  margin  -36.95 %
+  contour points 201                                       A_th  1644.74  A*  2613.26 mm2  margin  -37.06 %
+  contour points 401                                       A_th  1645.25  A*  2613.22 mm2  margin  -37.04 %
+  span layers 41                                           A_th  1643.82  A*  2612.45 mm2  margin  -37.08 %
+  search window 0.4                                        A_th  1642.67  A*  2612.42 mm2  margin  -37.12 %
+  search window 0.9                                        A_th  1642.67  A*  2612.42 mm2  margin  -37.12 %
+  all refined                                              A_th  1649.17  A*  2611.85 mm2  margin  -36.86 %

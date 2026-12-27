@@ -30,14 +30,20 @@ function R = sensitivityStudy(varName, a, b, c, varargin)
 %   'Mode'      1 (default) | 2 | 3   (see meanlineConfig)
 %   'Diffuser'  'vaneless' (default) | 'vaned'
 %   'Base'      cell array of further meanlineConfig overrides held fixed
-%   'Throat'    false (default, faster) | true   impeller throat check
+%   'Throat'    true (default) | false   impeller throat check. With false
+%               the runs are faster, but choke is unknown, so no point can
+%               be classed as feasible or accepted. (The default was false
+%               before the 2026-12-27 audit.)
 %   'Plot'      true (default) | false
 %   'CSV'       file name, '' for none; default sensitivity_<var>.csv
 %               written to the 'sensitivity_results' folder
 %   'Quiet'     false (default)
 %   'SI'        false (default)
 %
-% OUTPUT (struct R; one entry per point, NaN where a point failed)
+% OUTPUT (struct R; one entry per point, NaN where the solve threw an error)
+%   status            text label from designStatus.m
+%   converged, evaluated, feasible, accepted   logical, see designStatus.m
+%   violations        cell: names of the failed checks at each point
 %   x, x_SI           swept values (display units / SI)
 %   PR_imp            impeller total-to-total PR, P02/P01
 %   PR_stage          stage PR at the diffuser exit (vaneless) or at the
@@ -47,13 +53,33 @@ function R = sensitivityStudy(varName, a, b, c, varargin)
 %   eta_s_stage       stage isentropic efficiency, total-to-total
 %   eta_p_target      stage target correlation, size-corrected
 %   PR_target         cycle PR (input); PR_err = delivered/target - 1
-%   N, U2, Mu2, phi, power_kW, nWarn (validity-envelope warnings), status
-%   ref               index of the reference point (base value of the
-%                     variable if it lies in the range, else the middle)
+%   N, U2, Mu2, phi, power_kW, ZI, throat_margin
+%   nWarn             number of validity-envelope warnings
+%   ref               index of the reference point: the CONVERGED point
+%                     nearest the base value of the variable, or nearest
+%                     the middle of the range. [] if nothing converged.
 %   dPR_pct, dEta_pts change of PR_stage [%] and of eta_p_stage
-%                     [points] relative to the reference point
-%   elasticity        local (x/y)(dy/dx) of PR_stage and eta_p_stage at
-%                     the reference point, central difference
+%                     [points] from the reference; NaN if not converged
+%   slope             dy/dx at the reference point (x in display units)
+%   elasticity        (x/y)(dy/dx) there; NaN at x = 0, where a relative
+%                     change of x has no meaning
+%   stencil           how the derivative was taken (see NUMERICS)
+%   rank              indices of the ACCEPTED points, best eta_p_stage
+%                     first. Empty when no design was accepted.
+%
+% WHICH POINTS COUNT. All solved points keep their numbers in R and in the
+% CSV for diagnosis. Only converged points enter the reference, the
+% changes, the derivatives and the plotted curves. Only accepted points
+% enter the ranking. Before 2026-12-27 any finite PR was used, so a solve
+% stopped at its iteration limit could set the reference.
+%
+% NUMERICS. The derivative uses the immediate neighbours of the reference
+% point: central difference (second order for even spacing) if both are
+% converged, one-sided (first order) if only one is, none otherwise. It
+% never reaches across an unconverged point. The blade count is an
+% integer, so the response has steps: if ZI differs between the points
+% used, stencil.bladeJump is true and the slope is a jump divided by the
+% step, not a derivative. Shrink the step, or fix the blade count.
 %
 % WHAT A SWEEP CAN AND CANNOT SHOW (read before interpreting)
 %  * The efficiency correlations depend on the flow coefficient phi (and
@@ -105,7 +131,7 @@ p.addParameter('Model', 'jetcat');
 p.addParameter('Mode', 1);
 p.addParameter('Diffuser', 'vaneless');
 p.addParameter('Base', {});
-p.addParameter('Throat', false);
+p.addParameter('Throat', true);
 p.addParameter('Plot', true);
 p.addParameter('CSV', NaN);
 p.addParameter('Quiet', false);
@@ -165,8 +191,11 @@ R = struct('variable', varName, 'path', path, 'unit', unit, 'x', values, 'x_SI',
            'PR_imp', nanv, 'PR_stage', nanv, 'PR_target', nanv, 'PR_err', nanv, ...
            'eta_p_imp', nanv, 'eta_p_stage', nanv, 'eta_s_stage', nanv, 'eta_p_target', nanv, ...
            'N', nanv, 'U2', nanv, 'Mu2', nanv, 'phi', nanv, 'power_kW', nanv, ...
-           'nWarn', nanv);
-R.status = cell(1, n);  R.warnings = warnTxt;  R.solverNotes = cell(1, n);
+           'nWarn', nanv, 'ZI', nanv, 'throat_margin', nanv);
+flags = {'converged', 'evaluated', 'feasible', 'accepted'};
+for q = 1:numel(flags), R.(flags{q}) = false(1, n); end
+R.status = cell(1, n);  R.violations = cell(1, n);
+R.warnings = warnTxt;   R.solverNotes = cell(1, n);
 if ~o.Quiet
     fprintf('\nSensitivity of efficiency and PR to %s [%s]: %d points, mode %d, %s, %s diffuser\n', ...
             varName, unit, n, o.Mode, o.Model, o.Diffuser);
@@ -189,11 +218,15 @@ for k = 1:n
         R.N(k) = d.cfg.N;  R.U2(k) = d.duty.U2;  R.Mu2(k) = s.Mu2;  R.phi(k) = d.coeff.phi;
         R.power_kW(k) = cfg.m_dot*d.coeff.I*d.duty.U2^2/1e3;
         R.nWarn(k) = d.envelope.nWarn;
-        if d.converged.all, R.status{k} = 'ok'; else, R.status{k} = 'not converged'; end
+        R.ZI(k) = d.outer.ZI;
+        if ~isempty(d.throat), R.throat_margin(k) = d.throat.margin_geo; end
+        stat = designStatus(d);
     catch err
         warning(ws);
-        R.status{k} = ['FAILED: ' err.message];
+        stat = designStatus([], err);
     end
+    for q = 1:numel(flags), R.(flags{q})(k) = stat.(flags{q}); end
+    R.status{k} = stat.label;  R.violations{k} = stat.violations;
     if ~o.Quiet
         fprintf('%10.4g | %8.4f %8.4f | %8.4f %8.4f %8.4f %8.4f | %s\n', values(k), ...
                 R.PR_imp(k), R.PR_stage(k), R.eta_p_imp(k), R.eta_p_stage(k), ...
@@ -202,30 +235,55 @@ for k = 1:n
 end
 
 % ---------------- reference point, changes, elasticities ----------------
-ok = isfinite(R.PR_stage);
+% Converged points only: a finite PR alone does not show that the solve
+% finished (designStatus.m).
+ok = R.converged;
 if isfinite(xBase) && xBase >= min(values) && xBase <= max(values)
-    [~, R.ref] = min(abs(values - xBase));
-    R.refNote = 'nearest to the base value';
+    xWant = xBase;
+    R.refNote = 'converged point nearest the base value';
 else
-    R.ref = ceil(n/2);
-    R.refNote = 'middle of the range (base value outside it)';
-end
-if ~ok(R.ref)
-    okIdx = find(ok);
-    if isempty(okIdx), error('sensitivityStudy: no point solved -- see R.status.'); end
-    [~, j] = min(abs(okIdx - R.ref));  R.ref = okIdx(j);
+    xWant = values(ceil(n/2));
+    R.refNote = 'converged point nearest the middle; base value outside the range';
 end
 R.xBase = xBase;
-R.dPR_pct  = 100*(R.PR_stage/R.PR_stage(R.ref) - 1);
-R.dEta_pts = 100*(R.eta_p_stage - R.eta_p_stage(R.ref));
-R.elasticity.PR_stage    = elast(values, R.PR_stage, R.ref);
-R.elasticity.eta_p_stage = elast(values, R.eta_p_stage, R.ref);
-R.elasticity.PR_imp      = elast(values, R.PR_imp, R.ref);
-R.elasticity.eta_p_imp   = elast(values, R.eta_p_imp, R.ref);
+yNames = {'PR_stage', 'eta_p_stage', 'PR_imp', 'eta_p_imp'};
+okIdx  = find(ok);
+if isempty(okIdx)
+    R.ref = [];
+    R.refNote = 'no converged point: no reference, changes or derivatives';
+    R.dPR_pct = nanv;  R.dEta_pts = nanv;
+    R.stencil = struct('type', 'none', 'points', [], 'bladeJump', false);
+    for q = 1:numel(yNames), R.slope.(yNames{q}) = NaN;  R.elasticity.(yNames{q}) = NaN; end
+else
+    [~, j] = min(abs(values(okIdx) - xWant));
+    R.ref  = okIdx(j);
+    R.dPR_pct  = 100*(R.PR_stage/R.PR_stage(R.ref) - 1);
+    R.dEta_pts = 100*(R.eta_p_stage - R.eta_p_stage(R.ref));
+    R.dPR_pct(~ok) = NaN;  R.dEta_pts(~ok) = NaN;
+    R.stencil = stencilAt(R.ref, ok, R.ZI);
+    for q = 1:numel(yNames)
+        [R.slope.(yNames{q}), R.elasticity.(yNames{q})] = ...
+            derivative(values, R.(yNames{q}), R.ref, R.stencil);
+    end
+end
+% Ranking: accepted designs only
+accIdx = find(R.accepted);
+[~, j] = sort(R.eta_p_stage(accIdx), 'descend');
+R.rank = accIdx(j);
 
-flatEta = max(R.eta_p_imp(ok)) - min(R.eta_p_imp(ok)) < 1e-6;
 R.notes = {};
-if flatEta && sum(ok) > 1 && isempty(warnTxt)
+if any(R.stencil.bladeJump)
+    R.notes{end+1} = ['the blade count changes between the points used for the ' ...
+        'derivative: the slope is a step, not a derivative.'];
+end
+if isempty(R.rank)
+    R.notes{end+1} = 'no accepted design in this sweep, so nothing is ranked. See R.violations.';
+elseif max(abs(R.PR_stage(accIdx)/R.PR_stage(accIdx(1)) - 1)) > 1e-3
+    R.notes{end+1} = ['the accepted designs deliver different pressure ratios: their ' ...
+        'efficiencies are not at equal duty. Use mode 3 to compare at a fixed PR.'];
+end
+flatEta = sum(ok) > 1 && max(R.eta_p_imp(ok)) - min(R.eta_p_imp(ok)) < 1e-6;
+if flatEta && isempty(warnTxt)
     R.notes{end+1} = ['impeller efficiency is flat: this variable does not move phi or Mu2, ' ...
         'and the correlations do not see geometry. Only diffuser/exit losses respond.'];
 end
@@ -240,15 +298,19 @@ if ~o.Quiet
         fprintf('\nSolver notes raised in the sweep (per point in R.solverNotes):\n');
         fprintf('  %s\n', allNotes{:});
     end
-    fprintf('\nReference point x = %.4g (%s).\n', values(R.ref), R.refNote);
-    fprintf('Local elasticity (x/y)(dy/dx) at the reference point:\n');
-    fprintf('  PR_stage %+.4f   eta_p_stage %+.4f   PR_imp %+.4f   eta_p_imp %+.4f\n', ...
-            R.elasticity.PR_stage, R.elasticity.eta_p_stage, R.elasticity.PR_imp, ...
-            R.elasticity.eta_p_imp);
-    fprintf('Over the range: PR_stage %+.2f%% to %+.2f%%, eta_p_stage %+.2f to %+.2f points\n', ...
-            min(R.dPR_pct), max(R.dPR_pct), min(R.dEta_pts), max(R.dEta_pts));
-    nf = sum(~ok);
-    if nf, fprintf('%d of %d points failed -- see R.status.\n', nf, n); end
+    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted.\n', ...
+            n, sum(R.converged), sum(R.feasible), sum(R.accepted));
+    if isempty(R.ref)
+        fprintf('%s.\n', R.refNote);
+    else
+        fprintf('Reference point x = %.4g (%s), %s difference.\n', values(R.ref), R.refNote, R.stencil.type);
+        fprintf('Local elasticity (x/y)(dy/dx) at the reference point:\n');
+        fprintf('  PR_stage %+.4f   eta_p_stage %+.4f   PR_imp %+.4f   eta_p_imp %+.4f\n', ...
+                R.elasticity.PR_stage, R.elasticity.eta_p_stage, R.elasticity.PR_imp, ...
+                R.elasticity.eta_p_imp);
+        fprintf('Over the converged points: PR_stage %+.2f%% to %+.2f%%, eta_p_stage %+.2f to %+.2f points\n', ...
+                min(R.dPR_pct), max(R.dPR_pct), min(R.dEta_pts), max(R.dEta_pts));
+    end
     for k = 1:numel(R.notes), fprintf('NOTE: %s\n', R.notes{k}); end
 end
 
@@ -282,12 +344,32 @@ c = unique(L);
 end
 
 % ======================================================================
-function E = elast(x, y, i)
-E = NaN;
-n = numel(x);
-lo = max(1, i - 1);  hi = min(n, i + 1);
-if hi == lo || ~all(isfinite(y([lo hi]))) || y(i) == 0, return; end
-E = (y(hi) - y(lo))/(x(hi) - x(lo))*x(i)/y(i);
+function st = stencilAt(i, ok, ZI)
+% Points used for the derivative at i: the immediate neighbours that
+% converged. bladeJump: the integer blade count differs between them.
+n = numel(ok);
+pts = [];
+if i > 1 && ok(i-1), pts = i - 1; end
+hasLow = ~isempty(pts);
+if i < n && ok(i+1), pts = [pts, i + 1]; end
+switch numel(pts)
+    case 2,  st.type = 'central';
+    case 1,  st.type = 'one-sided';
+             if hasLow, pts = [pts, i]; else, pts = [i, pts]; end
+    otherwise, st.type = 'none';
+end
+st.points = pts;
+st.bladeJump = numel(unique(round(ZI([pts, i])))) > 1;
+end
+
+% ======================================================================
+function [dydx, E] = derivative(x, y, i, st)
+% Finite difference dy/dx over st.points and the elasticity (x/y)(dy/dx).
+dydx = NaN;  E = NaN;
+if isempty(st.points), return; end
+a = st.points(1);  b = st.points(end);
+dydx = (y(b) - y(a))/(x(b) - x(a));
+if x(i) ~= 0 && y(i) ~= 0, E = dydx*x(i)/y(i); end
 end
 
 % ======================================================================
@@ -297,20 +379,28 @@ if fid < 0, warning('sensitivityStudy: cannot write %s', fn); return; end
 fprintf(fid, '# sensitivity of efficiency and PR to %s (%s), mode %d, model %s, %s diffuser\n', ...
         R.variable, R.path, R.mode, R.model, R.diffuser);
 fprintf(fid, ['x_%s,x_SI,PR_imp,PR_stage,PR_target,PR_err,eta_p_imp,eta_p_stage,eta_s_stage,' ...
-              'eta_p_target,dPR_pct,dEta_pts,N_rpm,U2,Mu2,phi,power_kW,nWarn,status\n'], ...
+              'eta_p_target,dPR_pct,dEta_pts,N_rpm,U2,Mu2,phi,power_kW,nWarn,ZI,throat_margin,' ...
+              'converged,evaluated,feasible,accepted,status,failed_checks\n'], ...
         regexprep(R.unit, '[^\w]', ''));
 for k = 1:numel(R.x)
-    fprintf(fid, '%.8g,%.8g,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.4f,%.4f,%.2f,%.3f,%.4f,%.5f,%.3f,%g,"%s"\n', ...
+    fprintf(fid, '%.8g,%.8g,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.4f,%.4f,%.2f,%.3f,%.4f,%.5f,%.3f,%g,%g,%.5f,%d,%d,%d,%d,"%s","%s"\n', ...
         R.x(k), R.x_SI(k), R.PR_imp(k), R.PR_stage(k), R.PR_target(k), R.PR_err(k), ...
         R.eta_p_imp(k), R.eta_p_stage(k), R.eta_s_stage(k), R.eta_p_target(k), ...
         R.dPR_pct(k), R.dEta_pts(k), R.N(k), R.U2(k), R.Mu2(k), R.phi(k), R.power_kW(k), ...
-        R.nWarn(k), strrep(R.status{k}, '"', ''''));
+        R.nWarn(k), R.ZI(k), R.throat_margin(k), R.converged(k), R.evaluated(k), ...
+        R.feasible(k), R.accepted(k), R.status{k}, strrep(strjoin(R.violations{k}, '; '), '"', ''''));
 end
 fclose(fid);
 end
 
 % ======================================================================
 function plotStudy(R)
+% Converged points only. Unconverged and failed points stay in R and the CSV.
+hide = ~R.converged;
+for f = {'PR_imp', 'PR_stage', 'eta_p_imp', 'eta_p_stage', 'eta_s_stage'}
+    R.(f{1})(hide) = NaN;
+end
+if isempty(R.ref), return; end
 xl = sprintf('%s [%s]', R.variable, R.unit);
 figure('Name', ['Sensitivity: ' R.variable], 'Color', 'w', 'Position', [80 80 1350 520]);
 subplot(1,3,1);

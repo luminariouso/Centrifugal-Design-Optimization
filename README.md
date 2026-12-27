@@ -3,6 +3,28 @@
 MATLAB implementation of the Aungier (1995/2000) preliminary design method
 as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 
+> **Audit of Sprint 1, 27 December 2026.** Read [docs/04](docs/04_Throat_Choking_Investigation.md) and
+> [docs/08](docs/08_Engineering_Decision_Log.md) before using any geometry. Both presets choke at the
+> impeller throat, mostly because the blade passage is built narrower than the cited method prescribes.
+> The corrections are proposed there and **not yet made**. The presets are not validated against experiment
+> ([docs/06](docs/06_Verification_and_Validation.md)).
+
+## Documentation
+
+| | |
+|---|---|
+| [01 Mathematical foundation](docs/01_Mathematical_Foundation.md) | derivations, worked JetCat example |
+| [02 Equation traceability](docs/02_Equation_Traceability.md) | every equation, its source page and its function |
+| [03 Sprint 1 verification](docs/03_Sprint1_Verification.md) | each correction against the 5 December baseline |
+| [04 Throat choking](docs/04_Throat_Choking_Investigation.md) | why the impeller chokes |
+| [05 Numerical methods](docs/05_Numerical_Methods.md) | iterations, tolerances, grid study |
+| [06 Verification and validation](docs/06_Verification_and_Validation.md) | what is and is not proven |
+| [07 Optimisation readiness](docs/07_Optimization_Readiness.md) | what the efficiency reacts to |
+| [08 Decision log](docs/08_Engineering_Decision_Log.md) | implemented changes, open decisions |
+| [09 Model limitations](docs/09_Model_Limitations.md) | |
+| [10 Flowchart](docs/10_Code_Flowchart.md) | |
+| [references.bib](docs/references.bib), [verification/](verification/README.md) | |
+
 ## Running it
 
 ```matlab
@@ -31,7 +53,7 @@ R = sensitivityStudy('N', 70000, 90000, 2500);   % efficiency/PR sensitivity
 | Config | `meanlineConfig` | builds and validates `cfg`; mode 3 calls `designPoint` |
 | Solve | `meanlineSolve` | **pure** — `cfg` in, `design` out, no printing |
 | Report | `meanlineReport` | all console output |
-| Harness | `runTests`, `sweep`, `sensitivityStudy` | regression and sensitivity |
+| Harness | `runTests`, `sweep`, `sensitivityStudy`, `designStatus` | regression, sensitivity, and what a design may be used for |
 | Physics | `thermoCalc`, `aungierHead`, `impellerChain`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `clampedSpline3`, `impellerTipTransition`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
 | Support | `gasProperties`, `reportConvergence` | single fluid source, uniform loop reporting |
 
@@ -220,14 +242,15 @@ swirl/Mach (REQ-011) and deswirl DF.
 
 The throat gets slightly *worse*: the spline fix gains ~1.5 points, but the
 extra blade that BLmax requires adds metal at the throat. Splitter blades
-(Sprint 2) attack exactly this, since they add exit blades without adding
-throat blockage.
+(Sprint 2) reduce the metal at the throat, but the December 2026 audit found
+that they do not clear the choking on their own (docs/04, section 7).
 
 **Mode 3** (JetCat duty, r2max 63.5 mm), reproducing the review's figures:
 margin −31.25 % (5 Dec) → −25.45 % with the selector fix alone (review:
 −25.48 %) → **−23.12 %** with all corrections (review, spline + angle:
 −23.01 %). α′1 54.1° instead of 60°. Still not accepted: the throat
-chokes, so Sprint 2 remains the critical path.
+chokes. The audit recommends correcting the geometry before Sprint 2
+(docs/08, D8). The mixed-out transition is also reopened there (D5).
 
 **Not changed in Sprint 1** (tracked): splitters (REQ-007), choke margin
 as a mode-3 search constraint by default, hard vs advisory limit table
@@ -604,7 +627,8 @@ R = sensitivityStudy('opts.geom.TaperRatio', [0.3 0.4 0.5]);  % any cfg path, SI
 
 Options: `'Model'` (`jetcat` | `nasa` | `none`), `'Mode'` (1 | 2 | 3),
 `'Diffuser'` (`vaneless` | `vaned`), `'Base'` (further fixed overrides),
-`'Throat'` (default off for speed), `'Plot'`, `'CSV'` (default
+`'Throat'` (default on since the audit; off is faster, but then no point
+can be classed as feasible), `'Plot'`, `'CSV'` (default
 `sensitivity_results/sensitivity_<var>.csv`), `'Quiet'`, `'SI'`.
 
 Catalogue variables take the units shown by `'list'` (r2 in mm, P0_1 in
@@ -623,14 +647,19 @@ section), so they are the same numbers `meanlineReport` prints:
 | `PR_target`, `PR_err` | cycle PR and delivered/target − 1 |
 
 Context per point: N, U2, Mu2, phi, shaft power (m·I·U2²), envelope
-warnings, status. Failed points are NaN with the reason in `R.status`;
-solver NOTE messages are collected in `R.solverNotes`.
+warnings, ZI, throat margin and status. `R.status` holds one of the six
+labels of `designStatus.m` (accepted; feasible, rejected by constraints;
+converged, physically infeasible; converged, not fully evaluated; not
+converged; numerically failed) and `R.violations` the failed checks. Points
+that threw an error are NaN. Solver NOTE messages are in `R.solverNotes`.
 
-**Derived quantities.** The reference point is the point nearest the base
-value of the variable, or the middle of the range if the base value lies
-outside it. Changes are ΔPR_stage in % and Δη_p,stage in points from that
+**Derived quantities.** Only converged points are used. The reference is
+the converged point nearest the base value of the variable, or nearest the
+middle of the range if the base value lies outside it. Only accepted
+designs are ranked (`R.rank`); at present there are none. Changes are ΔPR_stage in % and Δη_p,stage in points from that
 point. The elasticity is the local (x/y)(dy/dx) from a central difference
-over the neighbouring points: +2.3 for PR_stage against N means that 1 %
+over the neighbouring points (one-sided if one of them did not converge;
+`R.stencil.bladeJump` warns when the blade count differs between them): +2.3 for PR_stage against N means that 1 %
 more speed gives about 2.3 % more stage PR.
 
 **Guards.** The tool warns before running when the sweep cannot show

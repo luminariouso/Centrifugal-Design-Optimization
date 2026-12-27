@@ -28,6 +28,18 @@ function cfg = meanlineConfig(mode, varargin)
 %
 % The returned cfg is validated (see validateConfig below) so that a bad
 % input fails here with a clear message rather than deep inside a loop.
+%
+% UNITS     SI, except names ending in _deg and N [rpm].
+% NUMERICS (mode 3 only)
+%   trimStagePR: secant on ln(PR_stage/PR_target) against N at fixed r2.
+%   Start: designPoint's N and one step from ln(PR) ~ N^2. Tolerance
+%   matchTol = 1e-4 relative, at most matchMaxIter = 12 steps, each limited
+%   to a factor 0.5 to 1.5. The logarithm makes the response nearly linear.
+%   On failure trim.converged = false, a warning, and the gate rejects the
+%   design. The integer blade count makes PR(N) piecewise smooth; the
+%   secant tolerates the small steps.
+% EMPIRICAL CONSTANTS. Every default below is sourced in docs/02 or listed
+%   there as an engineering assumption.
 
 if nargin < 1 || isempty(mode), mode = 1; end
 

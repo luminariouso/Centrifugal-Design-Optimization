@@ -105,10 +105,10 @@ function geo = impellerGeometry(inletDesign, outer, r2, r1h, phi, varargin)
 %     checked against Aungier's 15 deg guidance.
 %   * Blade wrap angles theta(zeta) on hub and shroud from the camberline
 %     relation tan(beta) = r*dtheta/dm, integrated along each contour with
-%     equal FRACTIONAL meridional distance mapping (thesis: blades are
-%     straight-line elements connecting equal-zeta points on hub/shroud;
-%     with the offset construction, equal-zeta pairs now also lie on the
-%     same hub-normal quasi-normal, which is a strictly better pairing).
+%     the blade angle taken at the same index zeta (thesis: blades are
+%     straight-line elements connecting equal-zeta points on hub/shroud).
+%     CORRECTED STATEMENT, 2026-12-27: this header used to claim equal
+%     fractional meridional distance. That holds on the hub only; see F1.
 %   * Blade thickness distribution: tB1 at the leading edge, growing
 %     linearly to tB over the first 10% of meridional length, constant
 %     after (thesis sec 3.1) -- exported as-is, see smoothstep note above.
@@ -142,6 +142,34 @@ function geo = impellerGeometry(inletDesign, outer, r2, r1h, phi, varargin)
 %   camber3D_hub/camber3D_shr (Npts x 3), s_hub/s_shr, TEwrapDiff [rad],
 %   splineKnots (kept for compatibility: shroud start/mid/end points),
 %   files (exported list)
+%
+% ITERATIONS
+%   Shroud control point ('spline'): the distance d of the interior spline
+%     point from the hub, moved until the area on the mid quasi-normal is
+%     0.5*(A1 + A2). Start d = half the inlet height. Residual: area error,
+%     tolerance 1e-10 m^2 (about 5e-6 %). Update: Newton-like step with an
+%     approximate slope reduced by 1.2 for stability. At most 80 steps
+%     (23 and 39 used). Reported in geo.shroudFit and, since the audit, in
+%     design.converged.geom.
+%   Rake parameter K ('auto'): 29-point scan of K in [-0.4, 1], then 60
+%     bisections, on LE rake + TE rake = 0. Bisection because the function
+%     is undefined where |beta_h| > 85 deg. If no bracket exists, K = 0,
+%     geo.rakeFound = false and the gate rejects the design.
+%
+% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT (not changed;
+% decisions in docs/08):
+%   F1  With 'spline' the shroud points are NOT at equal meridional
+%       fractions, although zeta labels them so (see clampedSpline3).
+%       Index zeta = 0.10 is at 13.2 % of the shroud length. The blade
+%       angle, the thickness ramp and the ruled lines all use zeta, so the
+%       blade is built differently from Schiff p. 28, 33-34. It costs 6 to 11
+%       points of throat margin. Hub points are equally spaced.
+%   F5  tB2 = 2*tB1 and tB1 = 0.02*r2 have no published source. They are
+%       engineering assumptions, and thicker than the published values
+%       found (Casey & Robinson p. 649; NASA CR-134782 Fig 22).
+%   F6  A_mid averages the inlet area WITHOUT blade metal and the exit area
+%       WITH it; Schiff (3.61), p. 34, includes the metal at mid passage.
+%       The passage is built too low; alone this costs 8 points of margin.
 
 p = inputParser;
 p.addParameter('Krake', 0);
@@ -248,6 +276,7 @@ b2_360 = A2/(2*pi*r2 - ZI*tB2_eff/cos(beta2));            % eq (3.60)
 shr_z = zeros(Npts,1); shr_r = zeros(Npts,1);
 gap   = zeros(Npts,1); A_target = zeros(Npts,1);
 
+shroudFit = struct('converged', true, 'iters', 0, 'residual', 0);   % 'offset' is closed form
 switch shMeth
 case 'offset'
     % Linear net-area law enforced at EVERY hub-normal station (see header).
@@ -330,7 +359,8 @@ case 'spline'
         ell   = hypot(dv(1), dv(2));
         A_qn  = pi*(Hm(2) + Sm(2))*ell*cos(epsb); % obliquity-corrected
         err   = A_qn - A_mid;
-        if abs(err) < 1e-10, break; end
+        shroudFit = struct('converged', abs(err) < 1e-10, 'iters', it, 'residual', err);
+        if shroudFit.converged, break; end
         d = d - err/(pi*(Hm(2)+Sm(2))*1.2);
         d = max(d, 1e-4);
     end
@@ -387,6 +417,7 @@ beta_s = beta1s + (beta2 - beta1s)*(3*zeta.^2 - 2*zeta.^3); % eq (3.34)
         s = (th_h_(1) - th_s_(1)) + (th_h_(end) - th_s_(end));
     end
 
+rakeFound = true;
 if ischar(K_in) || isstring(K_in)                          % 'auto'
     Ks = linspace(-0.4, 1.0, 29);      % Aungier: K limited to a max of 1
     vals = arrayfun(@rakeSumAtK, Ks);
@@ -394,7 +425,7 @@ if ischar(K_in) || isstring(K_in)                          % 'auto'
                vals(1:end-1).*vals(2:end) <= 0, 1);
     if isempty(idx)
         warning('impellerGeometry: no valid K in [-0.4,1] balances LE/TE rake; using K = 0.');
-        K = 0;
+        K = 0;  rakeFound = false;
     else
         lo = Ks(idx); hi = Ks(idx+1);
         for it = 1:60
@@ -443,6 +474,8 @@ camber3D_shr = [shr_r.*cos(theta_s), shr_r.*sin(theta_s), shr_z];
 
 % ---------- pack ----------
 geo.dzI = dzI;  geo.RC = RC;  geo.L2 = L2;  geo.alphaC2h = alphaC2h;
+geo.shroudFit = shroudFit;           % mid-passage area iteration [m^2]
+geo.rakeFound = rakeFound;           % false: no K balances the rake, K = 0 used
 geo.b2geo = b2geo;  geo.K = K;  geo.betaBarH = betaBarH;
 geo.zeta = zeta;
 geo.hub_z = hub_z;  geo.hub_r = hub_r;  geo.s_hub = s_hub;

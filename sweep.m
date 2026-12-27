@@ -1,31 +1,57 @@
 function S = sweep(paramPath, values, varargin)
-% SWEEP  One-parameter sensitivity sweep for the thesis sensitivity study.
+% SWEEP  One-parameter sweep of the geometry, performance and status.
 %
 %   S = sweep('N', linspace(60e3,95e3,15))
 %   S = sweep('opts.outer.LBratio', 0.7:0.05:1.3)
 %   S = sweep('opts.diffuser.k', [0.0056 0.01 0.015 0.02 0.025])
 %   S = sweep('r2', (50:2:64)*1e-3, 'Base', {'model','nasa'})
 %
-% paramPath is any name meanlineConfig accepts, including dotted paths into
-% cfg.opts -- which is why those knobs were lifted out of the modules.
+% PURPOSE
+%   Solve the same case at several values of one input and tabulate the
+%   result with its status. For efficiency and PR elasticities use
+%   sensitivityStudy.
 %
-% Inputs
-%   paramPath  name or dotted path of the swept input
-%   values     vector of values to try
-% Options
+% INPUTS
+%   paramPath  name or dotted cfg path of the swept input (meanlineConfig)
+%   values     vector of values, in SI
+% OPTIONS
 %   'Mode'     run mode (default 1)
 %   'Base'     cell array of extra meanlineConfig overrides held fixed
-%   'Plot'     true to draw the standard 6-panel response (default true)
-%   'Verbose'  echo each point as it runs (default true)
+%   'Plot'     draw the six-panel response (default true)
+%   'Verbose'  print each point as it runs (default true)
 %
-% Returns a struct with the swept values and the response of every
-% headline output; points that error or fail to converge are recorded as
-% NaN with the reason in S.status, rather than aborting the sweep.
+% OUTPUT (struct S; one row per point)
+%   Efficiencies. Four different quantities, never one called "eta_p":
+%     eta_p_corr    Aungier's stage TARGET correlation at this phi
+%                   (2000, eqs 6-1/6-2), for a large machine and before the
+%                   size correction. A function of phi alone: it cannot
+%                   see the geometry, so it is not a result of the design.
+%     eta_p_imp     impeller polytropic, station 1 to the impeller tip
+%     eta_p_stage   stage polytropic, station 1 to the diffuser exit
+%     eta_s_stage   stage isentropic, total-to-total, same stations
+%   Pressure ratio (total-to-total)
+%     PR_target     the cycle requirement, cfg.PR (an input)
+%     PR_stage      delivered at the diffuser exit
+%     PR_residual   PR_stage/PR_target - 1. In modes 1 and 2 the speed and
+%                   radius are given, so this is an output and need not be
+%                   zero. Compare efficiencies only at equal PR.
+%   Status (designStatus.m)
+%     converged, evaluated, feasible, accepted   logical columns
+%     status        text label;  violations   cell of failed checks
+%     eta_p_rank, eta_s_rank   stage efficiencies, NaN unless accepted.
+%                   Use these, and only these, to rank or optimise.
+%   Geometry and flow
+%     phi, mismatch [%], ZI, beta2 [deg], sigma, lambda, deHaller,
+%     b2geo [mm], bRc, rakeTE [deg], Cp, M1s_rel, throat_margin
 %
-% Reporting suggestion for the write-up: normalise each response by its
-% value at the nominal point and quote d(output)/d(input) as a percentage
-% ratio -- that is the form that makes LBratio's leverage on blade count
-% directly comparable to, say, BLmax's.
+%   Every solved point keeps its numbers for diagnosis, whatever its
+%   status. A point that threw an error has NaN and the error text.
+%
+% CHANGED 2026-12-27 (audit): the field S.eta_p held the correlation value
+% and was easily read as a computed efficiency. It is now S.eta_p_corr, and
+% there is no S.eta_p, so old code fails visibly instead of misreading it.
+%
+% See also sensitivityStudy, designStatus, meanlineSolve.
 
 p = inputParser;
 p.addParameter('Mode', 1);
@@ -38,12 +64,14 @@ mode = p.Results.Mode;  base = p.Results.Base;
 n = numel(values);
 S.param  = paramPath;
 S.values = values(:);
-blank = nan(n,1);
-S.phi=blank; S.mismatch=blank; S.eta_p=blank; S.ZI=blank; S.beta2=blank;
-S.sigma=blank; S.lambda=blank; S.deHaller=blank; S.b2geo=blank; S.bRc=blank;
-S.rakeTE=blank; S.Cp=blank; S.PR_stage=blank; S.M1s_rel=blank;
-S.converged = false(n,1);
-S.status = cell(n,1);
+num = {'eta_p_corr', 'eta_p_imp', 'eta_p_stage', 'eta_s_stage', ...
+       'PR_target', 'PR_stage', 'PR_residual', 'eta_p_rank', 'eta_s_rank', ...
+       'phi', 'mismatch', 'ZI', 'beta2', 'sigma', 'lambda', 'deHaller', ...
+       'b2geo', 'bRc', 'rakeTE', 'Cp', 'M1s_rel', 'throat_margin'};
+for q = 1:numel(num), S.(num{q}) = nan(n,1); end
+flags = {'converged', 'evaluated', 'feasible', 'accepted'};
+for q = 1:numel(flags), S.(flags{q}) = false(n,1); end
+S.status = cell(n,1);  S.violations = cell(n,1);
 
 for k = 1:n
     args = [base, {paramPath, values(k), ...
@@ -52,10 +80,18 @@ for k = 1:n
     try
         cfg = meanlineConfig(mode, args{:});
         d   = meanlineSolve(cfg);
+        st  = d.stage;
+
+        S.eta_p_corr(k)  = d.coeff.eta_p_corr;     % correlation, not a result
+        S.eta_p_imp(k)   = st.eta_p_imp;
+        S.eta_p_stage(k) = st.eta_p_stage;
+        S.eta_s_stage(k) = st.eta_s_stage;
+        S.PR_target(k)   = st.PR_target;
+        S.PR_stage(k)    = st.PR_stage;
+        S.PR_residual(k) = st.PR_stage/st.PR_target - 1;
 
         S.phi(k)       = d.coeff.phi;
         S.mismatch(k)  = d.coeff.mismatch_pct;
-        S.eta_p(k)     = d.coeff.eta_p_corr;
         S.ZI(k)        = d.outer.ZI;
         S.beta2(k)     = d.outer.beta2*180/pi;
         S.sigma(k)     = d.outer.sigma;
@@ -64,32 +100,30 @@ for k = 1:n
         S.b2geo(k)     = d.geom.b2geo*1000;
         S.bRc(k)       = d.geom.bRc;
         S.rakeTE(k)    = d.geom.rakeTE*180/pi;
-        if isfield(d.inlet,'state') && isfield(d.inlet.state,'M1s_rel')
-            S.M1s_rel(k) = d.inlet.state.M1s_rel;
-        end
-        % stage PR from the stage bookkeeping, valid for vaneless and vaned
-        % (station 6) exit systems alike; see sensitivityStudy.m for the
-        % efficiency/PR-focused study
-        S.PR_stage(k) = d.stage.PR_stage;
+        S.M1s_rel(k)   = d.inlet.state.M1s_rel;
+        if ~isempty(d.throat), S.throat_margin(k) = d.throat.margin_geo; end
         if ~isempty(d.diffuser) && isfield(d.diffuser, 'Cp')
-            S.Cp(k)       = d.diffuser.Cp;
+            S.Cp(k) = d.diffuser.Cp;
         end
-        S.converged(k) = d.converged.all;
-        S.status{k}    = ternary(d.converged.all, 'ok', 'not converged');
+        stat = designStatus(d);
     catch ME
-        S.status{k} = ME.message;
+        stat = designStatus([], ME);
     end
+    for q = 1:numel(flags), S.(flags{q})(k) = stat.(flags{q}); end
+    S.status{k}     = stat.label;
+    S.violations{k} = stat.violations;
+    S.eta_p_rank(k) = stat.eta_p_rank;
+    S.eta_s_rank(k) = stat.eta_s_rank;
 
     if p.Results.Verbose
         fprintf('%-28s = %-12.6g  %s\n', paramPath, values(k), S.status{k});
     end
 end
 
-nbad = sum(~S.converged);
-if nbad > 0
-    fprintf('\n%d of %d sweep points did not produce a converged design.\n', nbad, n);
+if p.Results.Verbose
+    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted.\n', ...
+            n, sum(S.converged), sum(S.feasible), sum(S.accepted));
 end
-
 if p.Results.Plot
     plotSweep(S);
 end
@@ -97,26 +131,26 @@ end
 
 % ======================================================================
 function plotSweep(S)
-panels = { 'eta_p',    '\eta_p (\mu_p/I)' ; ...
-           'ZI',       'blade count Z'    ; ...
-           'beta2',    '\beta_2 [deg]'    ; ...
-           'deHaller', 'de Haller W_2/W_1'; ...
-           'mismatch', 'enthalpy mismatch [%]' ; ...
-           'Cp',       'diffuser C_p' };
-figure('Name', sprintf('Sensitivity: %s', S.param), 'Color', 'w');
+% Filled markers: accepted. Open: converged but not accepted. Unconverged
+% and failed points are not drawn; they stay in the struct S.
+panels = { 'eta_p_stage', '\eta_p stage (computed)' ; ...
+           'eta_p_corr',  '\eta_p target correlation, f(\phi)' ; ...
+           'ZI',          'blade count Z'    ; ...
+           'deHaller',    'W_2/W_1' ; ...
+           'throat_margin', 'geometric throat margin' ; ...
+           'PR_residual', 'PR residual, delivered/target - 1' };
+figure('Name', sprintf('Sweep: %s', S.param), 'Color', 'w');
 for k = 1:size(panels,1)
     subplot(2,3,k);
     y = S.(panels{k,1});
-    plot(S.values, y, 'o-', 'LineWidth', 1.3); grid on;
+    y(~S.converged) = NaN;
+    ya = y;  ya(~S.accepted) = NaN;
+    plot(S.values, y, 'bo-', 'LineWidth', 1.3);  hold on;
+    plot(S.values, ya, 'bo', 'MarkerFaceColor', 'b');  grid on;
+    if any(strcmp(panels{k,1}, {'throat_margin', 'PR_residual'}))
+        plot([min(S.values) max(S.values)], [0 0], 'k--');
+    end
     xlabel(S.param, 'Interpreter', 'none');
     ylabel(panels{k,2});
-    if strcmp(panels{k,1},'deHaller')
-        hold on; yline(0.6, 'r--', 'limit');
-    elseif strcmp(panels{k,1},'mismatch')
-        hold on; yline(0, 'k--');
-    end
 end
-sgtitle(sprintf('Sensitivity to %s', S.param), 'Interpreter', 'none');
 end
-
-function s = ternary(c,a,b), if c, s=a; else, s=b; end, end

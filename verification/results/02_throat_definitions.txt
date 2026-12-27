@@ -1,0 +1,30 @@
+== 1. Three throat definitions (mm^2) and margins
+jetcat_m1: 3D min spacing 1857.4 (-33.4%) | Aungier 7-50..53 1878.2 (-32.6%) | anchored at LE 2234.2 (-19.9%) | channel min 1774.1 at zeta 0.100 (-36.4%) | CR 11.29 at LE 2682.5 (-3.8%), with t=tB2 1911.7 (-31.4%) | spanwise-local choke -32.7%
+     inlet M_rel mean 1.027, shroud 1.312; with normal-shock p0 loss -32.8%; Z 17, LB used 63.5, generated LB hub/mean/shroud 83.6/82.2/89.3 mm
+nasa_m1: 3D min spacing 1649.9 (-36.8%) | Aungier 7-50..53 1669.8 (-36.1%) | anchored at LE 2062.0 (-21.0%) | channel min 1559.0 at zeta 0.100 (-40.3%) | CR 11.29 at LE 2518.3 (-3.6%), with t=tB2 1723.2 (-34.0%) | spanwise-local choke -35.9%
+     inlet M_rel mean 1.142, shroud 1.457; with normal-shock p0 loss -36.5%; Z 18, LB used 63.5, generated LB hub/mean/shroud 82.6/81.5/88.7 mm
+jetcat_m3: 3D min spacing 2294.5 (-22.9%) | Aungier 7-50..53 2308.2 (-22.5%) | anchored at LE 2597.3 (-12.8%) | channel min 2250.4 at zeta 0.100 (-24.4%) | CR 11.29 at LE 2924.6 (-1.8%), with t=tB2 2247.2 (-24.5%) | spanwise-local choke -22.4%
+     inlet M_rel mean 0.967, shroud 1.202; with normal-shock p0 loss -22.5%; Z 16, LB used 63.5, generated LB hub/mean/shroud 83.3/78.2/80.6 mm
+
+== 2. Grid convergence, jetcat_m1 (independent code)
+101 NL=11: 1850.38 NL=21: 1854.95 NL=41: 1856.04 NL=81: 1855.96
+201 NL=11: 1854.01 NL=21: 1856.65 NL=41: 1856.69 NL=81: 1856.61
+401 NL=11: 1852.62 NL=21: 1855.67 NL=41: 1856.51 NL=81: 1857.09
+801 NL=11: 1853.67 NL=21: 1856.84 NL=41: 1857.54 NL=81: 1857.69
+1601 NL=11: 1853.42 NL=21: 1856.57 NL=41: 1857.38 NL=81: 1857.59
+3201 NL=11: 1853.35 NL=21: 1856.62 NL=41: 1857.47 NL=81: 1857.67
+
+== 3. Equal-meridional-fraction shroud stations (S p.33, app. B) vs the code's equal spacing in the rotated spline frame
+jetcat_m1: true shroud fraction at index zeta=0.10 is 0.132, at 0.25 0.333; margin -33.38% -> -22.78%; betaBar_h -19.88 -> -17.22 deg; wrap -89.2 -> -81.7 deg
+nasa_m1: true shroud fraction at index zeta=0.10 is 0.138, at 0.25 0.335; margin -36.83% -> -27.23%; betaBar_h -20.89 -> -18.23 deg; wrap -90.1 -> -82.8 deg
+jetcat_m3: true shroud fraction at index zeta=0.10 is 0.122, at 0.25 0.314; margin -22.94% -> -16.93%; betaBar_h -18.04 -> -16.51 deg; wrap -77.8 -> -73.6 deg
+
+== 4. L_B consistency (thesis fig 3.5-3.6: L_B from the geometry)
+jetcat_m1: LB r2=63.5 -> 81.65 mm; Z free 16.44->12.93, Z 17->13; margin -33.4% -> -23.0%
+nasa_m1: LB r2=63.5 -> 81.08 mm; Z free 17.19->13.60, Z 18->14; margin -36.8% -> -26.8%
+jetcat_m3: LB r2=63.5 -> 77.89 mm; Z free 15.76->12.96, Z 16->13; margin -22.9% -> -16.0%
+
+== 5. Sequential attribution of the deficit (fixed inlet, jetcat_m1 / nasa_m1 / jetcat_m3)
+jetcat_m1: A*=2788 | LE, no metal 3453 (+23.9%) | - LE metal Z*tB1*L -27.6 -> -3.8% | LE->throat camber, height (t const) -7.6 -> -11.3% | thickness ramp tB1->2tB1 -22.0 -> -33.4%
+nasa_m1: A*=2612 | LE, no metal 3313 (+26.9%) | - LE metal Z*tB1*L -30.4 -> -3.6% | LE->throat camber, height (t const) -9.2 -> -12.8% | thickness ramp tB1->2tB1 -24.1 -> -36.8%
+jetcat_m3: A*=2977 | LE, no metal 3602 (+21.0%) | - LE metal Z*tB1*L -22.8 -> -1.8% | LE->throat camber, height (t const) -3.1 -> -4.8% | thickness ramp tB1->2tB1 -18.1 -> -22.9%

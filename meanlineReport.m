@@ -9,6 +9,11 @@ function meanlineReport(design, varargin)
 % Reporting from the FINAL design struct (rather than printing as the
 % pipeline runs) is what removes the old pass-1/pass-2 inlet inconsistency:
 % there is only ever one inlet state to print, the converged one.
+%
+% INPUT     design struct from meanlineSolve. OUTPUT: text only; no value
+%           is computed here except unit conversion for display.
+% LIMITS    Printing a design does not mean it is acceptable. Read the
+%           ACCEPTANCE block, or call designStatus(design).
 
 p = inputParser;
 p.addParameter('Sections', {'header','duty','coeff','inlet','outer','geom','throat','diffuser','exitsys','corr','stage','envelope','accept','files'});

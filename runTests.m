@@ -30,6 +30,17 @@ function pass = runTests(varargin)
 %   testReference_legacy.mat      pre-2026-11-24; legacy loss switches + legacy
 % The three frozen fixtures prove that each 2026-12-20 correction is the
 % ONLY thing that moved its numbers.
+%
+% WHAT THE CHECKS PROVE (docs/06 keeps these apart)
+%   code verification     formulae against worked values and exact limits
+%   regression            today's numbers equal a stored earlier run. This
+%                         shows nothing moved. It is NOT validation.
+%   design checks         lines marked DESIGN report the state of the
+%                         design, not of the code. Both cases FAIL the throat
+%                         check; the failure is genuine and is kept visible.
+%   No test here compares with experiment. None is available for either case.
+% INPUT/OUTPUT  options above; returns pass (logical). Tolerance 1e-6
+%   relative on stored values, 1e-12 for the 5 Dec reproduction.
 
 p = inputParser;
 p.addParameter('Update', false);
@@ -538,6 +549,64 @@ pass = check(pass, 'REQ-034: onFail = none writes nothing', ...
              dX0.exportSuppressed && isempty(dX0.files) && exist([xDir '_n'], 'dir') ~= 7);
 try, rmdir(xDir, 's'); catch, end
 warning(wsS);
+% ---------------- design status, sweep and sensitivityStudy (audit) ----
+% A number may enter a derivative only if the solve converged, and a
+% ranking only if the design was accepted (designStatus.m).
+fprintf('\n[design status]\n');
+wsQ = warning('off', 'all');
+noFiles = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+           'opts.export.writeSurfaces', false};
+dA = [];  evalc('dA = meanlineSolve(meanlineConfig(1, ''model'', ''jetcat'', noFiles{:}));');
+sA = designStatus(dA);
+pass = check(pass, 'status: choked throat -> converged, evaluated, NOT feasible, no ranking value', ...
+             sA.converged && sA.evaluated && ~sA.feasible && ~sA.accepted && isnan(sA.eta_p_rank));
+dB = dA;  dB.throat = [];  sB = designStatus(dB);
+pass = check(pass, 'status: throat never run -> not fully evaluated, never feasible', ...
+             sB.converged && ~sB.evaluated && ~sB.feasible && ~sB.accepted);
+dB = dA;  dB.converged.all = false;  dB.accept.ok = true;  sB = designStatus(dB);
+pass = check(pass, 'status: unconverged is never feasible or accepted, whatever the gate says', ...
+             ~sB.converged && ~sB.feasible && ~sB.accepted && isnan(sB.eta_p_rank));
+dB = dA;  dB.throat.margin_geo = 0.05;                       % synthetic: open throat
+for q = 1:numel(dB.accept.items), dB.accept.items(q).ok = true; end
+dB.accept.ok = true;  sB = designStatus(dB);
+pass = check(pass, 'status: all checks passed -> accepted, ranking value = stage efficiency', ...
+             sB.accepted && sB.eta_p_rank == dA.stage.eta_p_stage);
+q = find(strcmp({dB.accept.items.kind}, 'constraint'), 1);
+dB.accept.items(q).ok = false;  dB.accept.ok = false;  sB = designStatus(dB);
+pass = check(pass, 'status: a failed design rule -> feasible but not accepted, no ranking value', ...
+             sB.feasible && ~sB.accepted && isnan(sB.eta_p_rank));
+dB = dA;  dB.throat.margin_geo = -0.1;
+dB.accept.items = dB.accept.items(~strcmp({dB.accept.items.kind}, 'physical'));  dB.accept.ok = true;
+sB = designStatus(dB);
+pass = check(pass, 'status: choke check off in the gate does not hide a choked throat', ...
+             ~sB.feasible && ~sB.accepted && ~isempty(sB.violations));
+try, error('a:b', 'boom'); catch eB, sB = designStatus([], eB); end
+pass = check(pass, 'status: solver error -> numerically failed, message kept', ...
+             strcmp(sB.label, 'numerically failed') && strcmp(sB.violations{1}, 'boom'));
+
+evalc(['Sw = sweep(''opts.outer.MaxIter'', [2 60], ''Plot'', false, ''Verbose'', false, ' ...
+                 '''Base'', {''model'', ''jetcat'', ''opts.export.writeSurfaces'', false});']);
+pass = check(pass, 'sweep: unconverged point flagged, numbers kept, never rankable', ...
+             ~Sw.converged(1) && Sw.converged(2) && isfinite(Sw.PR_stage(1)) && all(isnan(Sw.eta_p_rank)));
+pass = check(pass, 'sweep: correlation, impeller and stage efficiencies are separate fields', ...
+             ~isfield(Sw, 'eta_p') && Sw.eta_p_corr(2) == dA.coeff.eta_p_corr && ...
+             Sw.eta_p_imp(2) == dA.stage.eta_p_imp && Sw.eta_p_stage(2) == dA.stage.eta_p_stage && ...
+             Sw.eta_s_stage(2) == dA.stage.eta_s_stage);
+pass = check(pass, 'sweep: PR residual = delivered/target - 1', ...
+             abs(Sw.PR_residual(2) - (dA.stage.PR_stage/3.6 - 1)) < 1e-12);
+% Base value 2 (unconverged) is the point the old code took as reference.
+evalc(['Rs = sensitivityStudy(''opts.outer.MaxIter'', [2 40 60], ''Plot'', false, ' ...
+                 '''CSV'', '''', ''Quiet'', true, ''Base'', {''opts.outer.MaxIter'', 2});']);
+pass = check(pass, 'sensitivityStudy: unconverged base point is not used as the reference', ...
+             ~Rs.converged(1) && isfinite(Rs.PR_stage(1)) && Rs.ref == 2);
+pass = check(pass, 'sensitivityStudy: unconverged neighbour excluded from the derivative and changes', ...
+             strcmp(Rs.stencil.type, 'one-sided') && isequal(Rs.stencil.points, [2 3]) && isnan(Rs.dPR_pct(1)));
+pass = check(pass, 'sensitivityStudy: no accepted design -> empty ranking', isempty(Rs.rank));
+evalc(['Rn = sensitivityStudy(''opts.outer.MaxIter'', [2 3], ''Plot'', false, ''CSV'', '''', ' ...
+                 '''Quiet'', true);']);
+pass = check(pass, 'sensitivityStudy: nothing converged -> no reference and no derivative', ...
+             isempty(Rn.ref) && isnan(Rn.slope.PR_stage));
+warning(wsQ);
 % ER-18: MATLAB string keys and values must not be ignored (MATLAB only;
 % Octave has no string class)
 if exist('OCTAVE_VERSION', 'builtin') == 0

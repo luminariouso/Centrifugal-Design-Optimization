@@ -38,6 +38,31 @@ function tt = impellerTipTransition(outer, b2geo, r2, mdot, gas, mode)
 % (C2, alpha2, T2, P2, T02, P02), plus Q_in (the mass-flow ratio before
 % the transition), Q_out (after; 1 by construction except 'legacy'),
 % Cm, Cu, M, Mm, dP0 (total-pressure loss) and mode.
+%
+% UNITS     SI; angles in rad from the meridional direction.
+% NUMERICS (mixedOut)
+%   unknown    Cm_m, the mixed meridional velocity
+%   residual   momentum balance F(Cm_m) [N]
+%   method     fminbnd finds the minimum of F, which separates the subsonic
+%              from the supersonic root; fzero then brackets the subsonic
+%              one. A bracket is used so the solver cannot land on the wrong
+%              root. Tolerances: MATLAB/Octave defaults of fzero.
+%   failure    error if F has no subsonic root.
+%   check      the balance is a quadratic in Cm_m; solving that quadratic
+%              directly gives the same state (verification/independent_chain.py).
+%
+% OPEN QUESTION, 2026-12-27 AUDIT -- read before relying on 'mixedOut'
+%   Two source readings bear on this function (docs/03 items 6 and 7):
+%   1. Aungier defines Cm2 = m/(rho2 A2), the MEAN velocity on the passage
+%      area (eqs 4-3, 4-5 and nomenclature p. 53; eq 6-20 p. 121). Schiff
+%      sizes A2 the same way (3.53, p. 31). impellerOuterLoop instead sizes
+%      A2 = lambda m/(rho2 Cm2). With the source reading the distortion part
+%      of Q (1.09) disappears and only blade metal (about 1.15) remains.
+%   2. His impeller analysis already contains the distortion and wake
+%      mixing losses (5-36, 5-39, p. 84), and eta_I was correlated with that
+%      analysis (p. 114). Charging a mixing loss here as well probably
+%      counts it twice. 'massAngMom' does not.
+%   The default is unchanged until the user decides.
 
 g = gas.gamma;  cp = gas.cp;  R = gas.R;  k = g/(g - 1);
 A   = 2*pi*r2*b2geo;

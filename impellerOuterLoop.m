@@ -126,6 +126,36 @@ function out = impellerOuterLoop(m_dot, T0_1, P0_1, phi, U2, r2, ...
 %   deHaller    W2/W1 (rule of thumb: keep >~ 0.6)
 %   LB          camberline length used [m]
 %   history     per-iteration trace (ZI, beta2, sigma, lambda)
+%
+% ITERATION (one loop, four coupled unknowns)
+%   variables  Z (blade count), beta2, lambda; sigma follows from Z, beta2
+%   start      Z0 = 15, beta2_0 = -30 deg, lambda = 1.3
+%   residuals  |dZ| < TolZ = 1e-4, |d beta2| < 1e-6 rad, |d lambda| < 1e-5
+%   update     successive substitution, no relaxation: the exit triangle is
+%              fixed before the loop, so the map is a strong contraction
+%              (5 passes for both validation cases)
+%   limit      MaxIter = 60; then out.converged = false and a warning
+%   check      a simultaneous Newton-type solve of the same equations gives
+%              the same answer to 0.05 % (docs/05)
+%
+% REFERENCES  Schiff (2013) eqs (3.20)-(3.33), (3.52); Aungier (2000) eqs
+%   (4-7)-(4-10), (4-42), (6-4), (6-5), (6-9), (6-10), (6-13); Wiesner (1967).
+%   The grouping of K_lambda (note 2 above) agrees with the structure of
+%   Aungier (4-12), p. 58.
+%
+% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT (not changed;
+% decisions in docs/08):
+%   F2  L_B = LBratio*r2 instead of the generated camber length.
+%   F3  W2 = Cm2/cos(beta2) assumes the flow leaves along the blade. The
+%       relative velocity in the actual triangle, slip included, is
+%       W2 = sqrt(Cm2^2 + (U2 - Cu2)^2) (Schiff fig 3.5, p. 29). The code's
+%       W2 is about 11 % low, so Z and BL are overstated and the reported
+%       de Haller number is 0.74 where the triangle gives 0.83.
+%   F4  A2 = lambda m/(rho2 Cm2). Schiff (3.53), p. 31 and Aungier (6-20),
+%       p. 121 use A2 = m/(rho2 Cm2) with lambda in the work equation.
+%       Schiff's own (3.28) supports the code's form, so the thesis is not
+%       consistent with itself; Aungier is unambiguous.
+%       The sign correction above is not affected.
 
 p = inputParser;
 p.addParameter('BLmax', 0.9);

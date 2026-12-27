@@ -27,6 +27,25 @@ function ex = exitSystem(outer, geo, cfg, ZI)
 % from the MERIDIONAL direction; the vaned diffuser uses Aungier's angle
 % from TANGENT (alpha_t = 90 deg - alpha_m); the deswirl row uses the
 % angle from AXIAL.
+%
+% INPUTS    outer (impellerOuterLoop), geo (impellerGeometry), cfg, ZI.
+% OUTPUT    struct with one field per component (gap, vd, ext, bend,
+%           deswirl), the station-6 state, tipTransition, and the flags
+%           marchesComplete, choked, chokeTargetMet, fitsCasing.  SI units.
+% NUMERICS
+%   vane incidence  raised from i3 to at most i3max in steps until
+%                   Cr*A_th/A* >= CrMin (Aungier 5-31, 5-32); the flag
+%                   chokeTargetMet records the outcome
+%   pinch b3/b2     fzero on [0.5, 1] for the target alpha3
+%   marches         RK4 (vanelessDiffuser); a march that chokes sets
+%                   marchesComplete = false
+%   vane sizing     exhaustive scan of the 2*theta_c and AR grids: the
+%                   constraints make the feasible set irregular
+% ASSUMPTIONS AND LIMITS
+%   One-dimensional, adiabatic, steady. Losses between components are
+%   added; blade-row interaction and wake unsteadiness are not modelled.
+%   The impeller tip state has the open question described in
+%   impellerTipTransition.m. No experimental validation (docs/06).
 
 deg = pi/180;
 gas = cfg.gas;  mdot = cfg.m_dot;  r2 = cfg.r2;

@@ -31,6 +31,22 @@ function [pts, M] = clampedSpline3(P1, P2, P3, a1, a3, rotF, irotF, Npts, deg, v
 % Moved out of impellerGeometry.m (where it was the nested helper
 % splinePts) so that it can be unit-tested; the arithmetic is otherwise
 % unchanged.
+%
+% UNITS AND METHOD
+%   Lengths in m, angles in rad, except deg = pi/180 (rad per degree).
+%   Direct solution of two linear equations; no iteration, no tolerance.
+% ASSUMPTIONS AND LIMITS
+%   Three knots control the contour at its ends and at one interior point
+%   only. Aungier (2000, ch. 7 exercises) warns that such a contour is a
+%   preliminary shape, not a finished one.
+%   The points are equally spaced in the ROTATED ABSCISSA, not along the
+%   curve. They therefore do NOT sit at equal fractions of meridional
+%   length. The source needs equal fractions (Schiff p. 33-34, App. B;
+%   Aungier sec 7.1, p. 131). See finding F1 in docs/04.
+% SOURCE NOTE
+%   M2 divisor (X3 - X1): Aungier eq (7-17), p. 137. Schiff eq (3.48), p. 27,
+%   prints (X3 - X2), a typographical error. Verification: runTests checks
+%   the three points, both end slopes and slope continuity at X2.
 
 Q1 = rotF(P1); Q2 = rotF(P2); Q3 = rotF(P3);
 X1 = Q1(1); X2 = Q2(1); X3 = Q3(1);

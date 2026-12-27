@@ -88,6 +88,24 @@ function dp = designPoint(m_dot, T0_1, P0_1, PR_target, impellerType, diffuserTy
 %   inletDesign, outer    the full sub-structs at the chosen point
 %   sweep                 table struct of every evaluated phi (for plotting)
 %   H_req                 isentropic head at PR_target [J/kg] (reported only)
+%
+% UNITS     SI; angles in degrees where the name ends in _deg.
+% EQUATIONS On the duty locus, for each phi: U2 from PR_target with the
+%   STAGE target efficiency (Aungier 6-1/6-2 or C&R 10.55) and I(phi);
+%   r2 = sqrt(m/(rho01 pi phi U2)); N = U2/r2.
+% NUMERICS
+%   scan        Nphi = 15 values of phi, best feasible eta_p kept. A scan
+%               first, because feasibility can switch on and off along phi.
+%   refinement  fminbnd on eta_p(phi), or fzero on r2(phi) = r2max when
+%               that limit binds (default tolerances)
+%   U2(phi)     fixed point, at most 30 passes (the C&R target depends on
+%               Mu2); direct when the Aungier target is used
+%   inlet angle fminbnd of M1s_rel over 45 to 72 deg at the selected point
+% LIMITS
+%   The objective is the target CORRELATION, a function of phi (and Mu2),
+%   not the analysed stage efficiency. It cannot see blade shape, throat or
+%   diffuser. It selects a starting point; it is not a design optimiser
+%   (docs/07). The stage PR is matched afterwards by trimStagePR.
 
 p = inputParser;
 p.addParameter('r2max',        Inf);

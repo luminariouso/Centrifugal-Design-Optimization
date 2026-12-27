@@ -1,0 +1,127 @@
+# 08 Engineering decision log
+
+Part A lists what was changed on the review branch. Part B lists corrections I propose and have **not** made. Part C records earlier decisions.
+
+Margins are geometric throat margins for JetCat mode 1 / NASA preset / JetCat mode 3. Single-change effects start from Sprint 1: -33.4 / -36.9 / -23.0 %.
+
+---
+
+## Part A. Implemented on `review/sprint1-audit`
+
+No aerodynamic result changes. All four baselines and all stored values are identical.
+
+| # | Change | Reason |
+|---|---|---|
+| A1 | `designStatus.m`: six status labels, ranking values only for accepted designs | you asked for it (section 5) |
+| A2 | `sensitivityStudy`: converged points only for reference, derivatives, elasticity; accepted only for ranking; throat check on by default; blade-count jumps flagged | section 5.1 |
+| A3 | `sweep`: separate efficiency and PR fields, status columns; `S.eta_p` removed | section 5.2 |
+| A4 | Every acceptance item has a kind: numerical, evaluation, physical, constraint | needed by A1 |
+| A5 | Shroud control-point loop and rake balance report convergence and enter the gate | an unconverged geometry could pass as converged |
+| A6 | Headers of modified functions completed; the false statement about station spacing corrected | section 8 |
+| A7 | 14 tests, `verification/`, `docs/` | |
+
+---
+
+## Part B. Proposed, waiting for your decision
+
+### D1. Shroud stations at equal meridional fraction (F1) and net mid-passage area (F6)
+
+| Option | For | Against |
+|---|---|---|
+| **a. Correct both (recommended)** | what S p. 28, 33-34 and A p. 131 describe; hub already does it | all geometry changes; new baseline file |
+| b. Correct F1 only | the clearer error | passage stays too low |
+| c. Leave, document | no rework | cited method is not the implemented one; an examiner can find this |
+
+Effect alone: F1 -22.8 / -27.2 / -16.9 %. F6 -25.0 / -28.9 / -15.4 %. No effect on PR or efficiency.
+**Confidence:** high for F1. Good for F6: S describes net areas in words and in (3.61), but his text is less explicit about the inlet value.
+
+### D2. Camber length from the geometry (F2)
+
+| Option | For | Against |
+|---|---|---|
+| **a. Compute $L_B$ in the loop (recommended)** | S figs 3.5, 3.6, p. 35; A p. 53 | one more outer iteration, several geometry builds per solve |
+| b. `LBratio` = 1.28 | trivial | a tuned constant, true for one design |
+| c. Keep $r_2$ | CR p. 245 calls $0.5D_2$ typical | 19 to 23 % shorter than the blade that is built |
+
+Effect: $Z$ 17/18/16 → 13/14/13. Margin -23.0 / -26.8 / -16.1 %. Fewer blades mean more slip, so less backsweep: $\beta_2$ -33.1° → -30.5°.
+
+### D3. $W_2$ from the velocity triangle (F3)
+
+**Recommendation: correct it.** The code's value contradicts its own $C_{\theta2}$. No serious alternative. Effect: one blade fewer, +2 to +3 points. The reported de Haller number rises from 0.74 to 0.83.
+
+### D4. Where $\lambda$ belongs (F4)
+
+| Option | For | Against |
+|---|---|---|
+| **a. $A_2=\dot m/(\rho_2C_{m2})$, $\lambda$ in the work equation (recommended)** | A 4-3, 4-5, 6-20; S 3.53 and 3.31; mass is conserved at the tip without a correction | exit width 8.5 % smaller (6.29 → 5.75 mm) |
+| b. Keep $A_2=\lambda\dot m/(\rho_2C_{m2})$ | S 3.28 | creates the mass mismatch that ER-08 then had to repair |
+
+Effect: $\beta_2$ -33.1° → -30.8°. Margin -0.4 to -0.8 points. Decide together with D5.
+
+### D5. Mixing loss at the tip (F8). *Revises my Sprint 1 recommendation*
+
+| Option | For | Against |
+|---|---|---|
+| a. Keep `mixedOut` | conservative; Johnston & Dean (1966) | probably counts A 5-36 and 5-39 a second time |
+| **b. `massAngMom` (recommended with D4a)** | consistent with the origin of $\eta_I$ (A p. 114) and with A sec. 9.4 | relies on my reading of A p. 114 |
+| c. Mixed out for blade metal only | separates the two effects | A 5-39 covers the metal wake as well |
+
+You chose (a) on my advice. The new evidence is A p. 84 and p. 114. Effect of b alone: PR +0.9 to +1.1 %, $\eta_p$ +0.5 points. With D4a: PR +0.1 % and $\eta_p$ +0.05 points (JetCat), so the headline performance hardly moves. The switch already exists: `opts.compat.diffuserInlet`.
+
+### D6. Blade thickness (F5)
+
+| Option | Hub / casing at passage | For | Against |
+|---|---|---|---|
+| a. Keep $0.04r_2$ | 2.54 / 2.54 mm | robust, easy to mill | no source; four to five times thicker at the casing than both published examples |
+| **b. CR example (recommended as interim)** | 1.9 / 0.64 mm | published (p. 649); taper law already in the code (`ThicknessLaw='tapered'`) | an illustration in a stress chapter, not a design rule; leading-edge value still assumed |
+| c. NASA CR-134782 distribution | 2.4 / 0.48 mm at 10 % | a real machined transonic impeller | read from a curve; larger wheel |
+| d. Your own stress calculation | | the defensible end state | work |
+
+Effect of b alone: -13.8 / -15.9 / -8.2 %. **Do not adopt b without a root-stress check** at 532 m/s (CR 19.1 to 19.6, p. 649). This is a decision about structure as much as aerodynamics.
+
+### D7. Inducer incidence (F7)
+
+| Option | For | Against |
+|---|---|---|
+| a. Keep mean 0° | A's first estimate | hub at -11.3°; chokes |
+| **b. Read A (6-15), then implement it (recommended)** | the method's own answer to this problem | needs the printed page |
+| c. Set +4° by hand | NASA CR-134782 uses +2 to +4.4° | no incidence loss in the model |
+
+With D1 to D4 and D6b, +4° gives +2.1 / +1.2 / +3.7 %.
+
+### D8. Order of splitters
+
+| Option | For | Against |
+|---|---|---|
+| a. Sprint 2 = splitters now | planned | Sprint 1 geometry + splitters still chokes (-11 to -20 %) |
+| **b. Corrections D1 to D7 first (recommended)** | splitters then add a real 3 to 4 points | Sprint 2 starts later |
+
+### D9. Name of the NASA preset
+
+**Recommendation:** rename it in reports to "high-speed test case". It does not represent the machine of CR-134782 ([06 §4](06_Verification_and_Validation.md)).
+
+### Combined effect
+
+| | $Z$ | PR | $\eta_p$ | $\eta_s$ | Margin |
+|---|---|---|---|---|---|
+| JetCat mode 1, Sprint 1 | 17 | 4.340 | 0.834 | 0.797 | -33.4 % |
+| D1 to D5 | 13 | 4.332 | 0.833 | 0.796 | -12.0 % |
+| + D6b | 13 | 4.306 | 0.829 | 0.792 | -5.9 % |
+| + D7 at +4° | 14 | 4.308 | 0.830 | 0.792 | +2.1 % |
+| JetCat mode 3 speed, Sprint 1 | 16 | 3.600 | 0.844 | 0.814 | -23.0 % |
+| all | 13 | 3.581 | 0.840 | 0.810 | +3.7 % |
+
+Computed with the independent Python code, not with changed MATLAB. PR and efficiency barely react because the loss model does not see these changes ([07](07_Optimization_Readiness.md)).
+
+---
+
+## Part C. Earlier decisions
+
+| Decision | By | Status after the audit |
+|---|---|---|
+| Diffuser inlet mixed out | you, on my advice | reopened as D5 |
+| Acceptance: geometric margin > 0 | you | keep. Consider A's $C_rA_{th}/A^*\ge1.1$ later |
+| Rejected designs to `REJECTED_<name>/` | you | keep |
+| Round $Z$ up | me | keep |
+| $\lambda$ coefficient 0.022, hub cubic factor 2, incidence split 25 % | before Sprint 1 | confirmed against A |
+| $k=0.010$ | before Sprint 1 | unsupported inside a wide range; calibrate |
