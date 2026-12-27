@@ -56,115 +56,40 @@ design.duty.P_in  = cfg.m_dot*dh;      % shaft power [W]
 design.duty.omega = omega;
 design.duty.U2    = U2;
 
-% --------------------------------------------------------------- coeff --
-% Flow coefficient, thesis eq (3.1), on the INLET STAGNATION density. The
-% same density basis is reused for the inlet sizing so that the geometry
-% chain and the correlation chain see one consistent phi.
-phi = cfg.m_dot/(rho_1*pi*cfg.r2^2*U2);
+% ------------------------------------------- impeller (impellerChain) --
+% Coefficients, inlet sizing, outer loop, size correction and the integer
+% blade count, in one function shared with the mode-3 selector so that the
+% selected and the solved design are the same calculation (ER-04, ER-05).
+chn   = impellerChain(cfg);
+inlet = chn.inlet;
+outer = chn.outer;
+phi   = chn.coeff.phi;
 
-[I, I_par, I_B, mu_p, dh_aungier, eta_p_corr] = ...
-    aungierHead(phi, U2, cfg.impellerType, cfg.diffuserType);
-
-% Specified blade work (opts.work.mode = 'specified'). Aungier's I_B(phi)
-% is a calibrated reference-design value; a real wheel with more or less
-% backsweep absorbs a different blade work at the same phi. Overriding I_B
-% keeps I_par on the correlation and lets the outer loop solve the
-% backsweep that delivers it (eq 3.31). The efficiency correlation is then
-% applied off its reference design -- report it as such.
-design.coeff.workMode = lower(cfg.opts.work.mode);
-if strcmpi(cfg.opts.work.mode, 'specified')
-    I_B = cfg.opts.work.I_B;
-    I   = I_B + I_par;
-    mu_p = eta_p_corr*I;
-    dh_aungier = I*U2^2;
-end
-
-design.coeff.phi        = phi;
+design.coeff            = chn.coeff;
 design.coeff.psi_cycle  = dh/U2^2;     % cycle work coefficient (NOT I)
-design.coeff.I          = I;
-design.coeff.I_par      = I_par;
-design.coeff.I_B        = I_B;         % blade work input coefficient
-design.coeff.mu_p       = mu_p;
-design.coeff.dh_aungier = dh_aungier;
-design.coeff.eta_p_corr = eta_p_corr;  % mu_p/I -- function of phi alone
-
 % Cycle/correlation consistency gate. Two independent routes to the
 % enthalpy rise: duty-driven (what the target PR demands) and
 % geometry-driven (what a wheel at this phi and U2 absorbs). A matched
 % design is where they agree; everything downstream uses the Aungier side.
-design.coeff.mismatch_pct = (dh - dh_aungier)/dh_aungier*100;
-
+design.coeff.mismatch_pct = (dh - chn.coeff.dh_aungier)/chn.coeff.dh_aungier*100;
 % Polytropic efficiency per eq (3.16), eta_p = mu_p*U2^2/dh. Only a
 % faithful estimate once dh and dh_aungier agree -- with a large mismatch
 % it can exceed unity, because numerator and denominator come from
-% different machines. eta_p_corr above is the mismatch-free alternative.
-design.coeff.eta_p = mu_p*U2^2/dh;
+% different machines. eta_p_corr is the mismatch-free alternative.
+design.coeff.eta_p = chn.coeff.mu_p*U2^2/dh;
 design.coeff.eta_p_valid = abs(design.coeff.mismatch_pct) <= 5;
 
-% --------------------------------------------------------------- inlet --
-inletArgs = inletOptionArgs(cfg, cfg.opts.inlet.ZI_guess);
-inlet = impellerDesign(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.alpha1_deg, ...
-                       cfg.N, cfg.r2, cfg.r1h, inletArgs{:});
-
-% --------------------------------------------------------------- outer --
-o = cfg.opts.outer;
-outerFn = @(dEta) impellerOuterLoop(cfg.m_dot, cfg.T0_1, cfg.P0_1, phi, U2, cfg.r2, ...
-                          I, I_B, mu_p, dh_aungier, ...
-                          inlet, cfg.diffuserType, cfg.impellerType, ...
-                          'N_rpm',      cfg.N, ...
-                          'alpha1_deg', cfg.alpha1_deg, ...
-                          'BLmax',      o.BLmax, ...
-                          'LBratio',    o.LBratio, ...
-                          'Z0',         o.Z0, ...
-                          'beta2_0',    o.beta2_0_deg*pi/180, ...
-                          'MaxIter',    o.MaxIter, ...
-                          'TolZ',       o.TolZ, ...
-                          'gamma',      gas.gamma, ...
-                          'R',          gas.R, ...
-                          'cp',         gas.cp, ...
-                          'ImpellerHead', cfg.opts.loss.impellerHead, ...
-                          'HeadRelation', cfg.opts.loss.headRelation, ...
-                          'EtaCorrection', dEta, ...
-                          'Verbose',    cfg.opts.verbose);
-
-% Size / Reynolds / roughness / clearance correction (sizeCorrection.m).
-% It needs the exit width, which the outer loop produces, and the outer
-% loop needs the corrected efficiency for P02 (hence rho2 and b2), so the
-% two are iterated to a fixed point -- typically 2-3 passes, because b2
-% responds only weakly to the efficiency.
-cOpt = cfg.opts.corr;
-cOpt.open = any(strcmpi(cfg.impellerType, {'unshrouded','open'}));
-dEta = 0;  corr = [];
-for kc = 1:6
-    outer = outerFn(dEta);
-    corr  = sizeCorrection(phi, inlet.state.W1m, inlet.state.T1, inlet.state.rho1, ...
-                           outer.LB, outer.b2, 2*cfg.r2, gas, cOpt);
-    if abs(corr.dEta - dEta) < 1e-7
-        break;
-    end
-    dEta = corr.dEta;
-    if kc == 6
-        outer = outerFn(dEta);
-    end
-end
-corr.applied = outer.etaCorrection;
-corr.passes  = kc;
-design.corr  = corr;
-
-% Re-run the inlet at the CONVERGED blade count, per thesis fig. 3.5 where
-% the inlet iteration sits inside the main loop. Only the final pass is
-% retained: reporting the pass-1 inlet alongside pass-2 results was the
-% source of the inconsistent inlet table in the old driver.
-inlet_pass1 = inlet;
-inletArgs = inletOptionArgs(cfg, outer.ZI_round);
-inlet = impellerDesign(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.alpha1_deg, ...
-                       cfg.N, cfg.r2, cfg.r1h, inletArgs{:});
-
+design.corr        = chn.corr;
 design.inlet       = inlet;
-design.inlet_pass1 = inlet_pass1;   % kept for diagnostics, not reported
+design.inlet_pass1 = chn.inlet_pass1;   % kept for diagnostics, not reported
 design.outer       = outer;
+design.outer_free  = chn.outer_free;    % real-valued ZI, for diagnostics
+design.bladeCount  = chn.bladeCount;
 
 % ---------------------------------------------------------------- geom --
+% Built WITHOUT file output. Files are written at the end, and only for a
+% design that passes the acceptance gate (REQ-034); the geometry call is
+% deterministic, so the exported files are the geometry analysed here.
 g = cfg.opts.geom;
 geoArgs = {'Krake',        g.Krake, ...
            'ShroudMethod', g.ShroudMethod, ...
@@ -173,16 +98,11 @@ geoArgs = {'Krake',        g.Krake, ...
            'TaperRatio',   g.TaperRatio, ...
            'LEfrac',       g.LEfrac, ...
            'TEfrac',       g.TEfrac, ...
+           'SplineM2',     cfg.opts.compat.shroudSpline, ...
            'Verbose',      cfg.opts.verbose};
 if ~isnan(g.tB1), geoArgs = [geoArgs, {'tB1', g.tB1}]; end
 if ~isnan(g.tB2), geoArgs = [geoArgs, {'tB2', g.tB2}]; end
-if cfg.opts.export.writeCSV
-    geoArgs = [geoArgs, {'ExportDir', cfg.opts.export.dir}];
-else
-    geoArgs = [geoArgs, {'ExportDir', ''}];
-end
-
-geo = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, phi, geoArgs{:});
+geo = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, phi, geoArgs{:}, 'ExportDir', '');
 design.geom = geo;
 
 % -------------------------------------------------------------- throat --
@@ -201,6 +121,7 @@ else
 end
 
 % ------------------------------------------------------------ diffuser --
+difArgs = {};
 if strcmpi(cfg.diffuserType, 'vaneless')
     d = cfg.opts.diffuser;
     difArgs = {'alphaC2h', geo.alphaC2h, ...
@@ -218,17 +139,20 @@ if strcmpi(cfg.diffuserType, 'vaneless')
                'R',        gas.R, ...
                'cp',       gas.cp, ...
                'Verbose',  cfg.opts.verbose};
-    if cfg.opts.export.writeCSV
-        difArgs = [difArgs, {'ExportDir', cfg.opts.export.dir}];
-    else
-        difArgs = [difArgs, {'ExportDir', ''}];
-    end
-    design.diffuser = vanelessDiffuser(outer, cfg.r2, cfg.T0_1, cfg.P0_1, difArgs{:});
+    % Impeller tip -> diffuser inlet on the geometric area (ER-08).
+    design.tipTransition = impellerTipTransition(outer, geo.b2geo, cfg.r2, cfg.m_dot, ...
+                                                 gas, cfg.opts.compat.diffuserInlet);
+    design.diffuser = vanelessDiffuser(design.tipTransition, cfg.r2, cfg.T0_1, cfg.P0_1, ...
+                                       difArgs{:}, 'ExportDir', '');
+    % A march that reached meridional Mach 1 stopped short of r5: its last
+    % point is NOT the diffuser exit (ER-10).
+    design.diffuser.complete = ~design.diffuser.choked;
     design.exitSys  = [];
 else
     % vaned diffuser + radial-to-axial bend + deswirl vanes (exitSystem.m)
     design.diffuser = [];
     design.exitSys  = exitSystem(outer, geo, cfg, outer.ZI_round);
+    design.tipTransition = design.exitSys.tipTransition;
 end
 
 % --------------------------------------------------------------- stage --
@@ -238,55 +162,190 @@ design.stage = stageBookkeeping(cfg, design.coeff, outer, design.diffuser, gas, 
 % ------------------------------------------------------------ envelope --
 design.envelope = checkEnvelope(design);
 
+% --------------------------------------------------- convergence roll-up --
+% Read from the fields the modules actually write (ER-03). Before
+% 2026-12-20 the inlet flag was read from inlet.history.converged, a field
+% iterateInletSizing never writes, so it defaulted to TRUE and a
+% non-converged inlet was reported as converged.
+cv.inletPass1 = logical(design.inlet_pass1.state.converged);
+cv.inlet      = logical(inlet.state.converged);
+cv.outerFree  = logical(design.outer_free.converged);
+cv.outer      = logical(outer.converged);
+cv.corr       = logical(design.corr.converged);
+if ~isempty(design.diffuser)
+    cv.diffuser = logical(design.diffuser.complete);
+elseif ~isempty(design.exitSys)
+    cv.diffuser = logical(design.exitSys.marchesComplete);
+else
+    cv.diffuser = true;
+end
+cv.all = cv.inletPass1 && cv.inlet && cv.outerFree && cv.outer && cv.corr && cv.diffuser;
+design.converged = cv;
+
+% ---------------------------------------------------------- acceptance --
+design.accept = acceptanceGate(design, cfg);
+
 % -------------------------------------------------------------- export --
 design.files = {};
-if isfield(geo, 'files'), design.files = [design.files, geo.files]; end
-if ~isempty(design.diffuser) && isfield(design.diffuser, 'files')
-    design.files = [design.files, design.diffuser.files];
-end
-% Blade pressure/suction surfaces: thickness imposed normal to the blade
-% MEAN surface per Aungier sec. 7.5, rather than left as a CAD instruction.
-if cfg.opts.export.writeSurfaces
-    sdir = '';
-    if cfg.opts.export.writeCSV, sdir = cfg.opts.export.dir; end
-    design.surface = bladeSurface(geo, ...
-                                 'Nlayers',   cfg.opts.export.Nlayers, ...
-                                 'ExportDir', sdir, ...
-                                 'Name',      cfg.opts.export.name, ...
-                                 'Verbose',   cfg.opts.verbose);
-    design.files = [design.files, design.surface.files];
+design.surface = [];
+wantFiles = cfg.opts.export.writeCSV || cfg.opts.export.writeBladeGen || ...
+            cfg.opts.export.writeSurfaces;
+design.exportSuppressed = wantFiles && cfg.opts.accept.requireForExport && ~design.accept.ok;
+if design.exportSuppressed
+    warning('meanlineSolve:exportSuppressed', ...
+            ['meanlineSolve: design FAILS acceptance -- no CAD/BladeGen files written. ' ...
+             'Failed: %s. Set opts.accept.requireForExport = false to export anyway.'], ...
+            strjoin(design.accept.failed, '; '));
+    if cfg.opts.export.writeSurfaces          % analysis output, no files
+        design.surface = bladeSurface(geo, 'Nlayers', cfg.opts.export.Nlayers, ...
+                                     'ExportDir', '', 'Name', cfg.opts.export.name, ...
+                                     'Verbose', false);
+    end
 else
-    design.surface = [];
+    eDir = cfg.opts.export.dir;
+    if cfg.opts.export.writeCSV
+        geoX = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, phi, geoArgs{:}, 'ExportDir', eDir);
+        if isfield(geoX, 'files'), design.files = [design.files, geoX.files]; end
+        if ~isempty(design.diffuser)
+            difX = vanelessDiffuser(design.tipTransition, cfg.r2, cfg.T0_1, cfg.P0_1, ...
+                                    difArgs{:}, 'ExportDir', eDir);
+            design.files = [design.files, difX.files];
+        end
+    end
+    % Blade pressure/suction surfaces: thickness imposed normal to the blade
+    % MEAN surface per Aungier sec. 7.5, rather than left as a CAD instruction.
+    if cfg.opts.export.writeSurfaces
+        sdir = '';
+        if cfg.opts.export.writeCSV, sdir = eDir; end
+        design.surface = bladeSurface(geo, ...
+                                     'Nlayers',   cfg.opts.export.Nlayers, ...
+                                     'ExportDir', sdir, ...
+                                     'Name',      cfg.opts.export.name, ...
+                                     'Verbose',   cfg.opts.verbose);
+        design.files = [design.files, design.surface.files];
+    end
+    if ~isempty(design.exitSys) && (cfg.opts.export.writeBladeGen || cfg.opts.export.writeCSV)
+        design.files = [design.files, exportExitSystem(design.exitSys, geo, ...
+                            eDir, cfg.opts.export.name, struct('tc', 0.08))];
+    end
+    if cfg.opts.export.writeBladeGen
+        bgFiles = exportBladeGen(geo, outer.ZI_round, ...
+                                 'Dir',     eDir, ...
+                                 'Name',    cfg.opts.export.name, ...
+                                 'Verbose', cfg.opts.verbose);
+        design.files = [design.files, bgFiles];
+    end
+end
 end
 
-if ~isempty(design.exitSys) && (cfg.opts.export.writeBladeGen || cfg.opts.export.writeCSV)
-    design.files = [design.files, exportExitSystem(design.exitSys, geo, ...
-                        cfg.opts.export.dir, cfg.opts.export.name, struct('tc', 0.08))];
-end
-if cfg.opts.export.writeBladeGen
-    bgFiles = exportBladeGen(geo, outer.ZI_round, ...
-                             'Dir',     cfg.opts.export.dir, ...
-                             'Name',    cfg.opts.export.name, ...
-                             'Verbose', cfg.opts.verbose);
-    design.files = [design.files, bgFiles];
+% ======================================================================
+function A = acceptanceGate(design, cfg)
+% Every limit evaluated on the FINAL state (REQ-034; external review
+% ER-06, ER-10, ER-19). Each item: name, value, limit, ok, source. A limit
+% the user has not set (Inf / 0 defaults) is listed as 'not set' and does
+% not fail. An item that could not be evaluated (e.g. throat switched
+% off) FAILS, because a design cannot be accepted on a check never run.
+items = struct('name', {}, 'value', {}, 'limit', {}, 'ok', {}, 'source', {});
+add = @(items, n, v, l, ok, src) [items, struct('name', n, 'value', v, ...
+          'limit', l, 'ok', logical(ok), 'source', src)];
+cv = design.converged;
+items = add(items, 'inlet sizing converged (both passes)', double(cv.inletPass1 && cv.inlet), ...
+            '1', cv.inletPass1 && cv.inlet, 'iterateInletSizing, thesis eqs 3.54-3.59');
+items = add(items, 'outer loop converged', double(cv.outerFree && cv.outer), '1', ...
+            cv.outerFree && cv.outer, 'impellerOuterLoop, thesis Fig. 3.6');
+items = add(items, 'size-correction fixed point converged', design.corr.residual, ...
+            '< 1e-7', cv.corr, 'sizeCorrection / outer-loop coupling');
+items = add(items, 'blade loading at the integer count', design.bladeCount.BL, ...
+            sprintf('<= BLmax = %.3g', design.bladeCount.BLmax), design.bladeCount.BLok, ...
+            'thesis eqs 3.32-3.33 (Aungier blade loading)');
+
+% impeller throat / choke
+th = design.throat;  chk = lower(cfg.opts.accept.choke);
+if strcmp(chk, 'off')
+    items = add(items, 'impeller throat (not required)', NaN, 'off', true, 'opts.accept.choke');
+elseif isempty(th)
+    items = add(items, 'impeller throat evaluated', NaN, 'opts.throat.enabled', false, ...
+                'cannot accept a design whose throat was not checked');
+elseif strcmp(chk, 'geometric')
+    items = add(items, 'impeller geometric throat passes the design flow', th.margin_geo, ...
+                '> 0', th.margin_geo > 0, 'Casey & Robinson eqs 11.30-11.34');
+else
+    items = add(items, 'impeller contracted throat clears choking-loss onset', th.CrRatio, ...
+                '>= 1.1', th.CrValid && th.CrRatio >= 1.1, 'Aungier eqs 5-31, 5-32');
 end
 
-% --------------------------------------------------- convergence roll-up --
-% One place to ask "did everything converge?", so callers (runTests, sweep)
-% need not parse console output.
-design.converged.outer = outer.converged;
-if isfield(inlet, 'history') && isfield(inlet.history, 'converged')
-    design.converged.inlet = inlet.history.converged;
-else
-    design.converged.inlet = true;   % module reports failure by warning
+% user-set hard limits (opts.designPoint), evaluated on the final state
+dpo = cfg.opts.designPoint;
+if isfinite(dpo.r2max)
+    items = add(items, 'r2 <= r2max', cfg.r2, sprintf('%.6g m', dpo.r2max), ...
+                cfg.r2 <= dpo.r2max*(1 + 1e-9), 'opts.designPoint.r2max');
 end
+if isfinite(dpo.Nmax)
+    items = add(items, 'N <= Nmax', cfg.N, sprintf('%.6g rpm', dpo.Nmax), ...
+                cfg.N <= dpo.Nmax*(1 + 1e-9), 'opts.designPoint.Nmax');
+end
+if isfinite(dpo.M1s_max)
+    items = add(items, 'inducer shroud relative Mach', design.inlet.state.M1s_rel, ...
+                sprintf('<= %.3g', dpo.M1s_max), design.inlet.state.M1s_rel <= dpo.M1s_max, ...
+                'opts.designPoint.M1s_max');
+end
+if dpo.deHaller_min > 0
+    items = add(items, 'impeller de Haller W2/W1', design.outer.deHaller, ...
+                sprintf('>= %.3g', dpo.deHaller_min), design.outer.deHaller >= dpo.deHaller_min, ...
+                'opts.designPoint.deHaller_min');
+end
+
+% PR: a requirement only where it is matched (mode 3 with the trim); in
+% modes 1/2 PR is an output and PR_err is reported, not enforced.
+if cfg.mode == 3 && isfield(cfg, 'designPoint') && isfield(cfg.designPoint, 'trim') ...
+        && cfg.designPoint.trim.applied
+    items = add(items, 'stage PR matches PR_target', design.stage.PR_err, ...
+                sprintf('|err| < %.3g', dpo.matchTol), abs(design.stage.PR_err) < dpo.matchTol, ...
+                'opts.designPoint.matchTol');
+end
+
+% mass flow handed to the diffuser on its geometric area (REQ-033)
+tt = design.tipTransition;
+items = add(items, 'diffuser inlet continuity rho*Cm*A/mdot', tt.Q_out, '1 +/- 0.001', ...
+            abs(tt.Q_out - 1) < 1e-3, 'mass conservation, impeller tip -> diffuser (ER-08)');
+
+% diffuser / exit system
 if ~isempty(design.diffuser)
-    design.converged.diffuser = ~design.diffuser.choked;
-else
-    design.converged.diffuser = true;
+    items = add(items, 'vaneless march reached r5 (not choked)', double(design.diffuser.complete), ...
+                '1', design.diffuser.complete, 'thesis ch. 6; ER-10');
+elseif ~isempty(design.exitSys)
+    ex = design.exitSys;
+    items = add(items, 'exit-system marches complete (gap, extension)', double(ex.marchesComplete), ...
+                '1', ex.marchesComplete, 'thesis ch. 6 march; ER-10');
+    items = add(items, 'vane throat not choked', ex.vd.CrRatio, '> 1', ~ex.choked, ...
+                'Aungier eqs 5-31, 5-32: C_r*A_th/A* = 1 is sonic');
+    items = add(items, 'vane throat clears choking-loss onset', ex.vd.CrRatio, ...
+                sprintf('>= %.3g', cfg.opts.vaned.CrMin), ex.chokeTargetMet, ...
+                'Aungier (5-32), sec 6.3 / 9.4');
+    items = add(items, 'vane sizing found L <= Lmax within r4max', double(ex.vd.sizingFeasible), ...
+                '1', ex.vd.sizingFeasible, 'Aungier sec 6.7, (9-12)');
+    items = add(items, 'vane divergence and loading limits', double(ex.vd.limitsOK), '1', ...
+                ex.vd.limitsOK, 'Aungier (9-11), (9-12): 2theta_c <= 11 deg, L <= 1/3');
+    items = add(items, 'gas path inside the casing', ex.rOuterMax, ...
+                sprintf('<= %.6g m', cfg.opts.casing.rmax), ex.fitsCasing, 'opts.casing.rmax');
+    if ~isempty(ex.bend)
+        items = add(items, 'bend area check', double(ex.bend.areaCheckOK), '1', ...
+                    ex.bend.areaCheckOK, 'Aungier (5-54)');
+    end
+    if ~isempty(ex.deswirl)
+        items = add(items, 'combustor inlet swirl and Mach', ex.deswirl.M6, ...
+                    sprintf('M6 <= %.3g, swirl <= %g deg', cfg.opts.deswirl.M6max, ...
+                            cfg.opts.deswirl.swirlMax), ex.deswirl.combustorOK, ...
+                    'C&R sec 1.5.1 (REQ-011)');
+        items = add(items, 'deswirl diffusion factor', max([ex.deswirl.rows.DF]), '<= 0.65', ...
+                    ex.deswirl.allRowsDFok, 'Saravanamuttoo (5.7); C&R 7.5.10');
+    end
 end
-design.converged.all = design.converged.inlet && design.converged.outer ...
-                       && design.converged.diffuser;
+
+A.items  = items;
+A.ok     = all([items.ok]);
+A.failed = {items(~[items.ok]).name};
+A.reasons = A.failed;
 end
 
 % ======================================================================
@@ -339,30 +398,4 @@ else
 end
 st.PR_err = st.PR_stage/st.PR_target - 1;     % delivered vs required
 st.eta_err_vs_target = st.eta_p_stage - st.eta_p_target;
-end
-
-% ======================================================================
-function args = inletOptionArgs(cfg, ZI)
-% Assembles the impellerDesign name/value list from cfg.opts.inlet.
-i = cfg.opts.inlet;
-% The inlet march and the geometry module must use the SAME spanwise
-% taper, or they size the same leading edge from different metal areas
-% (42.9% apart at TaperRatio = 0.40). The geometry law is the single
-% source; 'schiff' is spanwise-uniform so it forwards 1.0.
-if strcmpi(cfg.opts.geom.ThicknessLaw, 'schiff')
-    taperR = 1.0;
-else
-    taperR = cfg.opts.geom.TaperRatio;
-end
-args = {'ZI',              ZI, ...
-        'TaperRatio',      taperR, ...
-        'alpha1p_bar_deg', i.alpha1p_bar_deg, ...
-        'i1_bar_deg',      i.i1_bar_deg, ...
-        'r1s0',            i.r1s0_r2*cfg.r2, ...
-        'Nslice',          i.Nslice, ...
-        'Relax',           i.Relax, ...
-        'Verbose',         cfg.opts.verbose};
-if ~isnan(i.tB1)
-    args = [args, {'tB1', i.tB1}];
-end
 end

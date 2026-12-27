@@ -31,6 +31,12 @@ function cfg = meanlineConfig(mode, varargin)
 
 if nargin < 1 || isempty(mode), mode = 1; end
 
+% MATLAB string scalars ("N", "vaned") are converted to char vectors once,
+% here, so getOpt and applyOverrides see one type. Before 2026-12-20 getOpt
+% tested ischar() only, so a string key such as "N" was silently ignored
+% and the model default used instead (external review ER-18).
+varargin = stringsToChars(varargin);
+
 % ---------------- gas ----------------
 cfg.mode = mode;
 cfg.gas  = gasProperties('air');
@@ -180,6 +186,48 @@ cfg.opts.export.Nlayers         = 5;       % spanwise layers for the surfaces
 
 cfg.opts.verbose                = false;
 
+% ---------------- Sprint 1 corrections and their compatibility switches --
+% Each correction made on 2026-12-20 (external review ER-xx) has a switch
+% here. 'legacy' reproduces the 5 Dec package bit-for-bit, so runTests can
+% prove that each correction is the only thing that moved its numbers.
+% New work should leave all of them at their defaults.
+%   shroudSpline  'corrected' end-slope term of M2 over (X3 - X1)  (ER-17)
+%                 'legacy'    over (X3 - X2): slope jump at the knot
+%   bladeCount    'integer'   ZI = ceil(Z) from BL <= BLmax, inlet and
+%                             outer loop re-converged at that count (ER-05)
+%                 'legacy'    continuous Z in the outer loop, inlet only
+%                             re-run at round(Z)
+%   selector      'consistent' mode-3 candidates evaluated with the same
+%                             inlet/outer settings as the final solve,
+%                             optimised inlet angle carried over (ER-04)
+%                 'legacy'    designPoint's own fixed settings
+cfg.opts.compat.shroudSpline    = 'corrected';
+cfg.opts.compat.bladeCount      = 'integer';
+cfg.opts.compat.selector        = 'consistent';
+%   diffuserInlet state handed from the impeller tip to the diffuser on
+%                 its geometric area 2*pi*r2*b2geo (ER-08, REQ-033); see
+%                 impellerTipTransition.m:
+%                 'mixedOut'   mass + angular momentum + energy + meridional
+%                              momentum (Johnston & Dean 1966 sudden-
+%                              expansion mixing; the loss is charged here)
+%                 'massAngMom' mass + angular momentum + energy, P0 held
+%                              (Aungier sec 9.4 rule, as at the vane LE)
+%                 'legacy'     blocked core passed unchanged (Q ~ 1.24)
+cfg.opts.compat.diffuserInlet   = 'mixedOut';
+
+% ---------------- acceptance gate (ER-06, ER-10, ER-19; REQ-034) --------
+% meanlineSolve evaluates every limit on the FINAL state and records the
+% result in design.accept. requireForExport = true writes no CAD/BladeGen
+% files for a design that fails (reasons listed in design.accept.reasons).
+cfg.opts.accept.requireForExport = true;
+% Impeller choke criterion used by the gate:
+%   'geometric' design flow passes the geometric throat, margin_geo > 0
+%               (Casey & Robinson eqs 11.30-11.34) -- physical capacity
+%   'aungier'   contracted throat clears the onset of choking loss,
+%               Cr*A_th/A* >= 1.1 (Aungier eqs 5-31, 5-32) -- stricter
+%   'off'       not checked
+cfg.opts.accept.choke            = 'geometric';
+
 % ---------------- diffuser / impeller type ----------------
 % diffuserType selects the impeller EXIT FLOW ANGLE correlation and gates
 % the diffuser module:
@@ -260,9 +308,19 @@ if mode == 3
     % Throat constraint: designPoint itself only runs inlet + outer loop,
     % so the throat needs a full solve at each candidate (r2, N). Built
     % here because only this function holds the complete cfg.opts.
+    consistent = strcmpi(cfg.opts.compat.selector, 'consistent');
     chokeFn = [];
     if ~strcmpi(dpo.chokeCheck, 'off')
-        chokeFn = @(r2, N) chokeAt(cfg, r2, N);
+        if consistent
+            chokeFn = @(r2, N, a1p) chokeAt(cfg, r2, N, a1p);
+        else
+            chokeFn = @(r2, N) chokeAt(cfg, r2, N, NaN);
+        end
+    end
+    % Candidate evaluator: the final solve's own impeller chain (ER-04).
+    chainFn = [];
+    if consistent
+        chainFn = @(r2, N, a1p) chainAt(cfg, r2, N, a1p);
     end
     dp = designPoint(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.PR, ...
                      cfg.impellerType, cfg.diffuserType, ...
@@ -284,10 +342,18 @@ if mode == 3
                      'HeadRelation',    cfg.opts.loss.headRelation, ...
                      'StageTarget',     cfg.opts.loss.stageTarget, ...
                      'WorkIB',          workIBarg(cfg), ...
+                     'ChainFn',         chainFn, ...
                      'Verbose',         cfg.opts.verbose);
     cfg.designPoint = dp;
     cfg.r2 = dp.r2;
     cfg.N  = dp.N;
+    % The inlet angle designPoint optimised is part of the selected design:
+    % carry it into cfg so the trim and the final solve use it (ER-04; the
+    % review found that carrying it alone lifts the JetCat throat margin
+    % from -31.25 % to -25.48 %).
+    if consistent
+        cfg.opts.inlet.alpha1p_bar_deg = dp.alpha1p_bar_deg;
+    end
     if ~dp.feasible
         warning(['meanlineConfig: designPoint returned an INFEASIBLE point ' ...
                  '(binding: %s). Proceeding with the least-violating (r2,N).'], ...
@@ -311,12 +377,32 @@ cfg = validateConfig(cfg);
 end
 
 % ======================================================================
-function ch = chokeAt(cfg, r2, N)
+function ch = chainAt(cfg, r2, N, a1p)
+% Impeller chain at a candidate (r2, N, inlet angle) for designPoint: the
+% final solve's own calculation on the caller's complete cfg.
+c = cfg;
+c.mode = 2;  c.r2 = r2;  c.N = N;
+c.opts.inlet.alpha1p_bar_deg = a1p;
+c.opts.verbose = false;
+c = validateConfig(c);
+ws = warning('off', 'all');
+try
+    ch = impellerChain(c);
+catch err
+    warning(ws);  rethrow(err);
+end
+warning(ws);
+end
+
+% ======================================================================
+function ch = chokeAt(cfg, r2, N, a1p)
 % Full solve at a candidate (r2, N) for designPoint's throat constraint.
 % Uses the caller's complete cfg.opts so the throat is evaluated on exactly
 % the geometry the final design would get; all file output is switched off.
+% a1p = NaN keeps cfg's inlet angle (legacy selector).
 c = cfg;
 c.mode = 2;  c.r2 = r2;  c.N = N;
+if ~isnan(a1p), c.opts.inlet.alpha1p_bar_deg = a1p; end
 c.opts.export.writeCSV      = false;
 c.opts.export.writeBladeGen = false;
 c.opts.export.writeSurfaces = false;
@@ -403,6 +489,22 @@ if (isempty(d.diffuser) || d.diffuser.choked) && isempty(d.exitSys)
     error('stage PR undefined at N = %.0f RPM (diffuser missing or choked)', N);
 end
 PRs = d.stage.PR_stage;
+end
+
+% ======================================================================
+function c = stringsToChars(c)
+% Equivalent of MATLAB's convertStringsToChars for a cell of name/value
+% pairs, written out because Octave has no string class (isa(x,'string')
+% is simply false there). Non-scalar string arrays are rejected rather than
+% guessed at.
+for k = 1:numel(c)
+    if isa(c{k}, 'string')
+        if ~isscalar(c{k})
+            error('meanlineConfig: argument %d is a string ARRAY; pass a scalar string or char vector.', k);
+        end
+        c{k} = char(c{k});
+    end
+end
 end
 
 % ======================================================================
@@ -503,6 +605,22 @@ end
 if cfg.opts.geom.TaperRatio <= 0 || cfg.opts.geom.TaperRatio > 1
     error('meanlineConfig: opts.geom.TaperRatio must be in (0,1] (got %g).', ...
           cfg.opts.geom.TaperRatio);
+end
+chkC = cfg.opts.compat;
+if ~any(strcmpi(chkC.shroudSpline, {'corrected','legacy'}))
+    error('meanlineConfig: opts.compat.shroudSpline must be ''corrected'' or ''legacy''.');
+end
+if ~any(strcmpi(chkC.bladeCount, {'integer','legacy'}))
+    error('meanlineConfig: opts.compat.bladeCount must be ''integer'' or ''legacy''.');
+end
+if ~any(strcmpi(chkC.selector, {'consistent','legacy'}))
+    error('meanlineConfig: opts.compat.selector must be ''consistent'' or ''legacy''.');
+end
+if ~any(strcmpi(chkC.diffuserInlet, {'mixedOut','massAngMom','legacy'}))
+    error('meanlineConfig: opts.compat.diffuserInlet must be ''mixedOut'', ''massAngMom'' or ''legacy''.');
+end
+if ~any(strcmpi(cfg.opts.accept.choke, {'geometric','aungier','off'}))
+    error('meanlineConfig: opts.accept.choke must be ''geometric'', ''aungier'' or ''off''.');
 end
 if mod(cfg.opts.inlet.Nslice, 2) ~= 0
     error('meanlineConfig: opts.inlet.Nslice must be EVEN (got %d).', cfg.opts.inlet.Nslice);

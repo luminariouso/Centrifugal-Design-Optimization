@@ -67,6 +67,16 @@ function R = sensitivityStudy(varName, a, b, c, varargin)
 %    (and r2, through the design point) are SOLVED, so sweeping them is
 %    overwritten -- sweep 'r2max' or the duty instead. The tool warns.
 
+% MATLAB string scalars are converted to char once, so the list-form test
+% ischar(b) and the option parsing below behave the same for "Diffuser" as
+% for 'Diffuser' (same fix as meanlineConfig, external review ER-18).
+if nargin >= 1 && isa(varName, 'string'), varName = char(varName); end
+if nargin >= 3 && isa(b, 'string'), b = char(b); end
+if nargin >= 4 && isa(c, 'string'), c = char(c); end
+for kk = 1:numel(varargin)
+    if isa(varargin{kk}, 'string'), varargin{kk} = char(varargin{kk}); end
+end
+
 if nargin >= 1 && ischar(varName) && strcmpi(varName, 'list')
     listCatalogue();  return;
 end

@@ -150,6 +150,7 @@ p.addParameter('tB1', inletDesign.tB1);
 p.addParameter('tB2', NaN);
 p.addParameter('ThicknessLaw', 'schiff');   % 'schiff'|'tapered'|'naca66' -- see bladeThickness.m
 p.addParameter('TaperRatio', 0.40);         % t_shroud/t_hub ('tapered')
+p.addParameter('SplineM2', 'corrected');     % 'legacy' = 5 Dec spline (ER-17)
 p.addParameter('LEfrac', 0.10);             % LE blend fraction
 p.addParameter('TEfrac', 0);                % TE blend fraction ('tapered')
 p.addParameter('Npts', 101);
@@ -160,6 +161,7 @@ K_in   = p.Results.Krake;
 shMeth = lower(p.Results.ShroudMethod);
 tB1    = p.Results.tB1;
 tB2    = p.Results.tB2;   if isnan(tB2), tB2 = 2*tB1; end
+splineVar = p.Results.SplineM2;
 thLaw  = p.Results.ThicknessLaw;
 taperR = p.Results.TaperRatio;
 LEfrac = p.Results.LEfrac;
@@ -307,7 +309,7 @@ case 'spline'
     c45 = cos(45*deg);
     rotF  = @(P)[ (P(1)+P(2))*c45, (P(2)-P(1))*c45 ];
     irotF = @(Q)[ (Q(1)-Q(2))*c45, (Q(1)+Q(2))*c45 ];
-    mkSpline = @(P2) splinePts(P1,P2,P3,aC1s,aC3s,rotF,irotF,Npts,deg);
+    mkSpline = @(P2) clampedSpline3(P1,P2,P3,aC1s,aC3s,rotF,irotF,Npts,deg,splineVar);   % ER-17
 
     ih = round((Npts+1)/2);
     Hm = [hub_z(ih), hub_r(ih)];  nh = [nrm_z(ih), nrm_r(ih)];
@@ -563,33 +565,5 @@ end
         fmt = [repmat('%.6f,',1,size(data,2)-1) '%.6f\n'];
         fprintf(fidc, fmt, data.');
         fclose(fidc);
-    end
-
-    function pts = splinePts(P1,P2,P3,a1,a3,rotF,irotF,Npts,deg)
-        % Aungier eqs (7-15)..(7-20) / thesis eqs (3.46)-(3.51), built in a
-        % 45-deg-rotated frame per Aungier Fig. 7-6 to avoid the infinite
-        % slope at alpha_c = 90 deg.
-        Q1 = rotF(P1); Q2 = rotF(P2); Q3 = rotF(P3);
-        X1=Q1(1); X2=Q2(1); X3=Q3(1);
-        Y1=Q1(2); Y2=Q2(2); Y3=Q3(2);
-        Y1p = tan(a1 - 45*deg);
-        Y3p = tan(a3 - 45*deg);
-        M2 = 6*(Y3-Y2)/((X3-X2)*(X3-X1)) - 6*(Y2-Y1)/((X2-X1)*(X3-X1)) ...
-             + 2*(Y1p - Y3p)/(X3-X2);
-        M1 = 3*(Y2-Y1)/(X2-X1)^2 - 3*Y1p/(X2-X1) - M2/2;
-        M3 = 3*Y3p/(X3-X2) - 3*(Y3-Y2)/(X3-X2)^2 - M2/2;
-        pts = zeros(Npts,2);
-        for k = 1:Npts
-            x = X1 + (X3-X1)*(k-1)/(Npts-1);
-            if x <= X2
-                Xa=X1; Xb=X2; Ya=Y1; Yb=Y2; Ma=M1; Mb=M2;
-            else
-                Xa=X2; Xb=X3; Ya=Y2; Yb=Y3; Ma=M2; Mb=M3;
-            end
-            h = Xb - Xa;
-            y = Ma*(Xb-x)^3/(6*h) + Mb*(x-Xa)^3/(6*h) ...
-                + (Yb/h - Mb*h/6)*(x-Xa) + (Ya/h - Ma*h/6)*(Xb-x);
-            pts(k,:) = irotF([x,y]);
-        end
     end
 end

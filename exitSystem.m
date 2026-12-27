@@ -51,13 +51,18 @@ r3 = r3r2*r2;
 ex.r3r2 = r3r2;  ex.r3r2InGuideline = r3r2 >= 1.06 && r3r2 <= 1.12;   % Aungier sec 9.4
 ex.alpha2_t = a2t;  ex.alpha3_target = a3target;  ex.M2 = M2;
 
-gap = @(pinch) vanelessDiffuser(outer, r2, cfg.T0_1, cfg.P0_1, ...
+% Impeller tip -> gap inlet on the geometric area (ER-08, REQ-033); the
+% same transition as the vaneless branch of meanlineSolve.
+tt = impellerTipTransition(outer, b2, r2, mdot, gas, cfg.opts.compat.diffuserInlet);
+ex.tipTransition = tt;
+gap = @(pinch) vanelessDiffuser(tt, r2, cfg.T0_1, cfg.P0_1, ...
           'alphaC2h', geo.alphaC2h, 'b2', b2, 'r3_r2', 0.5*(1 + r3r2), ...
           'b3_b2', pinch, 'r5_r2', r3r2, 'b5_b3', 1.0, 'k', cfg.opts.diffuser.k, ...
           'Nstep', 200, 'muRef', gas.muRef, 'TRef', gas.TRef, 'Cs', gas.Cs, ...
           'gamma', gas.gamma, 'R', gas.R, 'cp', gas.cp, 'ExportDir', '', 'Verbose', false);
-% Vane leading-edge state. The march carries the impeller-tip velocities
-% (which include the tip-distortion blockage, lambda) through the gap; at
+% Vane leading-edge state. With opts.compat.diffuserInlet = 'legacy' the
+% march carries the BLOCKED impeller-tip velocities through the gap; with
+% the corrected transition it starts on the full area. Either way, at
 % the vane leading edge the state is re-established on the GEOMETRIC area
 % from conservation of mass and angular momentum (Aungier sec 9.4:
 % "Conservation of mass and angular momentum ... will basically determine
@@ -190,7 +195,16 @@ end
 ex.fitsCasing = ~isfinite(rmax) || ex.rOuterMax <= rmax*(1 + 1e-9);
 ex.PR_stage = ex.P0out/cfg.P0_1;
 ex.PR_vd = vd.p04/cfg.P0_1;
-ex.choked = false;
+% Choke and march completion (external review ER-19: ex.choked used to be
+% hard-set false). The vane throat is choked when the aerodynamic
+% (contracted) throat cannot pass the flow, C_r*A_th = A*, Aungier eqs
+% (5-31)/(5-32). Choking-loss onset (C_r*A_th/A* < CrMin) is reported
+% separately as chokeTargetMet. A vaneless march (gap, extension) that
+% reached meridional Mach 1 stopped short of its exit radius.
+ex.choked = ~(vd.CrRatio > 1);
+gapOK = ~ex.gap.choked;
+extOK = isempty(ex.ext) || ~ex.ext.choked;
+ex.marchesComplete = gapOK && extOK;
 end
 
 function phi = outerPhi(cfg)

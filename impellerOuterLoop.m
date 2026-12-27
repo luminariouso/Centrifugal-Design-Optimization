@@ -153,6 +153,13 @@ p.addParameter('HeadRelation', 'polytropic');
 % Reynolds, roughness, clearance, calibration) -- see sizeCorrection.m.
 % Applied only in the 'etaI' bookkeeping.
 p.addParameter('EtaCorrection', 0);
+% Fixed (integer) blade count. NaN (default) solves ZI from BL = BLmax as
+% before. A finite value holds ZI there and re-converges beta2, sigma and
+% lambda at that count: the physical wheel has an integer number of
+% blades, and slip (eq 4-7), blockage (eq 3.21) and the backsweep that
+% delivers I_B (eq 3.31) must all be evaluated at THAT count (external
+% review ER-05). The returned BL is then the loading at the integer count.
+p.addParameter('ZFixed', NaN);
 p.parse(varargin{:});
 BLmax   = p.Results.BLmax;   LB      = p.Results.LBratio*r2;
 lamLog  = p.Results.LambdaLogCoef;
@@ -160,6 +167,13 @@ Z       = p.Results.Z0;      beta2   = p.Results.beta2_0;
 gamma   = p.Results.gamma;   R       = p.Results.R;   cp = p.Results.cp;
 MaxIter = p.Results.MaxIter; TolZ    = p.Results.TolZ;
 chatty  = p.Results.Verbose;
+Zfix    = p.Results.ZFixed;
+if ~isnan(Zfix)
+    if ~(isscalar(Zfix) && isfinite(Zfix) && Zfix >= 1 && Zfix == round(Zfix))
+        error('impellerOuterLoop: ZFixed must be a positive integer (got %g).', Zfix);
+    end
+    Z = Zfix;
+end
 deg     = pi/180;
 
 if beta2 > 0
@@ -251,8 +265,12 @@ for it = 1:MaxIter
 
     % new blade count from BL = BLmax (eqs 3.32 + 3.33 solved for ZI)
     W2 = Cm2/cos(beta2);
-    Z_new = 8*pi*r2*U2*I_B/(BLmax*LB*(W1 + W2));
-    Z_new = max(Z_new, 5);   % floor: absurd Z means inputs are off
+    if isnan(Zfix)
+        Z_new = 8*pi*r2*U2*I_B/(BLmax*LB*(W1 + W2));
+        Z_new = max(Z_new, 5);   % floor: absurd Z means inputs are off
+    else
+        Z_new = Zfix;            % integer count held; BL follows from it
+    end
 
     % Wiesner slip at zero flow, radial exit flow (eq 3.25 -> 4.7 form).
     % Equivalent to Aungier eq (4-7) sigma = 1 - sqrt(sin beta2_tangent)/Z^0.7,
@@ -346,6 +364,8 @@ out.etaI_resid  = out.etaI_corr/out.etaI_eq69 - 1;
 
 out.ZI       = Z;
 out.ZI_round = round(Z);
+out.ZFixed   = ~isnan(Zfix);
+out.BLmax    = BLmax;
 out.beta2    = beta2;
 out.sigma    = sigma;
 out.lambda   = lambda;
