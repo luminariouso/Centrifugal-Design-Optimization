@@ -135,11 +135,12 @@ function geo = impellerGeometry(inletDesign, outer, r2, r1h, phi, varargin)
 %   'Npts'    points per curve                                  (default 101)
 %   'ExportDir' folder for CSV/txt export; '' disables export   (default 'CAD_export')
 %   'Verbose'                                                    (default false)
-%   'Stations' shroud points: 'rotatedX' (5 Dec) | 'arcLength'   (default 'rotatedX')
+%   'Stations' shroud points: 'rotatedX' (5 Dec) | 'arcLength'   (if omitted: 'rotatedX')
 %              'arcLength' = equal fractions of meridional length on hub AND
 %              shroud, Schiff App. B; the mid-passage area then uses the
 %              shroud position and tangent at the same station (D1, F1)
-%   'MidArea'  area held at mid passage: 'gross' (5 Dec) | 'net' (default 'gross')
+%   'MidArea'  area held at mid passage: 'gross' (5 Dec) | 'net' (if omitted: 'gross')
+%              The package always passes both (geometryArgs.m, cfg.opts.source).
 %              'net' = Schiff eq (3.61), local blade metal removed with the
 %              local blade angle, radius and thickness in Nchi steps (D1, F6)
 %   'Nchi'     steps of (3.61) along the quasi-normal            (default 40)

@@ -10,7 +10,8 @@ function [pts, M, ang, frac] = clampedSpline3(P1, P2, P3, a1, a3, rotF, irotF, N
 % rotF, irotF  rotation into / out of the spline frame
 % pts          Npts x 2 contour points (unrotated)
 % variant      'corrected' (default) | 'legacy' -- see CORRECTION below
-% stations     'rotatedX' (default) | 'arcLength' -- see STATIONS below
+% stations     'rotatedX' (if omitted) | 'arcLength' -- see STATIONS below.
+%              The package always passes cfg.opts.source.shroudStations.
 % M            [M1 M2 M3] knot second derivatives (rotated frame)
 % ang          Npts x 1 contour angle from the axial direction at the SAME
 %              points [rad], from the analytic spline slope
@@ -59,7 +60,7 @@ function [pts, M, ang, frac] = clampedSpline3(P1, P2, P3, a1, a3, rotF, irotF, N
 %   Three knots control the contour at its ends and at one interior point
 %   only. Aungier (2000, ch. 7 exercises) warns that such a contour is a
 %   preliminary shape, not a finished one.
-%   With the default 'rotatedX' the points do NOT sit at equal fractions of
+%   With 'rotatedX' (legacy) the points do NOT sit at equal fractions of
 %   meridional length, which the sources need. See STATIONS and finding F1
 %   in docs/04.
 % SOURCE NOTE

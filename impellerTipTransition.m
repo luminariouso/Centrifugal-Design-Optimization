@@ -55,7 +55,7 @@ function tt = impellerTipTransition(outer, b2geo, r2, mdot, gas, mode)
 %   1. Cm2 = m/(rho2 A2) is the MEAN velocity on the net passage area in
 %      Aungier (2000) eqs 4-3, 4-5, 6-20 and Schiff (3.53). With
 %      opts.source.tipDistortion = 'work' the code uses it, and Q_in
-%      contains blade metal only. The default 'area' sizes A2 =
+%      contains blade metal only. The legacy form 'area' sizes A2 =
 %      lambda m/(rho2 Cm2), so Q_in contains distortion and metal.
 %   2. Aungier's impeller analysis charges distortion and wake mixing
 %      losses to the impeller (5-36, 5-39, p. 84). Whether eta_I (6-9)
