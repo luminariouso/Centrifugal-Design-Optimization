@@ -6,7 +6,8 @@
 | Second round (28 December 2026) | started at `32388a8cde354462867003d3c94a63f8f66b84f9` (nothing had advanced on it), tested **`ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71`**, branch `dev/sprint1-thesis-baseline`. Outputs `45` to `60` |
 | Results of the first round | still valid: 0 differing fields between `32388a8` and `ffab1c5` in seven cases [R 52] |
 | Added after the tested revision | only `verification/inletStudy.m`, section `refine3fixed` [R 60], and documents |
-| `main`, five baseline files, package defaults | unchanged |
+| Five baseline files, package defaults | unchanged |
+| `main` | not touched by this work. It received one commit meanwhile: `75c366a`, `verifySprint1Native.m`. Not merged here. That script checks `c85c6a1` with two suites; for this branch use `verification/matlabEvidence.m` |
 
 Scope: Schiff's example and the two JetCat modes. Angles are from **meridional**, incidence $i=\beta-\alpha'$, positive when the blade is less tangential than the flow.
 Sources: **S** Schiff (2013), **A95** Aungier (1995) 95-GT-78, **CR** Casey & Robinson (2021). Labels: **[P]** published, **[D]** my derivation, **[H]** unpublished hypothesis, **[R]** numerical result with its file. *Reference procedure:* zero incidence means zero **requested** mean incidence.
