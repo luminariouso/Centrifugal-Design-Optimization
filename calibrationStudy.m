@@ -3,6 +3,8 @@ function C = calibrationStudy(varargin)
 %
 %   C = calibrationStudy;            % full study, prints tables
 %   C = calibrationStudy('Quiet',true)
+%   C = calibrationStudy('Source', sourceOptions('legacy'))   % name the formulation
+%                                   (verification/sourceOptions.m); {} = package defaults
 %
 % DATA (all at the engines' rated point, ISA sea level static inlet)
 %   JetCat P500   mdot 0.90 kg/s, N 80,000 RPM, D2 127 mm, PR 3.6 (manufacturer,
@@ -31,8 +33,9 @@ function C = calibrationStudy(varargin)
 
 p = inputParser;
 p.addParameter('Quiet', false);
+p.addParameter('Source', {});
 p.parse(varargin{:});
-quiet = p.Results.Quiet;
+quiet = p.Results.Quiet;  form = p.Results.Source;
 
 T0 = 288.15;  P0 = 101325;
 % name, mdot, N, d2[mm], PR, eta_s (NaN = not data), d0, d1, c2, eps[mm]
@@ -42,7 +45,7 @@ E = {'P500', 0.90,  80e3, 127.0, 3.600, 0.831, 24.0, NaN,  1.80,  0.2;
      'MW54', 0.153, 135e3, 54.0, 2.258, NaN,   13.0, 38.2, 1.629, 0.175;
      'KJ66', 0.184,  95e3, 66.0, 1.945, NaN,   13.5, 46.2, 1.627, 0.175};
 gas = gasProperties('air');  k = gas.gamma/(gas.gamma-1);
-mk  = @(i, extra) mkcfg(E(i,:), T0, P0, extra);
+mk  = @(i, extra) mkcfg(E(i,:), T0, P0, [form, extra]);
 
 % ---------------- A: corrections off / on ----------------
 C.A = struct();

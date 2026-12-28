@@ -1,4 +1,4 @@
-function variableAudit(outFile)
+function variableAudit(outFile, form)
 % VARIABLEAUDIT  Which design variables does the model's efficiency see?
 % (docs/07). Each candidate variable is moved to a low and a high value at
 % FIXED duty: mode 3 with r2max = 63.5 mm, mass flow 0.9 kg/s and stage
@@ -9,14 +9,21 @@ function variableAudit(outFile)
 %
 %   variableAudit()            print
 %   variableAudit('out.txt')   write to a file
+%   variableAudit('out.txt', 'thesis')    with D1 to D4
+%
+% FORMULATION  'legacy' unless another is named (sourceOptions.m): docs/07 and
+%   results/08 were made with it. With 'thesis' L_B comes from the blade and
+%   the row 'camber length' only changes a starting value.
 %
 % No design is accepted here (the throat is choked throughout), so these
 % are sensitivities of the MODEL, not design recommendations.
 
-here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));
-fid = 1;  if nargin > 0, fid = fopen(outFile, 'w'); end
-base = {'m_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635, ...
-        'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false};
+here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
+if nargin < 2, form = 'legacy'; end
+fid = 1;  if nargin > 0 && ~isempty(outFile), fid = fopen(outFile, 'w'); end
+fprintf(fid, 'formulation: %s\n', form);
+base = [sourceOptions(form), {'m_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635, ...
+        'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false}];
 mm = 1e-3;
 V = {'radius limit r2max [mm]',       'opts.designPoint.r2max',   60*mm, 67*mm,  {}
      'inlet hub radius r1h [mm]',     'r1h',                      10*mm, 14*mm,  {}

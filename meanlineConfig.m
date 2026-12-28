@@ -381,6 +381,13 @@ if mode == 3
     % so the throat needs a full solve at each candidate (r2, N). Built
     % here because only this function holds the complete cfg.opts.
     consistent = strcmpi(cfg.opts.compat.selector, 'consistent');
+    % The old selector sizes its candidates with the legacy forms (the
+    % fallback values of impellerOuterLoop.m), whatever opts.source says.
+    if ~consistent && ~(strcmpi(cfg.opts.source.exitW2, 'alongBlade') && ...
+            strcmpi(cfg.opts.source.camberLength, 'fixedRatio') && strcmpi(cfg.opts.source.tipDistortion, 'area'))
+        error(['meanlineConfig: opts.compat.selector = ''legacy'' in mode 3 needs the legacy formulation ' ...
+               '(verification/sourceOptions.m, ''legacy''); otherwise search and final design use different forms.']);
+    end
     chokeFn = [];
     if ~strcmpi(dpo.chokeCheck, 'off')
         if consistent
@@ -725,11 +732,13 @@ for q = 1:size(allowed, 1)
     end
 end
 if strcmpi(src.camberLength, 'geometry') && strcmpi(chkC.bladeCount, 'legacy')
-    error('meanlineConfig: opts.source.camberLength = ''geometry'' needs opts.compat.bladeCount = ''integer''.');
+    error(['meanlineConfig: opts.source.camberLength = ''geometry'' needs opts.compat.bladeCount = ''integer''. ' ...
+           'The old count goes with the legacy formulation, verification/sourceOptions.m, ''legacy''.']);
 end
 if strcmpi(cfg.opts.geom.ShroudMethod, 'offset') && ...
         ~(strcmpi(src.shroudStations, 'rotatedX') && strcmpi(src.midArea, 'gross'))
-    error('meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only.');
+    error(['meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only. ' ...
+           '''offset'' needs ''rotatedX'' and ''gross''.']);
 end
 if ~(cfg.opts.outer.LBmaxPass >= 1) || ~(cfg.opts.outer.LBrelax > 0)
     error('meanlineConfig: opts.outer.LBmaxPass must be >= 1 and opts.outer.LBrelax > 0.');

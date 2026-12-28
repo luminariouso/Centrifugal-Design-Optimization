@@ -17,8 +17,8 @@ function V = vanedValidation(varargin)
 % with Aungier's preliminary incidence (-0.5 deg, no choke adjustment)
 % and with the choke-margin incidence the package applies by default.
 
-p = inputParser;  p.addParameter('Quiet', false);  p.parse(varargin{:});
-quiet = p.Results.Quiet;
+p = inputParser;  p.addParameter('Quiet', false);  p.addParameter('Source', {});  p.parse(varargin{:});
+quiet = p.Results.Quiet;  form = p.Results.Source;      % 'Source': options from sourceOptions.m, {} = package defaults
 E = {'GT60', 0.149, 120e3, 60.5, 2.249, 12.5, 1.075, 1.586, 11, 20.5;
      'TK50', 0.092, 130e3, 50.0, 1.849, 11.0, 1.11,  1.72,  11, 17.5;
      'MW54', 0.153, 135e3, 54.0, 2.258, 13.0, 1.018, 1.629, 11, 19.5;
@@ -34,7 +34,7 @@ for i = 1:size(E,1)
             'opts.casing.rmax', e{8}*r2, 'opts.exit.axial', false, ...
             'opts.corr.clearance', 0.175e-3, 'opts.throat.enabled', false, ...
             'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
-            'opts.export.writeSurfaces', false};
+            'opts.export.writeSurfaces', false, form{:}};
     ws = warning('off', 'all');
     d0 = meanlineSolve(meanlineConfig(2, base{:}, 'opts.vaned.i3max_deg', -0.5));
     d1 = meanlineSolve(meanlineConfig(2, base{:}));

@@ -7,9 +7,13 @@ function dumpMatlabReference(outFile)
 % Cases: JetCat and NASA presets in mode 1, and the JetCat duty in mode 3
 % (PR 3.6, 0.9 kg/s, r2max 63.5 mm). Run it again after any change to the
 % package, then: python3 independent_chain.py matlab_reference.json
-here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));
+%
+% FORMULATION  'legacy', named explicitly: independent_chain.py transcribes
+%   those forms. The published forms D1 to D4 are checked by
+%   dumpSourceCases.m with independent_sources.py.
+here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
 ws = warning('off', 'all');
-base = {'opts.export.writeCSV',false,'opts.export.writeBladeGen',false,'opts.export.writeSurfaces',false};
+base = [{'opts.export.writeCSV',false,'opts.export.writeBladeGen',false,'opts.export.writeSurfaces',false}, sourceOptions('legacy')];
 C = {};
 C{1} = {'jetcat_m1', meanlineConfig(1,'model','jetcat',base{:})};
 C{2} = {'nasa_m1',   meanlineConfig(1,'model','nasa',base{:})};
