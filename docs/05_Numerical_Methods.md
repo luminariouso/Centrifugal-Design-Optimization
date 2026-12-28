@@ -73,4 +73,4 @@ An optimiser that uses gradients will fail on this staircase. Use a gradient-fre
 
 ## 6. Environment
 
-All results were produced with GNU Octave 8.4. **The code has not been run in MATLAB in this audit.** Please run `verification/matlabEvidence.m` there once. One test, string keys (ER-18), can only run in MATLAB.
+All results were produced with GNU Octave 8.4. The three test suites were also run in native MATLAB R2026b on 28 December 2026, with the expected result ([12](12_Inlet_Verification.md), section 11). The studies themselves were not repeated there. One test, string keys (ER-18), can only run in MATLAB.

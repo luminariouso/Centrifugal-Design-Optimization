@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | State today | package defaults unchanged. D1 to D4 are switched on by `sourceOptions('thesis')` |
-| Proposal | make D1 to D4 together the default, once the native MATLAB evidence is reviewed |
+| Proposal | make D1 to D4 together the default, after your go-ahead |
 | Checked by | a dry run in a scratch copy, 28 December 2026 [R 59]. Nothing of it is in the repository |
 
 Labels as in [12](12_Inlet_Verification.md). "Dry run" means: the five lines below changed in a copy, all suites run there, no baseline written.
@@ -12,8 +12,8 @@ Labels as in [12](12_Inlet_Verification.md). "Dry run" means: the five lines bel
 
 | # | Condition | State |
 |---|---|---|
-| 1 | `verification/matlabEvidence.m` run in native MATLAB: ER-18 **executed**, only the two known failures, five baseline files unchanged. Expected: `runTests` 155 pass, 2 fail, 0 skip; `testSourceForms` 39 pass; `testInletChecks` 87 pass | **open**, needs you |
-| 2 | you have reviewed that summary | open |
+| 1 | `verification/matlabEvidence.m` run in native MATLAB: ER-18 **executed**, only the two known failures, five baseline files unchanged. Expected: `runTests` 155 pass, 2 fail, 0 skip; `testSourceForms` 39 pass; `testInletChecks` 87 pass | **met** on 28 December 2026 in R2026b: exactly these numbers [R 61]. The commit was not recorded; fingerprint to be confirmed ([12](12_Inlet_Verification.md), section 11) |
+| 2 | the summary is reviewed and you give the go-ahead | reviewed, no objection found. **Your go-ahead is open** |
 | 3 | the candidate formulation is confirmed: D1, D2, D3 and D4 **together** | decided |
 
 If a comparison fails in MATLAB only at the 1e-12 or 1e-6 level, look at the difference first. Do not widen a tolerance and do not write a new baseline to make it pass.

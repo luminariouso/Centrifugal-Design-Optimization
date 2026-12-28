@@ -25,7 +25,8 @@ Written for the December 2026 audit ([docs](../docs)). They check the package fr
 | `independent_inlet.py` | the experiment's designs solved again in Python, all inlet unknowns at once | `inlet_reference.json`, `results/43` |
 | `compareRevisions.m` | bit comparison of the results of two revisions, seven cases | `results/44` |
 | `check_terms.py` | endwall and flow-angle term of the requested incidence, 11 stored designs, plain Python | `results/50` |
-| `matlabEvidence.m` | all three suites with full defaults, environment, commit, failures by name, ER-18, baseline files; **meant for native MATLAB** | `results/matlab/` |
+| `matlabEvidence.m` | all three suites with full defaults, environment, commit, failures by name, ER-18, baseline files; **meant for native MATLAB** | `results/matlab/`; first run: `results/61` |
+| `packageFingerprint.m` | one number for the content of the package files, for machines without git | |
 | `plot_inlet.py` | figure of docs/12 | `docs/figures/12_inlet_angles.png` |
 
 `results/24` and `results/25` are the outputs of `runTests` and `testSourceForms` at the earlier revision; `results/40`, `41` and `42` are `runTests`, `testSourceForms` and `testInletChecks` at `2e93695`.

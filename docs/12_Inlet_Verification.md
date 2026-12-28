@@ -389,7 +389,8 @@ Both reproduction columns share the thesis pressure relation and have the size c
 
 | For | Against, or open |
 |---|---|
-| They are the published equations ([11](11_Solver_Verification.md)) | Native MATLAB is pending |
+| They are the published equations ([11](11_Solver_Verification.md)) | |
+| All suites give the expected result in native MATLAB R2026b [R 61] | MATLAB did not record the commit (section 11) |
 | They reproduce Schiff's example; the package forms miss the tip width by 16.5 % | It is one example, and program output |
 | The incidence gap does not depend on them: -2.30° with the defaults, -1.89° with D1 to D4 | |
 | Independent Python agrees within 0.15 points of margin [R 43] | It shares my reading of the sources |
@@ -433,11 +434,12 @@ Environment: GNU Octave 8.4.0, Linux x86-64. Python 3.13.18, NumPy 2.5.3, SciPy 
 | SciPy warnings, kept and printed | one, in case U: "not making good progress" from the inner `fsolve` (asked for 1e-13). Its final residual is 1.1e-16 |
 | `check_terms.py`, plain Python | 11 of 11 within 1e-8° [R 50] |
 | `python3 -I checkPackage.py .` | no problems |
-| **native MATLAB, ER-18** | **PENDING. MATLAB is not available here, so ER-18 has not run.** `verification/matlabEvidence.m` collects everything in one call |
+| **native MATLAB** R2026b Update 1, Windows, run by the user on 28 December 2026 [R 61] | `runTests` 155 pass, 2 fail, 0 skip; `testSourceForms` 39 pass, 1 `MISS`; `testInletChecks` 87 pass, 3 `MISS`. **ER-18 executed and passed.** The two failures are the known ones, no new one. Baseline files unchanged |
+| revision of the MATLAB run | not recorded: MATLAB did not find git. 87 passes in `testInletChecks` exist only from `ffab1c5` on. To be confirmed with the package fingerprint: `main` at `fba37e2` has 69 files, 388288988; `47b1bb6` has 68 files, 1295863229 |
 
 **Failures.** The two failures of `runTests` are the known ones, in both columns: `DESIGN: flow passes geometric throat (margin > 0)` for the **JetCat** preset and the same for the **NASA** preset. Both choke with the package defaults. **No new failure.**
 
-**Skipped.** `ER-18 string-key test`: Octave has no string class.
+**Skipped** in Octave only: `ER-18 string-key test`, since Octave has no string class. In MATLAB it ran and passed, which is the 155th pass.
 
 **Design findings (`MISS`), not failures.** The built blade misses the hypothetical bound: D7 without D6 (`testSourceForms`); the control without D7, D7 in mode 1 and D7 in mode 3 (`testInletChecks`).
 
@@ -473,13 +475,13 @@ python3 independent_inlet.py inlet_reference.json
 python3 plot_inlet.py inlet_reference.json fig.png
 ```
 
-In MATLAB, once, for the pending evidence:
+In MATLAB:
 
 ```
 cd verification
 matlabEvidence
 ```
 
-It writes the logs, the version, the commit, the four counts, the failures by name and the state of ER-18 to `verification/results/matlab/`.
+It writes the logs, the version, the commit, the four counts, the failures by name, the state of ER-18 and a fingerprint of the package files to `verification/results/matlab/`.
 
 **Limits.** No measurement enters anywhere. The independent code shares my reading of the sources. In Python, mode 3 designs were solved at the speed the package found; the search for that speed was not repeated. The mean radius as the station of Eq. (12) is my assumption.

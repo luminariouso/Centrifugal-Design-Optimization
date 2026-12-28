@@ -19,7 +19,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 >
 > **Thesis baseline.** D1 to D4 together are the candidate: `sourceOptions('thesis')`. The defaults are
 > unchanged; the plan for changing them is in [docs/13](docs/13_Default_Migration_Plan.md).
-> For native MATLAB evidence run `verification/matlabEvidence.m` once.
+> Native MATLAB R2026b gives the expected test results; repeat with `verification/matlabEvidence.m`.
 
 ## Documentation
 

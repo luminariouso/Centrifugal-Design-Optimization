@@ -435,7 +435,7 @@ The largest shift is 0.2 points. Loading changes by at most 0.0004, PR, efficien
 | `independent_sources.py`: other numerical methods, 9 designs (6 in mode 1, 2 in mode 3, Schiff) | Python 3 | agrees: largest difference 0.16 % (throat area), 0.19 points of margin, 0.003 % in PR |
 | `audit_reconciliation.py` | Python 3 | reproduces the audit values and explains the difference |
 | `checkPackage.py`: static check | Python 3 | no problems |
-| **`runTests`, `testSourceForms`** | **MATLAB** | **PENDING: no MATLAB here.** Please run both once |
+| **`runTests`, `testSourceForms`** | **MATLAB** | done on 28 December 2026 in R2026b with a later revision, as expected ([12](12_Inlet_Verification.md), section 11) |
 
 **Not covered.**
 
