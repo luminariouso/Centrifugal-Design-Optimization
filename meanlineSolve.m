@@ -137,6 +137,7 @@ end
 if ~isempty(design.throat)
     x = design.checks.leadingEdge.metal.ALE_real/design.throat.A_th;    % Aungier (5-31)
     design.checks.CrRatio_real = max(min(sqrt(x), 1 - (x - 1)^2), 0)*design.throat.A_th/design.throat.Astar;
+    design.checks.throatRatios = throatRatios(design.throat, x, design.checks.CrRatio_real, cfg.opts.accept.choke);
 end
 
 % ------------------------------------------------------------ diffuser --
@@ -213,16 +214,20 @@ cv.all = cv.inletPass1 && cv.inlet && cv.outerFree && cv.outer && cv.corr && cv.
 design.converged = cv;
 
 % Results that rest on an unpublished reading of a source carry its name.
-% So does an incidence that was copied by hand from such a result:
+% The origin of a manual incidence is what the user declares:
 %   opts.inlet.i1_basis = text            the user names the origin
-%   opts.inlet.i1_basis = ''              a manual incidence that sits on
-%        the hypothetical bound (left side within 2e-4 of it, about 0.01 deg,
-%        requested or generated) is treated as taken from it
-%   opts.inlet.i1_basis = 'independent'   the user declares it is not
-% A coincidence test cannot catch every copy: the frozen-target value of
-% docs/11 (+8.98 deg) no longer sits on the bound of its own flow state.
-% Naming the basis is the only complete record.
-design.hypotheses = {};  design.experiments = {};  design.notices = {};
+%   opts.inlet.i1_basis = 'independent'   the user declares it owes nothing
+%                                         to the D7 hypothesis
+%   opts.inlet.i1_basis = ''              not declared. A notice says so.
+% The size of a number proves no origin, so a value close to the
+% hypothetical bound is NOT called a hypothesis (changed 2026-12-28).
+% If it is not declared and sits on the bound (left side within 2e-4 of
+% it, about 0.01 deg, requested or generated), the design is held as
+% exploratory under design.undeclared until the user says where the number
+% came from. A copy that no longer sits on a bound, like +8.98 deg, gives
+% only the notice: naming the basis is the only complete record.
+design.hypotheses = {};  design.experiments = {};  design.notices = {};  design.undeclared = {};
+design.provenance = struct('incidence', incidenceSetting(cfg, inlet), 'thickness', thicknessBasis(cfg));
 if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
     design.hypotheses{end+1} = 'incidence set by the meridional reading of Aungier (1995) eq (12)';
 end
@@ -245,8 +250,12 @@ if strcmpi(basis, 'independent')
     if onBound, design.notices{end+1} = 'the manual incidence sits on the hypothetical bound; declared independent of it'; end
 elseif ~isempty(basis)
     design.hypotheses{end+1} = ['manual incidence, basis: ' basis];
-elseif onBound && isempty(design.hypotheses)
-    design.hypotheses{end+1} = 'manual incidence that sits on the hypothetical bound, origin not declared (opts.inlet.i1_basis)';
+elseif strcmp(design.provenance.incidence.declared, 'not declared')
+    design.notices{end+1} = sprintf('manual incidence %+.4g deg, origin not declared (opts.inlet.i1_basis)', cfg.opts.inlet.i1_bar_deg);
+    if onBound
+        design.undeclared{end+1} = ['manual incidence that sits on the hypothetical bound. That may be chance or a copy: ' ...
+                                    'declare its origin (opts.inlet.i1_basis)'];
+    end
 end
 
 % ---------------------------------------------------------- acceptance --
@@ -267,14 +276,15 @@ wantFiles = cfg.opts.export.writeCSV || cfg.opts.export.writeBladeGen;
 % An EXPLORATORY design (it rests on a hypothesis or an experiment,
 % designStatus.m) is not an accepted one either. It passes the ordinary
 % checks, so its files go to <dir>/EXPLORATORY_<name>/ with an
-% EXPLORATORY_reasons.txt; onFail = 'none' writes nothing.
+% EXPLORATORY_reasons.txt; onFail = 'none' writes nothing. So do those of a
+% design whose incidence has an open question of origin (design.undeclared).
 % opts.accept.requireForExport = false bypasses the gate entirely, but the
 % note that names the hypothesis is still written.
 eDir = cfg.opts.export.dir;
 design.exportRejected    = false;
 design.exportSuppressed  = false;
 design.exportExploratory = false;
-restsOn = [design.hypotheses, design.experiments];
+restsOn = [design.hypotheses, design.experiments, design.undeclared];
 if wantFiles && cfg.opts.accept.requireForExport && design.accept.ok && ~isempty(restsOn)
     if strcmpi(cfg.opts.accept.onFail, 'none')
         design.exportSuppressed = true;
@@ -361,10 +371,13 @@ if strcmp(kind, 'REJECTED')
     fprintf(fid, 'REJECTED DESIGN -- this geometry FAILED the acceptance gate.\n');
 else
     fprintf(fid, ['EXPLORATORY DESIGN -- it passes the ordinary checks but rests on the unpublished\n' ...
-                  'assumptions below. It is not an accepted design and is not ranked with them.\n']);
+                  'assumptions or the open question below. It is not an accepted design and is kept out of the\n' ...
+                  'ordinary ranking.\n']);
 end
 for k = 1:numel(design.hypotheses),  fprintf(fid, 'HYPOTHESIS: %s\n', design.hypotheses{k});  end
 for k = 1:numel(design.experiments), fprintf(fid, 'EXPERIMENT: %s\n', design.experiments{k}); end
+for k = 1:numel(design.undeclared),  fprintf(fid, 'NOT DECLARED: %s\n', design.undeclared{k});  end
+fprintf(fid, 'Incidence setting: %s\nBlade thickness: %s\n', design.provenance.incidence.text, design.provenance.thickness);
 le = design.checks.leadingEdge.station(2);  ck = design.checks.incidenceLimit.check;
 fprintf(fid, 'Mean incidence: requested %+.3f deg, of the generated blade %+.3f deg\n', le.i_req*180/pi, le.i_real*180/pi);
 for k = 1:numel(ck)
@@ -381,6 +394,53 @@ for k = 1:numel(design.accept.items)
             ternary(it.ok, 'pass', 'FAIL'), it.source);
 end
 fclose(fid);
+end
+
+% ======================================================================
+function t = thicknessBasis(cfg)
+% Where the blade thickness comes from. No alloy, process, tolerance or
+% minimum finished thickness has been chosen, so no value here is a
+% production choice. The basis is what the user or sourceOptions.m
+% declares; it is not inferred from the numbers.
+t = strtrim(cfg.opts.geom.thickness_basis);
+if isempty(t)
+    if isnan(cfg.opts.inlet.tB1) && isnan(cfg.opts.geom.tB1) && isnan(cfg.opts.geom.tB2)
+        t = 'package default';
+    else
+        t = 'user values, basis not declared (opts.geom.thickness_basis)';
+    end
+end
+t = [t '; not a production choice'];
+end
+
+% ======================================================================
+function R = throatRatios(th, xGen, crGen, chk)
+% Three ratios of throat capacity to need, side by side. All use the same
+% flow-normal throat area A_th (3D minimum blade-to-blade distance, summed
+% over the span) and the same sonic area A* (rothalpy at the mean inlet
+% radius, blade speed at the rms radius of the throat).
+%   geometric            A_th/A* = 1 + margin_geo, Casey & Robinson (2021)
+%                        eqs 11.30-11.34. No blockage.
+%   contracted, sizing   C_r A_th/A*, Aungier (2000) eq (5-31), p. 83, with
+%                        the leading-edge area formed from the blade-angle
+%                        law of the inlet sizing. Same as throat.CrRatio.
+%   contracted, generated  the same with the angles of the generated surface
+% C_r models the aerodynamic blockage of the throat; it is a correlation.
+% unity = sonic in the respective model. 1.1 = onset of Aungier's choking
+% loss, eq (5-32), used only if opts.accept.choke = 'aungier'.
+R = struct('geometric', th.A_th/th.Astar, 'contractedSizing', th.CrRatio, 'contractedGenerated', crGen, ...
+           'x_sizing', th.x_contraction, 'x_generated', xGen, 'Cr_sizing', th.Cr, ...
+           'Cr_generated', max(min(sqrt(xGen), 1 - (xGen - 1)^2), 0), 'limb_sizing', limb(th.x_contraction), 'limb_generated', limb(xGen), ...
+           'validSizing', th.CrValid, 'validGenerated', ~th.capBinding && xGen > 0 && xGen < 2, 'unity', 1, 'lossOnset', 1.1, 'governs', '');
+switch lower(chk)
+    case 'geometric', R.governs = 'geometric ratio > 1 (margin_geo > 0)';
+    case 'aungier',   R.governs = 'contracted ratio, sizing law >= 1.1';
+    otherwise,        R.governs = 'none, the choke check is off';
+end
+end
+
+function t = limb(x)
+if sqrt(x) <= 1 - (x - 1)^2, t = 'sqrt(x)'; else, t = '1-(x-1)^2'; end
 end
 
 % ======================================================================

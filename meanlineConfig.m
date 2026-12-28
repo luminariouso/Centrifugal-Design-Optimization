@@ -63,8 +63,9 @@ cfg.opts.inlet.alpha1p_bar_deg  = 60;
 cfg.opts.inlet.i1_bar_deg       = 0;
 cfg.opts.inlet.i1_basis         = '';       % where a manual incidence came from, in words. Text such
                                             % as 'D7 bound, frozen target' makes the design
-                                            % exploratory (never ranked). 'independent' declares that
-                                            % it was not taken from the D7 hypothesis (meanlineSolve).
+                                            % exploratory (kept out of the ordinary ranking).
+                                            % 'independent' declares that it was not taken from the
+                                            % D7 hypothesis (meanlineSolve).
 cfg.opts.inlet.r1s0_r2          = 0.55;
 cfg.opts.inlet.Nslice           = 40;
 cfg.opts.inlet.Relax            = 0.7;
@@ -90,6 +91,7 @@ cfg.opts.geom.Npts              = 101;
 % spanwise taper + elliptical LE blend).
 cfg.opts.geom.ThicknessLaw      = 'schiff';
 cfg.opts.geom.TaperRatio        = 0.40;    % t_shroud/t_hub ('tapered')
+cfg.opts.geom.thickness_basis   = '';      % where the blade thickness comes from, in words (report and CSV only)
 cfg.opts.geom.LEfrac            = 0.10;
 cfg.opts.geom.TEfrac            = 0;       % 0 disables the TE blend
 cfg.opts.geom.Nchi              = 40;      % steps along a quasi-normal, Schiff (3.61), (C.8)
@@ -263,7 +265,7 @@ cfg.opts.source.incidenceLimit  = 'off';
 
 % ---------------- inlet experiment (docs/12, section 3) -----------------
 % Derivations of this project, NOT published methods, off by default. A
-% design that uses them is exploratory and is never ranked. They need
+% design that uses them is exploratory and never in the ordinary ranking. They need
 % opts.source.camberLength = 'geometry' (the geometry is in the loop).
 %   inletAngleLaw   'linear' (Schiff 3.54) | 'generated': size the inlet with
 %                   the angles the straight-line blade really has, so that
@@ -705,6 +707,9 @@ if ~(strcmpi(ex.inletAngleLaw, 'linear') && strcmpi(ex.generatedTarget, 'off'))
     if ~strcmpi(cfg.opts.source.incidenceLimit, 'off')
         error('meanlineConfig: opts.experiment and opts.source.incidenceLimit both set the incidence; use one.');
     end
+end
+if ~ischar(cfg.opts.geom.thickness_basis)
+    error('meanlineConfig: opts.geom.thickness_basis must be text.');
 end
 if ~ischar(cfg.opts.inlet.i1_basis)
     error('meanlineConfig: opts.inlet.i1_basis must be text.');
