@@ -77,8 +77,8 @@ Losses to add, in order of leverage: calibrated diffuser friction; the impeller 
 | not converged | no | | | |
 | numerically failed | error | | | |
 
-- `eta_p_rank` and `eta_s_rank` are `NaN` unless the label is *accepted*. An optimiser that reads only these cannot pick an invalid or unchecked design.
-- `sensitivityStudy` uses converged points only for the reference, changes, derivatives and elasticities, and accepted points only for the ranking. It previously accepted any finite PR.
+- `eta_p_rank` and `eta_s_rank` are `NaN` unless the design is *accepted* **and comparable**, that is, at zero requested mean incidence or in a study with one fixed incidence. An optimiser that reads only these cannot pick an invalid or unchecked design, nor one that wins by an incidence the model does not charge for ([12](12_Inlet_Verification.md), section 8). **Incidence must not be a design variable until an incidence loss exists.**
+- `sensitivityStudy` uses converged points only for the reference, changes, derivatives and elasticities, and accepted points only for the ranking, and only if the incidence setting does not vary. It previously accepted any finite PR.
 - `sweep` reports the correlation target, impeller polytropic, stage polytropic and stage isentropic efficiency, target and delivered PR, and the PR residual as separate columns. The old `S.eta_p` was the correlation value. It no longer exists, so old scripts fail visibly.
 - The throat check is on by default in `sensitivityStudy`. Without it no point can be called feasible.
 

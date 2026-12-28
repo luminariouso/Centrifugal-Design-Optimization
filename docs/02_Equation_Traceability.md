@@ -44,7 +44,7 @@ second source or by a limit check, and this is stated.
 |---|---|---|---|---|---|---|
 | 24 | $C_{m1}=U_1\tan\alpha_1'$ (tangent) | A | A 6-21, p. 121 | Yes | `iterateInletSizing` | uniform $C_m$ |
 | 25 | $\beta_1$ linear in $r$ | A | A p. 119; A95 p. 4 ("for modest rake angles"); S 3.54, p. 31 | Yes | `iterateInletSizing` | an assumption of the sources; the straight-line blade departs from it (F9, [12](12_Inlet_Verification.md)) |
-| 26 | $i_h$ formula | B | S 3.55, p. 31 | Yes, re-derived | `endwallIncidence` | |
+| 26 | $i_h$ formula, endwall and flow-angle term | B | S 3.55, p. 31, from S 2.20, p. 15 and 3.54 | Yes, re-derived | `endwallIncidence`, `incidenceTerms` | flow angle not linear in $r$ |
 | 27 | $i_s=0.25i_h$ | A | A p. 119; A95 p. 4; S (3.55), p. 31 and p. 108. S's text on p. 28 and 31 states the reverse | Yes | `endwallIncidence` | |
 | 28 | annulus march | A | S 3.56-3.59, p. 31-33 | Yes | `iterateInletSizing` | |
 | 29 | $\bar\alpha_1'=60°$ from meridional | A | A p. 115 (30° from tangent); S p. 28 | Yes | `opts.inlet` | estimate for minimum $W_1$ |

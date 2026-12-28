@@ -131,6 +131,9 @@ $$i_h=\frac{(\bar\alpha'+\bar i-\alpha'_h)-\bar f(\alpha'_s-\alpha'_h)}{1-\tfrac
 The denominator $1-\tfrac34\bar f$ only follows from a shroud incidence of 25 % of the hub value. S's sentence (p. 28, 31)
 says the reverse; his equation agrees with A.
 
+**Between the walls** the blade angle is linear in radius, but the flow angle is not, so the requested incidence is not linear either:
+$i(f)=i_h[1+f(k-1)]+(1-f)\alpha'_h+f\alpha'_s-\alpha'(f)$, $k=i_s/i_h$. The numerator of (S 3.55) contains the second part at the mean radius ([12](12_Inlet_Verification.md), section 3).
+
 **Derivation of the marching step.** For a slice of net area $\Delta A$ between $r_i$ and $r_{i+1}$ with
 $k=Zt_{B1}/\cos\beta_{1,i}$: $\pi(r_{i+1}^2-r_i^2)-k(r_{i+1}-r_i)=\Delta A$, a quadratic whose positive root is
 

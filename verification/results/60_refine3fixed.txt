@@ -1,0 +1,25 @@
+# package code of commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, section refine3fixed added to verification/inletStudy.m afterwards, GNU Octave 8.4.0, run 2026-12-28, 337 s, exit 0
+# cd verification && octave-cli --eval "inletStudy('refine3fixed')"
+inletStudy('refine3fixed')
+Case C (EXPERIMENT), D1-D4. The base mode 3 search gives N 73579.1839 rpm, inlet angle 54.310206 deg, Z 13. They are then held fixed (mode 1 solve, same duty and r2), so the PR may drift.
+
+m3 D1-D4 C, search, base:  Z 13, 73579.1839 rpm, status "converged, physically infeasible"
+   requested +1.34414764, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.67093855, generated blade minus bound -8.754e-02
+   geometric 0.93373735 | contracted, sizing 0.92940760 (x 1.06809557, C_r 0.99536299, 1-(x-1)^2) | contracted, generated 0.92940948 (x 1.06808076, C_r 0.99536501, 1-(x-1)^2) | valid yes
+   continuity -0.142772 % = discretisation -0.143353 % + angle law +0.000581 %;  mean radius 33.036124, halves the generated area at 33.040842 mm
+   BL 0.89927551, PR 3.60024293, eta_p 0.84209146 (raw, not for ranking)
+m3 D1-D4 C, fixed, base:  Z 13, 73579.1839 rpm, status "converged, physically infeasible"
+   requested +1.34414764, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.67093855, generated blade minus bound -8.754e-02
+   geometric 0.93373735 | contracted, sizing 0.92940760 (x 1.06809557, C_r 0.99536299, 1-(x-1)^2) | contracted, generated 0.92940948 (x 1.06808076, C_r 0.99536501, 1-(x-1)^2) | valid yes
+   continuity -0.142772 % = discretisation -0.143353 % + angle law +0.000581 %;  mean radius 33.036124, halves the generated area at 33.040842 mm
+   BL 0.89927551, PR 3.60024293, eta_p 0.84209146 (raw, not for ranking)
+m3 D1-D4 C, fixed, fine:  Z 13, 73579.1839 rpm, status "converged, physically infeasible"
+   requested +1.34472081, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.67119682, generated blade minus bound -8.780e-02
+   geometric 0.93492432 | contracted, sizing 0.93061364 (x 1.06790237, C_r 0.99538927, 1-(x-1)^2) | contracted, generated 0.93061841 (x 1.06786479, C_r 0.99539437, 1-(x-1)^2) | valid yes
+   continuity -0.035928 % = discretisation -0.036068 % + angle law +0.000140 %;  mean radius 33.050270, halves the generated area at 33.051464 mm
+   BL 0.89905982, PR 3.60024617, eta_p 0.84209205 (raw, not for ranking)
+m3 D1-D4 C, fixed, finest:  Z 13, 73579.1839 rpm, status "converged, physically infeasible"
+   requested +1.34481683, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.67126206, generated blade minus bound -8.787e-02
+   geometric 0.93519051 | contracted, sizing 0.93088355 (x 1.06786343, C_r 0.99539455, 1-(x-1)^2) | contracted, generated 0.93088936 (x 1.06781760, C_r 0.99540077, 1-(x-1)^2) | valid yes
+   continuity -0.008994 % = discretisation -0.009028 % + angle law +0.000034 %;  mean radius 33.053844, halves the generated area at 33.054137 mm
+   BL 0.89900515, PR 3.60024699, eta_p 0.84209220 (raw, not for ranking)

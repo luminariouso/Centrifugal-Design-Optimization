@@ -13,7 +13,8 @@ function inletStudy(section, outFile)
 %   inletStudy('identity')    requested incidence = endwall + flow-angle term; generated
 %   inletStudy('ratios')      geometric and contracted throat ratios, 14 blades
 %   inletStudy('refine')      cases C and V at three resolutions, all digits, mode 1
-%   inletStudy('refine3')     case C, mode 3, base and fine
+%   inletStudy('refine3')     case C, mode 3, base and fine, each with its own full search
+%   inletStudy('refine3fixed')  case C at the speed, inlet angle and count of the base mode 3 design, three resolutions
 %   inletStudy('ranking')     which studies may be ranked by efficiency, and why not
 %   inletStudy('dump', 'inlet_reference.json')   cases for independent_inlet.py and the figure
 %   inletStudy(section, 'results/xx.txt')        write to a file
@@ -210,6 +211,13 @@ case {'refine', 'refine3'}
             fprintf(fid, '  %-30s geometric %.6f  contracted, sizing %.6f  contracted, generated %.6f\n', P{k,1}, t.geometric, t.contractedSizing, t.contractedGenerated);
         end
     end
+case 'refine3fixed'
+    d = letter(3, {}, 'C', {});  G = {'base', {}; 'fine', res(160, 201, 80, 41, 800); 'finest', res(640, 401, 160, 81, 1600)};
+    x = {'N', d.cfg.N, 'opts.inlet.alpha1p_bar_deg', d.cfg.opts.inlet.alpha1p_bar_deg, 'opts.outer.Zforce', d.outer.ZI_round};
+    fprintf(fid, 'Case C (EXPERIMENT), D1-D4. The base mode 3 search gives N %.4f rpm, inlet angle %.6f deg, Z %d. They are then held fixed (mode 1 solve, same duty and r2), so the PR may drift.\n\n', ...
+            d.cfg.N, d.cfg.opts.inlet.alpha1p_bar_deg, d.outer.ZI_round);
+    full(fid, 'm3 D1-D4 C, search, base', d);
+    for k = 1:3, full(fid, ['m3 D1-D4 C, fixed, ' G{k,1}], letter(1, {}, 'C', [x, G{k,2}])); end
 case 'ranking'
     fprintf(fid, 'JetCat mode 1, D1-D4 + D6, 14 blades. accepted = passes the ordinary checks and rests on nothing unpublished or undeclared. That is not "better than".\n');
     d = solve(1, {'D6', 'D7'}, {'opts.outer.Zforce', 14});  i7 = d.inlet.i1_bar_deg;
