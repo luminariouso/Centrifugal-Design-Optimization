@@ -1,0 +1,27 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 12 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('target')"
+inletStudy('target')
+Mode 1, D1-D4 + D6, 14 blades. H requests 5.8253 deg; that number is the FIXED target of F.
+case                                 i req     i gen    target     bound  gen. resid.    margin
+H  D7 on the requested angle       +5.8253   +3.0643         -   0.58532    -3.97e-02   +3.176%
+F  fixed target, (3.54)            +8.9845   +5.8253   +5.8253   0.58414    +1.17e-03   +9.224%
+U  updated target, (3.54)          +8.8932   +5.7446   +5.7446   0.58417    -7.00e-11   +9.049%
+V  updated target, gen. sizing     +8.9487   +5.7882   +5.7882   0.58479    -5.61e-11   +9.425%
+
+Convergence of V (tolerances: 1e-9 m, 1e-10 rad, 1e-9)
+ pass  i req [deg]          q  res L_B [m]  res i [rad]        res q
+    1     0.000000   0.650000    +1.31e-02    +1.40e-01    -1.69e-03
+    2     8.005071   0.648311    -2.33e-03    +1.49e-02    -1.58e-03
+    3     8.861051   0.646735    -2.13e-04    +1.39e-03    -1.52e-04
+    4     8.940766   0.646583    -1.95e-05    +1.26e-04    -1.38e-05
+    5     8.947997   0.646569    -1.76e-06    +1.14e-05    -1.26e-06
+    6     8.948651   0.646568    -1.60e-07    +1.03e-06    -1.14e-07
+    7     8.948711   0.646567    -1.44e-08    +9.34e-08    -1.03e-08
+    8     8.948716   0.646567    -1.31e-09    +8.45e-09    -9.29e-10
+    9     8.948716   0.646567    -1.18e-10    +7.64e-10    -8.40e-11
+   10     8.948716   0.646567    -1.07e-11    +6.91e-11    -7.59e-12
+
+Failures, on purpose
+  3 passes only                status "not converged": generated-incidence iteration exhausted;  last residuals -2.1e-04 m, +1.4e-03 rad, -1.5e-04;  ranking value NaN
+  generated incidence 26 deg   status "not converged": requested incidence left +-25 deg (27.9);  last residuals +1.3e-02 m, +4.9e-01 rad, +0.0e+00;  ranking value NaN
+  inlet flow angle 40 deg      status "not converged": hypothetical bound not attainable at this flow state;  last residuals +7.2e-03 m, +0.0e+00 rad, +0.0e+00;  ranking value NaN

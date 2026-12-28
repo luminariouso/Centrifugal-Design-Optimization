@@ -2,7 +2,7 @@
 
 ## Known departures from the cited method (default settings)
 
-F1 shroud station spacing, F2 camber length, F3 exit relative velocity, F4 place of $\lambda$, F6 mid-passage area: corrected by the switches in `cfg.opts.source`, which are **off by default** ([11](11_Solver_Verification.md)). F7 incidence limit: the printed form cannot be met; only a hypothesis is available. F8: possible double mixing loss, not proven. F9: the ruled blade does not have the incidence that the inlet was sized for (about -2° at the mean radius), inherent in the published method. See [04](04_Throat_Choking_Investigation.md), [08](08_Engineering_Decision_Log.md).
+F1 shroud station spacing, F2 camber length, F3 exit relative velocity, F4 place of $\lambda$, F6 mid-passage area: corrected by the switches in `cfg.opts.source`, which are **off by default** ([11](11_Solver_Verification.md)). F7 incidence limit: the printed form cannot be met; only a hypothesis is available. F8: possible double mixing loss, not proven. F9: the ruled blade does not have the incidence that the inlet was sized for (about -2° at the mean radius), inherent in the published method ([12](12_Inlet_Verification.md)). **There is no incidence loss**: a manual incidence opens the throat at almost no computed cost, so an "accepted" design with a large incidence is not thereby a good one. See [04](04_Throat_Choking_Investigation.md), [08](08_Engineering_Decision_Log.md).
 
 ## Physics that is not modelled
 

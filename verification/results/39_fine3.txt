@@ -1,0 +1,10 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 1228 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('fine3')"
+inletStudy('fine3')
+fine grid 160/201/80/41/800, to be compared with mode3a and mode3b
+case                           Z      BL    N rpm  PR/3.6-1    a1' |   i req   i gen |    bound gen resid | cont [%] dr1m[um] |   margin CrAth/A* |      PR   eta_p   eta_s | warnings, status, failed checks
+m3 D1-4    A selected fine    13  0.8949    73576  -5.7e-07  54.21 |  -0.000  -1.182 |  0.67359  -0.10566 |  -0.3704    +4.81 |   -8.83%    0.905 |  3.6000  0.8421  0.8119 | 4w, converged, physically infeasible: impeller geometric throat passes the design flow
+m3 D1-4    C selected fine    13  0.8991    73579  +6.7e-05  54.29 |  +1.342  -0.000 |  0.67159  -0.08790 |  -0.0359    +1.19 |   -6.52%    0.930 |  3.6002  0.8421  0.8118 | 4w, converged, physically infeasible: impeller geometric throat passes the design flow
+m3 D1-4+D6 A selected fine    13  0.8913    73697  -2.4e-07  54.77 |  -0.000  -1.319 |  0.64823  -0.09037 |  -0.1544    +6.07 |   -5.03%    0.947 |  3.6000  0.8396  0.8089 | 4w, converged, physically infeasible: impeller geometric throat passes the design flow
+m3 D1-4+D6 H selected fine    14  0.8399    73687  -2.6e-07  54.64 |  +5.167  +3.294 |  0.64985  -0.02519 |  -0.1682    +4.80 |   +3.01%    1.023 |  3.6000  0.8398  0.8092 | 3w, exploratory, rests on a HYPOTHESIS
+m3 D1-4+D6 V selected fine    14  0.8449    73688  -2.6e-07  54.69 |  +7.196  +5.120 |  0.64851  -0.00000 |  +0.0110    -0.61 |   +6.31%    1.059 |  3.6000  0.8398  0.8091 | 3w, exploratory, rests on a HYPOTHESIS

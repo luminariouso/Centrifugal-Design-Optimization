@@ -1,0 +1,13 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 10 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('blind')"
+inletStudy('blind')
+Mode 1, D1-D4 + D6, 14 blades, D7 off: a plain manual incidence. The loss model has no incidence term.
+   i req    i gen |    i hub i shroud    W2/W1 |    margin  capacity |       PR    eta_p    eta_s  status
+   +0.00    -1.90 |   -10.65    -2.68    0.867 |    -9.02%     0.904 |   4.3054  0.82931  0.79187  converged, physically infeasible
+   +2.00    -0.21 |    -6.76    -1.71    0.869 |    -4.73%     0.944 |   4.3052  0.82929  0.79184  converged, physically infeasible
+   +4.00    +1.49 |    -2.87    -0.74    0.871 |    -0.52%     0.984 |   4.3050  0.82926  0.79181  converged, physically infeasible
+   +6.00    +3.22 |    +1.01    +0.24    0.873 |    +3.52%     1.022 |   4.3048  0.82924  0.79178  accepted
+   +8.00    +4.96 |    +4.88    +1.20    0.874 |    +7.37%     1.058 |   4.3047  0.82922  0.79176  accepted
+  +10.00    +6.73 |    +8.75    +2.17    0.875 |   +11.06%     1.092 |   4.3045  0.82920  0.79173  accepted
+  +12.00    +8.53 |   +12.61    +3.14    0.876 |   +14.61%     1.125 |   4.3044  0.82918  0.79171  accepted
+  +14.00   +10.36 |   +16.47    +4.11    0.877 |   +17.96%     1.155 |   4.3042  0.82916  0.79169  accepted

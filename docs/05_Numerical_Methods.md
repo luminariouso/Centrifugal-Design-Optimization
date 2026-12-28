@@ -11,6 +11,7 @@ For every iteration: what is unknown, where it starts, what is driven to zero, h
 | Size correction | `impellerChain` | $\Delta\eta$ | 0 | 1e-7 | fixed point | 6 (4 used) | flag false |
 | Integer count | `impellerChain` | $Z$ | $\lceil Z_{free}\rceil$ | $BL\le BL_{max}(1+10^{-6})$ | $Z+1$ | 4 passes | `BLok` false |
 | Blade length per count (option D2) | `impellerChain` | $L_B$ at a fixed integer $Z$ | $r_2$, then the last converged value | $L_B$(blade) $-L_B$(used) < 1e-9 m | substitution, halved if it alternates | 40 (3 to 5 used) | count marked FAILED with its reason, never ranked |
+| Inlet experiment per count (opt-in, [12](12_Inlet_Verification.md) section 3) | `impellerChain`, `convergeExperiment` | requested incidence, slope ratio $q$, $L_B$ | the angle in `opts.inlet`, 0.65, $r_2$ then the last converged value | 1e-10 rad; 1e-9; 1e-9 m | substitution | 40 (10 used in case V) | count marked FAILED with the last residuals, not selected |
 | Hub angle and rake (option D1) | `impellerGeometry` | mid-passage hub angle | mean of the ends | 1e-10 rad | substitution | 30 | flag false |
 | Shroud control point | `impellerGeometry` | distance from hub | half the inlet height | mid area error < 1e-10 m² | Newton-like, slope reduced by 1.2 | 80 (23, 39 used) | **flag added in this audit** |
 | Rake parameter $K$ | `impellerGeometry` | $K$ | 29-point scan of [-0.4, 1] | bracket after 60 halvings, about 1e-19 | bisection | 60 | $K=0$; **gate rejects since this audit** |

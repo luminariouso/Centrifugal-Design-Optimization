@@ -1,5 +1,7 @@
 # 11 Solver verification: Schiff example and JetCat cases
 
+> **Update, 27 December 2026 ([12](12_Inlet_Verification.md)).** The two designs called "accepted, HYPOTHESIS" below met the D7 bound with the *requested* incidence only. Their generated blades do not meet it. They are now labelled *exploratory* and are never ranked. All numbers below stand and are reproduced bit for bit; they belong to `f0912b5`.
+
 | | |
 |---|---|
 | Starting revision | `b5245578da4f523bac04d770485025bb4f9c6e5f` (audit) |
@@ -18,7 +20,7 @@ Labels: **[P]** published relation, **[D]** my derivation, **[H]** provisional i
 3. **13 or 14 blades.** Mode 1 needs 14, because 13 blades exceed the loading limit (0.921 against 0.90). Mode 3 needs 13.
 4. **The incidence gap is explained.** A blade made of straight lines averages the *tangents* of the hub and shroud angles; the inlet sizing averages the *angles*. No coding error.
 5. **D5 cannot be proven either way.** Aungier does not say what his impeller efficiency contains. Schiff's wording leans towards the present default. With D4 the question is worth 0.15 points of efficiency.
-6. **Only the D7 hypothesis gives an accepted design** (mode 1 +3.2 %, mode 3 +3.0 %). It is not published. It stays off.
+6. **Among these cases only the D7 hypothesis opens the throat** (mode 1 +3.2 %, mode 3 +3.0 %). It is not published, and the generated blades miss its own bound ([12](12_Inlet_Verification.md)). It stays off.
 7. **Nothing changes by default.** Every item below is a switch in `cfg.opts.source`.
 
 ## 2. D1: shroud stations and mid-passage area
@@ -201,7 +203,7 @@ The efficiency hardly moves because the loss model does not see these geometry c
 
 **Your case, +5.66° requested and +2.92° realized.** Two separate things are in it.
 
-*The values.* My audit code sized the inlet with a uniform mean thickness of $0.010r_2$, but built the blade with 0.015 at the hub and 0.005 at the casing. With the same metal in both places the pair becomes **+5.83° and +3.06°** (section 10). The MATLAB package never had this error.
+*The values.* My audit code sized the inlet with a uniform mean thickness of $0.010r_2$, but built the blade with 0.015 at the hub and 0.005 at the shroud. With the same metal in both places the pair becomes **+5.83° and +3.06°** (section 10). The MATLAB package never had this error.
 
 *The gap* of -2.76° remains with consistent metal. It has three parts:
 
@@ -219,13 +221,13 @@ It matches the extracted tangent within 0.01°. Hub and shroud are exact; only t
 
 **Consequences.** The generated blade is more tangential at mid span, so its net inlet annulus is 0.3 to 1.6 % smaller than sized. To *realize* +5.83° the sizing must *request* +8.98°; the margin is then +9.2 % instead of +3.2 %. I did not change the angle law, because no source gives one for a ruled blade. This needs your decision (section 13).
 
-**Metal in the package.** Hub 1.270 / 1.270 mm and casing 1.270 / 1.270 mm (sizing / blade); with D6 0.953 / 0.953 and 0.318 / 0.318 mm. Equal in every case. The acceptance gate now checks it, and a test confirms that a mismatch is caught.
+**Metal in the package.** Blade thickness at the hub 1.270 / 1.270 mm and at the shroud 1.270 / 1.270 mm (sizing / blade); with D6 0.953 / 0.953 and 0.318 / 0.318 mm. Equal in every case. The acceptance gate now checks it, and a test confirms that a mismatch is caught.
 
 ## 9. D6, D7, D10
 
 ### D6 Blade thickness: sensitivity only
 
-**[P]** passage thickness $0.03r_2$ at the hub, $0.01r_2$ at the casing (CR p. 649, an example in a stress chapter). **[H]** the leading-edge thickness: CR gives none there. JetCat mode 1, D1 to D4:
+**[P]** blade thickness in the passage, $0.03r_2$ at the hub and $0.01r_2$ at the shroud (CR p. 649, an example in a stress chapter). **[H]** half of that at the leading edge: my assumption, CR gives no value there. JetCat mode 1, D1 to D4:
 
 | Passage | Leading edge / passage | $Z$ | Margin |
 |---|---|---|---|
@@ -247,7 +249,7 @@ The published passage values bring +5.5 points with my leading edge and +9.4 wit
 | Disc and bore stress, spin test | CR p. 647: overspeed test at least 15 % above maximum speed |
 | Blade vibration | thinner blades lower the natural frequencies; Campbell and Goodman diagrams (CR ch. 19) |
 | Running shape | CR p. 652: centrifugal load twists the inducer tip and *reduces* the throat |
-| Manufacture | casing thickness is 0.63 mm, leading edge 0.32 mm. Ask the shop for its minimum thickness and tolerance; CR p. 253 notes that manufacture may force relatively thicker blades in very small machines. I found no published limit |
+| Manufacture | the *blade* at the shroud is 0.635 mm thick in the passage and 0.3175 mm at the leading edge (not a casing wall). Ask the shop for its minimum thickness and tolerance; CR p. 253 notes that manufacture may force relatively thicker blades in very small machines. I found no published limit |
 
 ### D7 Incidence limit
 
@@ -359,7 +361,7 @@ Common: 0.9 kg/s, 287 K, 94 598 Pa, $r_2=63.5$ mm. PR is total to total, impelle
 | + D6 | 13 | **0.917** | 0 / -1.91 | -8.3 % | 0.91 | 4.303 | +19.5 % | 0.829 | 0.792 | 4 | rejected: loading, throat |
 | | **14** | 0.848 | 0 / -1.90 | **-9.0 %** | 0.90 | 4.305 | +19.6 % | 0.829 | 0.792 | 4 | rejected: throat |
 | + D6 + D7 **[H]** | 13 | **0.941** | +5.74 / +2.97 | +3.6 % | 1.02 | 4.303 | +19.5 % | 0.829 | 0.792 | 3 | rejected: loading |
-| | **14** | 0.871 | +5.83 / +3.06 | **+3.2 %** | 1.02 | 4.305 | +19.6 % | 0.829 | 0.792 | 3 | accepted, HYPOTHESIS |
+| | **14** | 0.871 | +5.83 / +3.06 | **+3.2 %** | 1.02 | 4.305 | +19.6 % | 0.829 | 0.792 | 3 | requested angle meets the bound, generated blade does not: exploratory, HYPOTHESIS |
 
 ### Mode 3: PR 3.600, solved from the start for each case
 
@@ -373,7 +375,7 @@ The search picks $\phi$, $r_2$ and the inlet angle, then trims the speed at fixe
 | + D6 | **13** | 73 697 | -2e-7 | 0.891 | 0 / -1.32 | **-5.1 %** | 0.95 | 0.840 | 0.809 | 4 | rejected: throat |
 | | 14 | 73 684 | -3e-7 | 0.825 | 0 / -1.31 | -5.7 % | 0.94 | 0.840 | 0.809 | 4 | rejected: throat |
 | + D6 + D7 **[H]** | 13 | 73 699 | -2e-7 | **0.908** | +5.07 / +3.19 | +3.4 % | 1.03 | 0.840 | 0.809 | 3 | rejected: loading |
-| | **14** | 73 687 | -3e-7 | 0.840 | +5.17 / +3.29 | **+3.0 %** | 1.02 | 0.840 | 0.809 | 3 | accepted, HYPOTHESIS |
+| | **14** | 73 687 | -3e-7 | 0.840 | +5.17 / +3.29 | **+3.0 %** | 1.02 | 0.840 | 0.809 | 3 | requested angle meets the bound, generated blade does not: exploratory, HYPOTHESIS |
 
 **One blade more costs 0.4 to 1.5 points of margin** and changes PR and efficiency by less than 0.1 %. Bold counts are the ones the loading limit selects.
 
@@ -418,7 +420,7 @@ The largest shift is 0.2 points. Loading changes by at most 0.0004, PR, efficien
 | 1 | Make D1 to D4 the default? | all, some, none | **All four.** They are the cited method, and Schiff's example confirms them. A new default baseline is then needed; the old files stay. JetCat still chokes |
 | 2 | D5 | mixed out, $p_0$ held | **Keep mixed out** as you asked. Cost if it is wrong: 0.15 points and 0.26 % PR with D4 |
 | 3 | D6 | package, CR taper, your own | **Not yet.** I need: material, manufacturing process, minimum thickness. Then an FEA |
-| 4 | D7 | off, hypothesis on | **Off.** A worked example or a later edition would settle it. The only accepted designs depend on it |
+| 4 | D7 | off, hypothesis on | **Off.** A worked example or a later edition would settle it. The only designs here with an open throat depend on it |
 | 5 | Requested or realized incidence | (a) keep the angle law, report both; (b) size the inlet with the angle the ruled blade really has | **(a) now.** (b) is consistent but it is my derivation, not a published method |
 | 6 | D10 | keep 0.010, change | **Keep** until Japikse (1996), *Centrifugal Compressor Design and Performance*, is read |
 

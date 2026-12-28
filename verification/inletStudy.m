@@ -10,6 +10,7 @@ function inletStudy(section, outFile)
 %   inletStudy('mode3a'), inletStudy('mode3b')   the same, full search to PR 3.600
 %   inletStudy('fine1'), inletStudy('fine3')     finer grids, mode 1 and mode 3
 %   inletStudy('warnings')    validity warnings of the main cases, by name
+%   inletStudy('dump', 'inlet_reference.json')   cases for independent_inlet.py and the figure
 %   inletStudy(section, 'results/xx.txt')        write to a file
 %
 % JetCat duty: 0.9 kg/s, 287 K, 94 598 Pa, r2 = 63.5 mm. D1 to D4 on in every
@@ -26,7 +27,7 @@ function inletStudy(section, outFile)
 here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
 fid = 1;  if nargin > 1 && ~isempty(outFile), fid = fopen(outFile, 'w'); end
 ws = warning('off', 'all');  deg = pi/180;
-fprintf(fid, 'inletStudy(''%s'')\n', section);
+if ~strcmp(section, 'dump'), fprintf(fid, 'inletStudy(''%s'')\n', section); end
 switch section
 case 'reproduce'
     fprintf(fid, ['Aungier (1995) eq (12): sin(beta1 from tangent) = cos(beta1 from meridional) >= right side\n' ...
@@ -124,6 +125,37 @@ case 'fine3'
     fprintf(fid, 'fine grid 160/201/80/41/800, to be compared with mode3a and mode3b\n');  head(fid);
     g = res(160, 201, 80, 41, 800);
     block(fid, 3, {}, 'AC', NaN, g, 'fine');  block(fid, 3, {'D6'}, 'AHV', NaN, g, 'fine');
+case 'dump'
+    fprintf(fid, '{');
+    h = solve(1, {'D6', 'D7'}, {'opts.outer.Zforce', 14});
+    T = {'A', {'D6'}, {}; 'B', {'D6'}, exper('prescribed', 0, 'linear'); 'C', {'D6'}, exper('prescribed', 0, 'generated'); 'H', {'D6', 'D7'}, {}; ...
+         'F', {'D6'}, [exper('prescribed', h.inlet.i1_bar_deg, 'linear'), basis()]; 'U', {'D6'}, exper('D7bound', NaN, 'linear'); 'V', {'D6'}, exper('D7bound', NaN, 'generated'); ...
+         'A_D14', {}, {}; 'C_D14', {}, exper('prescribed', 0, 'generated'); ...
+         'M3_C_D14', {}, exper('prescribed', 0, 'generated'); 'M3_V', {'D6'}, exper('D7bound', NaN, 'generated')};
+    for q = 1:size(T, 1)
+        if strncmp(T{q,1}, 'M3', 2)                                      % full mode 3 search, count selected by the solver
+            d = solve(3, T{q,2}, T{q,3});
+        else
+            d = solve(1, T{q,2}, [{'opts.outer.Zforce', 14}, T{q,3}]);
+        end
+        o = d.outer;  in = d.inlet;  le = d.checks.leadingEdge;  ck = d.checks.incidenceLimit.check(2);  c = le.continuity;
+        v = struct('m_dot', d.cfg.m_dot, 'N', d.cfg.N, 'r2', d.cfg.r2, 'r1h', d.cfg.r1h, 'T01', d.cfg.T0_1, 'P01', d.cfg.P0_1, 'alpha1p', d.cfg.opts.inlet.alpha1p_bar_deg, ...
+            'tB1', in.tB1, 'tB2', d.geom.tB2, 'taper', in.taperRatio, 'tapered', double(strcmp(d.geom.thickness.law, 'tapered')), 'Z', o.ZI_round, ...
+            'i_req', le.station(2).i_req/deg, 'i_gen', le.station(2).i_real/deg, 'slope', le.sPrime(2)/le.sPrime(1), 'r1s', in.r1s, 'r1m', in.r1m, 'beta1h', in.beta1h, 'beta1s', in.beta1s, ...
+            'LB', o.LB, 'BL', o.BL, 'beta2', o.beta2, 'bound', ck.rhs, 'residual', ck.residualGenerated, 'cont', c.total, 'r1m_real', c.r1m_real, 'margin', d.throat.margin_geo, ...
+            'PR', d.stage.PR_stage, 'eta_p', d.stage.eta_p_stage);
+        fprintf(fid, '%s"%s": {', pick(q > 1, ', ', ''), T{q,1});  f = fieldnames(v);
+        for k = 1:numel(f), fprintf(fid, '%s"%s": %.15g', pick(k > 1, ', ', ''), f{k}, v.(f{k})); end
+        fprintf(fid, '}');
+    end
+    I = 0:12;  R = zeros(numel(I), 5);                                     % figure: both sides over the requested incidence, D7 off
+    for k = 1:numel(I)
+        d = solve(1, {'D6'}, {'opts.outer.Zforce', 14, 'opts.inlet.i1_bar_deg', I(k)});  ck = d.checks.incidenceLimit.check(2);
+        R(k,:) = [I(k), d.checks.leadingEdge.station(2).i_real/deg, ck.lhsRequested, ck.lhsGenerated, ck.rhs];
+    end
+    fprintf(fid, ', "sweep": [');
+    for k = 1:numel(I), fprintf(fid, '%s[%.10g, %.10g, %.10g, %.10g, %.10g]', pick(k > 1, ', ', ''), R(k,:)); end
+    fprintf(fid, ']}\n');
 case 'warnings'
     for m = [1 3]
         for g = {{}, {'D6'}}

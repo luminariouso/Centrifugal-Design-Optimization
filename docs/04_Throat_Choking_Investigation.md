@@ -127,7 +127,7 @@ Hub and shroud of the same blade element are therefore displaced against each ot
 
 **F5. Thickness. Assumption without a source.** S p. 30 and A p. 118 leave the values to the designer.
 
-| Passage thickness | hub | casing | leading edge |
+| Blade thickness in the passage | at the hub | at the shroud (casing side) | leading edge |
 |---|---|---|---|
 | This package | $0.040\,r_2$ | $0.040\,r_2$ | $0.020\,r_2$ |
 | CR example, p. 649 | $0.030$ | $0.010$ | not given |

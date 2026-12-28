@@ -1,6 +1,6 @@
 # 08 Engineering decision log
 
-> **Update, solver verification ([11](11_Solver_Verification.md)).** D1 to D4 and D7 now exist as switches, all off by default. Margins of corrected designs in Part B are superseded. Open decisions with current numbers: [11 §13](11_Solver_Verification.md).
+> **Update, solver verification ([11](11_Solver_Verification.md)).** D1 to D4 and D7 now exist as switches, all off by default. Margins of corrected designs in Part B are superseded. Open decisions with current numbers: [12 §9](12_Inlet_Verification.md).
 
 Part A lists what was changed on the review branch. Part B lists corrections I propose and have **not** made. Part C records earlier decisions.
 
@@ -72,7 +72,7 @@ Effect: $\beta_2$ -33.1° → -30.8°. Margin -0.4 to -0.8 points. Decide togeth
 
 ### D6. Blade thickness (F5)
 
-| Option | Hub / casing at passage | For | Against |
+| Option | Blade thickness in the passage, hub / shroud side | For | Against |
 |---|---|---|---|
 | a. Keep $0.04r_2$ | 2.54 / 2.54 mm | robust, easy to mill | no source; four to five times thicker at the casing than both published examples |
 | **b. CR example (recommended as interim)** | 1.9 / 0.64 mm | published (p. 649); taper law already in the code (`ThicknessLaw='tapered'`) | an illustration in a stress chapter, not a design rule; leading-edge value still assumed |

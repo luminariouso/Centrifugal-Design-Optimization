@@ -1,0 +1,70 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 172 s, exit 0
+# octave-cli --eval "testInletChecks();"
+
+=== INLET, STATUS AND BASELINE TESTS ===
+
+[requested and generated incidence]
+  pass  control, mode 1, D7 off: both sides, residuals and flags equal a hand calculation
+  pass  control, mode 1, D7 off: printed bound above 1 stays visible as unattainable
+  MISS  control, mode 1, D7 off, generated blade: 0.47100 against 0.58843, residual -0.11743, geometric margin -9.020 %
+  pass  D7, mode 1: both sides, residuals and flags equal a hand calculation
+  pass  D7, mode 1: printed bound above 1 stays visible as unattainable
+  MISS  D7, mode 1, generated blade: 0.54558 against 0.58532, residual -0.03973, geometric margin +3.176 %
+  pass  D7, mode 3, PR 3.600: both sides, residuals and flags equal a hand calculation
+  pass  D7, mode 3, PR 3.600: printed bound above 1 stays visible as unattainable
+  MISS  D7, mode 3, PR 3.600, generated blade: 0.62454 against 0.64979, residual -0.02525, geometric margin +3.007 %
+  pass  D7 on: requested angle meets the hypothetical bound
+  pass  D7 off: a missed bound changes neither the gate nor the status (no universal constraint)
+
+[status, sweeps, reports, exports]
+  pass  status: converged, throat open, exploratory, not accepted, not rankable
+  pass  status: the label of the earlier rules is kept for old results
+  pass  gate: requested and generated are two separate items, outside the ordinary verdict
+  pass  control: a plain manual incidence with an open throat is accepted and rankable
+  pass  copied D7 angle, rounded, origin not declared: recognised, not rankable
+  pass  copied D7 angle, origin declared: origin visible, not rankable
+  pass  same angle declared independent: rankable, with a notice
+  pass  sweep: hypothesis designs never carry a ranking value
+  pass  sweep: exploratory list is separate, labelled and complete
+  pass  sensitivityStudy: ranking holds the ordinary design only, exploratory one listed apart
+  pass  sensitivityStudy: CSV names the hypothesis and the ranking eligibility
+  pass  report: exploratory, not accepted, not eligible, both angles shown
+  pass  export: exploratory geometry goes to EXPLORATORY_<name> only, with the reasons
+  pass  export: the note names the hypothesis and both angles
+  pass  export: onFail = none writes nothing for an exploratory design
+  pass  export: control, an accepted design goes to the ordinary folder
+
+[inlet experiment, off by default]
+  pass  experiment is off by default
+  pass  generated tangent = slope- and length-weighted mean of the end tangents (0.01 deg)
+  pass  hub and shroud: incidence ratio 0.25 kept (Schiff 3.55, Aungier 1995 p. 4)
+  pass  prescribed generated incidence reached (1e-8 deg), requested one differs
+  pass  every ratio kept: i1s/i1h = 0.25 in the experiment too
+  pass  inlet sized with the generated angles: angle-law part of the continuity residual gone (2e-5)
+  pass  and the equal-area radius of the generated blade is the design mean radius (2e-6 m)
+  pass  continuity closes by independent quadrature, residual falls with the slice count
+  pass  updated D7 target: generated blade meets the bound of its own final state, still a hypothesis
+  pass  updated target differs from the frozen one
+  pass  prescribed target, throat open: exploratory EXPERIMENT, not rankable
+  pass  exhausted: reported as not converged with the reason and residual, not ranked
+  pass  target out of reach: stopped at the +-25 deg guard, reported
+  pass  hypothetical bound above 1: reported unattainable, not clipped
+  pass  incomplete, misspelt or conflicting experiment settings are rejected
+
+[baseline comparison]
+  pass  identical values pass, a change above the tolerance fails
+  pass  caught in the results: NaN, Inf, -Inf, complex, vector, empty, text
+  pass  the same caught in the baseline
+  pass  NaN on both sides is not agreement
+  pass  missing field caught on either side
+  pass  missing case caught on either side
+  pass  extra value in the baseline: error unless it is a named exception
+  pass  missing file: reported, nothing created
+  pass  runTests on damaged copies: NaN, empty value, Inf and missing file all FAIL
+  pass  undamaged cases of the same files still pass
+  pass  a comparison run creates no baseline
+  pass  testSourceForms on a damaged copy: NaN FAILS
+  pass  the five real baseline files are byte for byte unchanged
+
+=== ALL INLET, STATUS AND BASELINE TESTS PASS ===
+

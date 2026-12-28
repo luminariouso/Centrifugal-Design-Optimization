@@ -1,0 +1,20 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 19 s, exit 0
+# octave-cli --eval "addpath('verification'); solverVerification('thickness')"
+solverVerification('thickness')
+Published: blade thickness in the passage 0.03 r2 at the hub, 0.01 r2 at the shroud (Casey & Robinson 2021, p. 649, stress example).
+Assumed, not published: leading-edge thickness as a fraction of it (0.5 in case D6), blend over 10 % of length (elliptical, 'tapered' law).
+case                              N rpm      dPR   Z      BL    L_B    a1'  i req  i gen  beta2      b2  margin CrA/A*  (gen)      PR   eta_p   eta_s warn / status
+package 0.04/0.04, LE 0.02        80000        -  14  0.8521  75.05  60.00  +0.00  -1.89 -29.05   5.588  -14.53  0.839  0.849  4.3254  0.8319  0.7949 5w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+C&R passage, LE = 1.00 x          80000        -  13  0.8961  76.61  60.00  +0.00  -2.00 -28.27   5.266   -5.14  0.948  0.936  4.3038  0.8291  0.7916 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+C&R passage, LE = 0.75 x          80000        -  14  0.8383  76.68  60.00  +0.00  -1.95 -29.04   5.288   -6.60  0.932  0.933  4.3056  0.8293  0.7919 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+C&R passage, LE = 0.50 x          80000        -  14  0.8482  76.64  60.00  +0.00  -1.90 -29.03   5.288   -9.02  0.904  0.909  4.3054  0.8293  0.7919 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+C&R passage, LE = 0.25 x          80000        -  14  0.8571  76.68  60.00  +0.00  -1.85 -29.02   5.289  -11.20  0.876  0.884  4.3052  0.8293  0.7918 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+uniform 0.02/0.02, LE 0.01        80000        -  14  0.8518  76.57  60.00  +0.00  -1.96 -29.03   5.289   -7.64  0.921  0.924  4.3053  0.8293  0.7919 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+C&R, LE 0.5x, linear blend*       80000        -  14  0.8489  76.58  60.00  +0.00  -1.90 -29.03   5.288   -7.79  0.918  0.922  4.3054  0.8293  0.7919 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+* blend length doubled to 20 %, to show how much the assumed blend matters
+
+Root stress of the inducer blade from its own centrifugal force only, C&R (19.3), (19.6), radial fibres, no bending:
+  aluminium alloy, 2700 kg/m3    uniform 180 MPa, tapered 1:3 108 MPa (Ft/Fu = 0.602); proof stress at room temperature 250 MPa
+  titanium alloy, 4430 kg/m3     uniform 295 MPa, tapered 1:3 177 MPa (Ft/Fu = 0.602); proof stress at room temperature 830 MPa
+  impeller exit total temperature 475 K
+  blade thickness at the shroud (not a casing wall): passage 0.635 mm, leading edge 0.3175 mm
