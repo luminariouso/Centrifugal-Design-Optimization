@@ -116,6 +116,9 @@ pass = check(pass, 'D2: loading recomputed from the final W1, W2, L_B equals the
              abs(2*4*pi*cfg.r2*o.Cu2/(z*d.checks.camber.LB)/(d.inlet.state.W1m + o.W2) - o.BL) < 1e-7);
 d2 = run_(quiet, [S, {'opts.outer.LBratio', 1.8, 'opts.outer.Z0', 7, 'opts.inlet.ZI_guess', 25}]);
 pass = check(pass, 'D2: result independent of the starting values', d2.outer.ZI_round == z && abs(d2.outer.LB - o.LB) < 1e-8);
+r = [];  evalc('r = sensitivityStudy(''LBratio'', [0.9 1.1], ''Plot'', false, ''CSV'', '''', ''Quiet'', true);');
+pass = check(pass, 'D2: a study of L_B/r2 with the defaults says that it is only a starting value', ...
+             ~isempty(strfind(strjoin(r.notes, ' '), 'only the starting value')) && abs(diff(r.PR_stage)) < 1e-7); %#ok<STREMP>
 d3 = run_(quiet, [S, {'opts.outer.MaxIter', 2}]);  s3 = designStatus(d3);
 pass = check(pass, 'exhausted iteration: every failed count visible with its reason, design not converged, not ranked', ...
              ~s3.converged && isnan(s3.eta_p_rank) && ~any([d3.bladeCount.candidates.converged]) && ...

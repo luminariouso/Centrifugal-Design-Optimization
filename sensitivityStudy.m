@@ -223,7 +223,7 @@ for q = 1:numel(flags), R.(flags{q}) = false(1, n); end
 R.status = cell(1, n);  R.violations = cell(1, n);  R.restsOn = cell(1, n);
 R.provenance = repmat({''}, 1, n);  R.thickness = repmat({''}, 1, n);  R.warnNames = repmat({{}}, 1, n);
 settings = cell(1, n);
-R.warnings = warnTxt;   R.solverNotes = cell(1, n);
+R.warnings = warnTxt;   R.solverNotes = cell(1, n);  startOnly = false;
 if ~o.Quiet
     fprintf('\nSensitivity of efficiency and PR to %s [%s]: %d points, mode %d, %s, %s diffuser\n', ...
             varName, unit, n, o.Mode, o.Model, o.Diffuser);
@@ -238,6 +238,7 @@ for k = 1:n
         txt = evalc('cfg = meanlineConfig(o.Mode, base{:}, path, xSI(k)); d = meanlineSolve(cfg);');
         warning(ws);
         R.solverNotes{k} = uniqueNotes(txt);
+        startOnly = strcmp(path, 'opts.outer.LBratio') && strcmpi(d.cfg.opts.source.camberLength, 'geometry');
         s = d.stage;
         R.PR_imp(k) = s.PR_imp;        R.PR_stage(k) = s.PR_stage;
         R.PR_target(k) = s.PR_target;  R.PR_err(k) = s.PR_err;
@@ -337,7 +338,10 @@ elseif max(abs(R.PR_stage(accIdx)/R.PR_stage(accIdx(1)) - 1)) > 1e-3
         'efficiencies are not at equal duty. Use mode 3 to compare at a fixed PR.'];
 end
 flatEta = sum(ok) > 1 && max(R.eta_p_imp(ok)) - min(R.eta_p_imp(ok)) < 1e-6;
-if flatEta && isempty(warnTxt)
+if startOnly
+    R.notes{end+1} = ['the blade length comes from the generated blade (D2, the default): LBratio is only the ' ...
+        'starting value of that loop, so nothing should respond. It acts with the legacy formulation.'];
+elseif flatEta && isempty(warnTxt)
     R.notes{end+1} = ['impeller efficiency is flat: this variable does not move phi or Mu2, ' ...
         'and the correlations do not see geometry. Only diffuser/exit losses respond.'];
 end
@@ -518,7 +522,7 @@ C = {
  'alpha1p',    'opts.inlet.alpha1p_bar_deg','deg', 1,     '',         {}, 'mean inlet relative flow angle';
  'i1',         'opts.inlet.i1_bar_deg',    'deg',  1,     '',         {}, 'mean inducer incidence';
  'BLmax',      'opts.outer.BLmax',         '-',    1,     '',         {}, 'blade loading limit (sets Z)';
- 'LBratio',    'opts.outer.LBratio',       '-',    1,     '',         {}, 'blade length / r2';
+ 'LBratio',    'opts.outer.LBratio',       '-',    1,     '',         {}, 'blade length / r2 (legacy form; else start value)';
  'clearance',  'opts.corr.clearance',      'mm',   1e-3,  '',         {}, 'tip clearance';
  'Ra',         'opts.corr.Ra',             'um',   1e-6,  '',         {}, 'surface roughness';
  'dEta',       'opts.corr.dEta',           '-',    1,     '',         {}, 'calibration offset on eta_p,imp';

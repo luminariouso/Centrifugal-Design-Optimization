@@ -29,7 +29,8 @@ function S = matlabEvidence(outDir)
 % JetCat and for the NASA preset: both choke with the package defaults.
 here = fileparts(mfilename('fullpath'));  root = fileparts(here);
 if nargin < 1 || isempty(outDir), outDir = fullfile(here, 'results', ['matlab_' datestr(now, 'yyyymmdd_HHMMSS')]); end %#ok<TNOW1,DATST>
-if exist(outDir, 'dir') && any(~ismember({dirList(outDir).name}, {'.', '..'}))
+d = dir(outDir);                                          % empty if there is no such folder
+if any(~ismember({d.name}, {'.', '..'}))
     error('matlabEvidence: %s is not empty. Give a new folder, so that files of two runs are never mixed.', outDir);
 end
 if ~exist(outDir, 'dir'), mkdir(outDir); end
@@ -110,7 +111,6 @@ fprintf('\nwritten to %s\n', outDir);
 if nargout == 0, clear S; end
 end
 
-function d = dirList(p), d = dir(p); end
 
 function c = headFile(root)
 % Commit from the files in .git, for a clone on a machine where MATLAB does
