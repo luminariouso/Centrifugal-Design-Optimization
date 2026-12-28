@@ -1,5 +1,7 @@
 # 04 Impeller throat choking investigation
 
+> **Update, solver verification ([11](11_Solver_Verification.md)).** The corrected-design margins below (-12.0, -5.9, +5.4 % and every other row that follows the sources) came from audit code with errors of mine: a mean blade angle in the mid-passage area, different metal in inlet sizing and blade, the wrong blade length line, and "mode 3" designs that were not re-solved to PR 3.6. Current values for JetCat: **-14.5, -9.0 and +3.2 %** in mode 1, **-8.9, -5.1 and +3.0 %** in mode 3. The Sprint 1 margins, the causes and their order stand. Step-by-step reconciliation: [11 §10](11_Solver_Verification.md). The NASA columns were not recomputed (deferred).
+
 ## Answer
 
 **Four fifths of the deficit or more comes from how the tool builds the blade, not from the duty.** The throat *calculation* is right. The *blade passage* it measures is
@@ -209,7 +211,7 @@ Splitters buy 3 to 4 points once the rest is right. Their leading edge forms a s
 | Stagnation or static quantities | Correct |
 | Mean-line treatment of span | Local evaluation changes the margin by 0.7 points |
 | Shock loss | 0.6 points |
-| Blade count | **Too high by 3 to 4** (F2, F3) |
+| Blade count | **Too high by 3** (F2, F3) |
 | Blade thickness | **Largest single cause** (F5) |
 | Blade angle and incidence | **Closes the hub** (F7, F9) |
 | Shroud and hub contour | **Two errors** (F1, F6) |
@@ -226,4 +228,4 @@ Splitters buy 3 to 4 points once the rest is right. Their leading edge forms a s
 4. **Set the incidence by Aungier's limit, meridional reading** (D7), if you accept that reading.
 5. **Then add splitters.** Implemented first, they would be tuned to hide the errors above.
 
-I expect the result to stay marginal: +5 % geometric margin for JetCat with Aungier's limit, before any loss. A usable compressor needs more. The options are more incidence at the hub, splitters, or a lower speed (mode 3: 73 496 rpm instead of 80 000 rpm).
+I expect the result to stay marginal: +3 % geometric margin for JetCat with the hypothetical reading of Aungier's limit, before any loss. A usable compressor needs more. The options are more incidence at the hub, splitters, or a lower speed (mode 3: 73 496 rpm instead of 80 000 rpm).

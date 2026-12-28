@@ -392,8 +392,8 @@ The smaller root is the subsonic state. Low-Mach limit: $\Delta p_0=\tfrac12\rho
 
 *(b) $p_0$ held* (A sec. 9.4, p. 177): $C_m$ from continuity at constant $p_{02}$.
 
-**Status.** Sprint 1 uses (a). The audit found that A's own impeller analysis already contains the distortion loss (5-36) and the wake mixing loss
-(5-39), p. 84, and that $\eta_I$ was correlated with that analysis (p. 114). Method (a) therefore probably counts a mixing loss twice (**F8**).
+**Status.** Sprint 1 uses (a), and it stays the default. A's impeller *analysis* charges a distortion loss (5-36) and a wake mixing loss (5-39), p. 84, to the impeller. Whether $\eta_I$ contains them is **not stated**: p. 114 says only that it "has been correlated". Method (a) may count a loss twice (**F8**); there is no proof either way.
+*Corrected: an earlier version said that p. 114 ties $\eta_I$ to that analysis. It does so for $\lambda$, the parasitic work and the leakage only.*
 
 **JetCat.** (a): $C_m=159.96$ m/s, $\Delta p_0=0.92\,\%$ of $p_{02}$, $M=0.946$. (b): $\Delta p_0=0$.
 

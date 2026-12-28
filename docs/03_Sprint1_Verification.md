@@ -8,12 +8,12 @@ tolerance of 1e-12, so nothing else moved them.
 
 | Item | Sprint 1 change | Verdict of this audit |
 |---|---|---|
-| 1 Integer blade count | correct | Rounding rule sound. The count itself is 3 to 4 too high, from two older errors (F2, F3) |
+| 1 Integer blade count | correct | Rounding rule sound (S p. 106). The count itself is 3 too high, from two older errors (F2, F3) |
 | 2 Blade loading limit | correct | Equation right, two of its inputs wrong (F2, F3) |
 | 3 Inlet sizing and incidence | not changed in Sprint 1 | Solved correctly. A's choke-related incidence limit is missing (F7) |
 | 4 Geometry and spline | correct | A second error remained in the same function (F1), and one next to it (F6) |
 | 5 Tip transition, continuity | mass now conserved | Part of the mismatch came from an area definition (F4), so Sprint 1 treated a symptom |
-| 6 Mixing loss | mathematically correct | **Probably counts a loss twice (F8). My recommendation to use it was not well founded** |
+| 6 Mixing loss | mathematically correct | **May count a loss twice (F8). Not proven either way** |
 | 7 Reynolds and clearance | not changed | Correct as published; inherits $L_B$ (F2) |
 | 8 Design-point selection | correct | |
 | 9 Pressure ratio matching | not changed | Correct |
@@ -46,11 +46,10 @@ Mode 3 speed: 73 120 rpm before, 73 496 rpm after.
 - **Why wrong.** No wheel has 16.448 blades. Worse, the inlet and the tip described two different wheels.
 - **Change.** $Z=\lceil Z_{free}\rceil$, then inlet, slip, $\lambda$ and $\beta_2$ are re-solved at that integer.
 - **Justification.** $BL\propto1/Z$ at a fixed triangle, so rounding up lowers $BL$ below its limit and rounding down breaks it.
-- **Source.** S figs 3.5, 3.6 (inlet inside the loop). Rounding up: engineering decision (class E).
+- **Source.** S figs 3.5, 3.6 (inlet inside the loop). Rounding up: S p. 106.
 - **Effect.** PR +0.1 %, $\eta_p$ +0.06 points, margin -2.5 points for each preset.
 - **New assumption.** None beyond the rounding direction.
-- **Audit.** Independent simultaneous solution gives the same $Z$, and $\beta_2$ within 0.001°. But $Z_{free}$ is too high because $L_B$ and $W_2$ are not the source's quantities. With both corrected: 13, 14 and 13 blades instead of 17, 18
-and 16. For comparison, the four micro engine wheels in Czarnecki & Olsen (2018) have 12 blades.
+- **Audit.** Independent simultaneous solution gives the same $Z$, and $\beta_2$ within 0.001°. But $Z_{free}$ is too high because $L_B$ and $W_2$ are not the source's quantities. With both corrected JetCat has 14 blades in mode 1 and 13 in mode 3, instead of 17 and 16 ([11 §7](11_Solver_Verification.md)). For comparison, the four micro engine wheels in Czarnecki & Olsen (2018) have 12 blades.
 
 ## 2. Blade loading and BLmax (ER-05, ER-06)
 
@@ -94,13 +93,13 @@ where the stations sit on it. That is worth 6 to 11 points of margin, more than 
 - **Audit of the arithmetic.** Solved independently as a quadratic: same $C_m$ within 0.003 %. Low-Mach limit equals Borda-Carnot, which is Johnston & Dean's eq (26), p. 55.
 - **Audit against the paper itself.** Johnston & Dean's equation is incompressible. For the JetCat tip state (jet area ratio 0.80, swirl 2.16) it gives 0.39 % of $p_{02}$; the compressible balance in the code gives 0.92 % at $M_2=0.95$. The extension is legitimate, but it is mine, not theirs.
   They describe wakes of *separated* impeller flow and call the loss significant above a wake fraction of 0.25 (p. 56). Here it is 0.20, and it consists of blade metal and $\lambda$, not separation.
-- **Audit of the physics.** The impeller efficiency is A eq (6-9). A states (p. 114) that these parameters were correlated with the chapter 5 performance analysis. That analysis charges, *inside the impeller*:
+- **Audit of the physics.** The impeller efficiency is A eq (6-9). A's chapter 5 performance analysis charges, *inside the impeller*:
   - the distortion loss $\left[(\lambda-1)C_{m2}/W_1\right]^2$, "approximately equal to the well-known abrupt expansion loss" (5-36, p. 84);
   - the blade wake mixing loss, from the wake velocity to $C_{m2}A_2/(\pi d_2b_2)$ (5-38, 5-39, p. 84).
 
-  These are the two mixing processes the Sprint 1 term describes. Charging them again after $\eta_I$ is very probably double counting. A's text does not say it in so many words, so I call it probable, not proven. The two papers of 1966 and 1995 do not settle it either.
+  These are the two mixing processes the Sprint 1 term describes. If $\eta_I$ came from that analysis, they would be counted twice.
 
-  **I recommended this option to you in Sprint 1. I had not traced where $\eta_I$ came from. The better-supported choice is `massAngMom`.** It is decision D5.
+  **Correction.** The first version of this document said that p. 114 states this origin for $\eta_I$. It does not. The page names $\lambda$, the parasitic work and the leakage; of $\eta_I$ it says only that it "has been correlated". Double counting is possible and unproven, and I withdraw the statement that `massAngMom` is better supported. The default stays `mixedOut` (D5, [11 §6](11_Solver_Verification.md)).
 
 | JetCat mode 1 | PR | $\eta_p$ | $\eta_s$ |
 |---|---|---|---|

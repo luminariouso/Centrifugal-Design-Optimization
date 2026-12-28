@@ -1,5 +1,7 @@
 # 08 Engineering decision log
 
+> **Update, solver verification ([11](11_Solver_Verification.md)).** D1 to D4 and D7 now exist as switches, all off by default. Margins of corrected designs in Part B are superseded. Open decisions with current numbers: [11 §13](11_Solver_Verification.md).
+
 Part A lists what was changed on the review branch. Part B lists corrections I propose and have **not** made. Part C records earlier decisions.
 
 Margins are geometric throat margins for JetCat mode 1 / NASA preset / JetCat mode 3. Single-change effects start from Sprint 1: -33.4 / -36.9 / -23.0 %.
@@ -58,15 +60,15 @@ Effect: $Z$ 17/18/16 → 13/14/13. Margin -23.0 / -26.8 / -16.1 %. Fewer blades 
 
 Effect: $\beta_2$ -33.1° → -30.8°. Margin -0.4 to -0.8 points. Decide together with D5.
 
-### D5. Mixing loss at the tip (F8). *Revises my Sprint 1 recommendation*
+### D5. Mixing loss at the tip (F8)
 
 | Option | For | Against |
 |---|---|---|
-| a. Keep `mixedOut` | conservative; same momentum balance as Johnston & Dean (1966) eq (25), (26) | probably counts A 5-36 and 5-39 a second time; their equation is incompressible and gives 0.39 %, the code 0.92 %; they treat separated wakes, with a loss that matters above a wake fraction of 0.25 (here 0.20) |
-| **b. `massAngMom` (recommended with D4a)** | consistent with the origin of $\eta_I$ (A p. 114) and with A sec. 9.4 | relies on my reading of A p. 114 |
+| **a. Keep `mixedOut` (current)** | conservative; same momentum balance as Johnston & Dean (1966) eq (25), (26) | may count A 5-36 and 5-39 a second time; their equation is incompressible and gives 0.39 %, the code 0.92 %; they treat separated wakes, with a loss that matters above a wake fraction of 0.25 (here 0.20) |
+| b. `massAngMom` | consistent with A sec. 9.4 | optimistic if $\eta_I$ does not contain the mixing loss |
 | c. Mixed out for blade metal only | separates the two effects | A 5-39 covers the metal wake as well |
 
-You chose (a) on my advice. The new evidence is A p. 84 and p. 114. Having read Johnston & Dean I keep the recommendation. The paper confirms the mathematics and does not answer the double-counting question. Effect of b alone: PR +0.9 to +1.1 %, $\eta_p$ +0.5 points. With D4a: PR +0.1 % and $\eta_p$ +0.05 points (JetCat), so the headline performance hardly moves. The switch already exists: `opts.compat.diffuserInlet`.
+**Recommendation withdrawn.** I had recommended (b) because I read A p. 114 as saying that $\eta_I$ was correlated with his loss analysis. The page does not say that. You asked to keep (a), and nothing in the sources contradicts it. Johnston & Dean confirm the mathematics and do not answer the double-counting question. Effect of b alone: PR +0.9 to +1.1 %, $\eta_p$ +0.5 points. With D4a: PR +0.1 % and $\eta_p$ +0.05 points (JetCat), so the headline performance hardly moves. The switch already exists: `opts.compat.diffuserInlet`.
 
 ### D6. Blade thickness (F5)
 
@@ -133,9 +135,9 @@ Computed with the independent Python code, not with changed MATLAB. PR and effic
 
 | Decision | By | Status after the audit |
 |---|---|---|
-| Diffuser inlet mixed out | you, on my advice | reopened as D5 |
+| Diffuser inlet mixed out | you, on my advice | kept (D5) |
 | Acceptance: geometric margin > 0 | you | keep. Consider A's $C_rA_{th}/A^*\ge1.1$ later |
 | Rejected designs to `REJECTED_<name>/` | you | keep |
-| Round $Z$ up | me | keep |
+| Round $Z$ up | Schiff p. 106 | keep |
 | $\lambda$ coefficient 0.022, hub cubic factor 2, incidence split 25 % | before Sprint 1 | confirmed against A |
 | $k=0.010$ | before Sprint 1 | upper part of the range Johnston & Dean recommend; now D10 |

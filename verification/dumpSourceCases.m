@@ -3,7 +3,7 @@ function dumpSourceCases(outFile)
 % as JSON for independent_sources.py. SI units, angles in rad.
 %   dumpSourceCases('source_reference.json')
 here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
-ws = warning('off', 'all');
+ws = warning('off', 'all');  d = [];
 b = {'model', 'jetcat', 'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false};
 S = {'D1', 'D2', 'D3', 'D4'};
 C = {'m1_D14_Z13', [sourceOptions(S{:}), {'opts.outer.Zforce', 13}]
@@ -17,7 +17,13 @@ for c = 1:size(C, 1)
     evalc('d = meanlineSolve(meanlineConfig(1, b{:}, C{c,2}{:}));');
     put(fid, C{c,1}, d, c > 1);
 end
-evalc('R = schiffExample();');
+b3 = {'m_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635, b{3:end}};              % fresh mode 3 solutions
+M = {'m3_D14', sourceOptions(S{:}); 'm3_D14_D6_D7', sourceOptions(S{:}, 'D6', 'D7')};
+for c = 1:size(M, 1)
+    evalc('d = meanlineSolve(meanlineConfig(3, b3{:}, M{c,2}{:}));');
+    put(fid, M{c,1}, d, true);
+end
+R = [];  evalc('R = schiffExample();');
 put(fid, 'schiff', R.design, true);
 fprintf(fid, '}');  fclose(fid);
 warning(ws);

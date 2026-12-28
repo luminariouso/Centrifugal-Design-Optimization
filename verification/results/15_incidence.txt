@@ -1,0 +1,38 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+solverVerification('incidence')
+angles in deg from meridional; i = beta - alpha'; formula = tangent-weighted mean, see leadingEdgeIncidence.m
+case                   station   r [mm]   alpha1p  beta req  beta gen   formula     i req     i gen
+default                hub       12.000   -30.623   -41.964   -41.927   -41.964   -11.340   -11.304
+default                mean      35.112   -60.000   -60.000   -62.299   -62.304    +0.000    -2.299
+default                shroud    47.662   -66.959   -69.794   -69.796   -69.794    -2.835    -2.837
+                       metal hub 1.2700/1.2700, casing 1.2700/1.2700 mm (sizing/blade), equal: 1;  net annulus need 5245.6, requested angle 5231.4, generated 5159.6 mm2 (-1.64 %)
+                       ds/dzeta at the leading edge: hub 74.67, shroud 50.22 mm;  C_r A_th/A*: requested angle 0.532, generated 0.580
+D1+D2+D3+D4            hub       12.000   -31.032   -42.221   -42.178   -42.221   -11.189   -11.146
+D1+D2+D3+D4            mean      34.548   -60.000   -60.000   -61.893   -61.893    +0.000    -1.893
+D1+D2+D3+D4            shroud    46.952   -66.983   -69.780   -69.788   -69.780    -2.797    -2.805
+                       metal hub 1.2700/1.2700, casing 1.2700/1.2700 mm (sizing/blade), equal: 1;  net annulus need 5309.0, requested angle 5297.6, generated 5250.9 mm2 (-1.09 %)
+                       ds/dzeta at the leading edge: hub 74.67, shroud 47.03 mm;  C_r A_th/A*: requested angle 0.839, generated 0.849
+D1+D2+D3+D4+D6         hub       12.000   -31.806   -42.493   -42.454   -42.493   -10.687   -10.649
+D1+D2+D3+D4+D6         mean      33.515   -60.000   -60.000   -61.901   -61.897    +0.000    -1.901
+D1+D2+D3+D4+D6         shroud    45.166   -66.809   -69.481   -69.491   -69.481    -2.672    -2.682
+                       metal hub 0.9525/0.9525, casing 0.3175/0.3175 mm (sizing/blade), equal: 1;  net annulus need 5431.9, requested angle 5434.4, generated 5414.0 mm2 (-0.33 %)
+                       ds/dzeta at the leading edge: hub 74.67, shroud 48.39 mm;  C_r A_th/A*: requested angle 0.904, generated 0.909
+D1+D2+D3+D4+D7         hub       12.000   -31.338   -29.445   -29.417   -29.445    +1.893    +1.921
+D1+D2+D3+D4+D7         mean      34.133   -60.000   -53.276   -56.065   -56.062    +6.724    +3.935
+D1+D2+D3+D4+D7         shroud    46.449   -67.010   -66.537   -66.545   -66.537    +0.473    +0.465
+                       metal hub 1.2700/1.2700, casing 1.2700/1.2700 mm (sizing/blade), equal: 1;  net annulus need 5357.2, requested angle 5347.7, generated 5304.0 mm2 (-0.99 %)
+                       ds/dzeta at the leading edge: hub 74.67, shroud 46.81 mm;  C_r A_th/A*: requested angle 0.944, generated 0.963
+D1+D2+D3+D4+D6+D7      hub       12.000   -31.961   -31.320   -31.293   -31.320    +0.641    +0.668
+D1+D2+D3+D4+D6+D7      mean      33.313   -60.000   -54.175   -56.936   -56.931    +5.825    +3.064
+D1+D2+D3+D4+D6+D7      shroud    44.985   -66.851   -66.691   -66.700   -66.691    +0.160    +0.151
+                       metal hub 0.9525/0.9525, casing 0.3175/0.3175 mm (sizing/blade), equal: 1;  net annulus need 5456.9, requested angle 5459.0, generated 5439.3 mm2 (-0.32 %)
+                       ds/dzeta at the leading edge: hub 74.67, shroud 48.29 mm;  C_r A_th/A*: requested angle 1.019, generated 1.028
+
+Tapered case with the hypothetical limit: gap at the mean radius -2.761 deg
+  mean of tangents instead of mean of angles, equal weights: -5.579 deg
+  unequal length per station of hub and shroud:              +2.823 deg
+  finite difference on the surface, 101 points:              -0.005 deg
+  to realize 5.83 deg the linear law must be asked for 8.98 deg:
+case                              N rpm      dPR   Z      BL    L_B    a1'  i req  i gen  beta2      b2  margin CrA/A*  (gen)      PR   eta_p   eta_s warn / status
+requested = target                80000        -  14  0.8712  74.86  60.00  +5.83  +3.06 -29.07   5.289   +3.18  1.019  1.028  4.3049  0.8292  0.7918 3w accepted | HYPOTHESIS D7
+realized = target                 80000        -  14  0.8818  74.05  60.00  +8.98  +5.83 -29.09   5.290   +9.22  1.075  1.087  4.3046  0.8292  0.7917 3w accepted

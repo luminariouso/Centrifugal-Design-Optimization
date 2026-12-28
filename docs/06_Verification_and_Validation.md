@@ -111,6 +111,8 @@ Minimum needed for one real validation: hub and shroud coordinates, blade angles
 
 ## 7. Limits of this audit
 
+*Schiff's printed example (his figs 8.8, 8.9) is now repeated with the package: [11 §11](11_Solver_Verification.md).*
+
 - The vaned diffuser, bend and deswirl modules were checked for equation numbers and by the existing tests. They were not re-derived.
 - The CR-134782 curves and Johnston & Dean's figures were read by eye or traced from the scan.
 - My independent code shares my reading of the sources. A second reader should check F1 to F6 against the printed pages.

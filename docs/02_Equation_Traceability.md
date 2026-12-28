@@ -27,15 +27,15 @@ second source or by a limit check, and this is stated.
 | 11 | $\alpha_2=18°+0.5\ln\phi+585\phi^2$, vaned | A | A 6-13, p. 116; S 3.23, p. 22 | Yes | `impellerOuterLoop` | first estimate. A95 (11), p. 4 prints $200\phi^2$, see §7 |
 | 12 | $\Delta W=4\pi r_2U_2I_B/(ZL_B)$ | A | A 4-42, p. 67; S 3.33, p. 24 | Yes | `impellerOuterLoop` | irrotational, triangular loading |
 | 13 | $BL=2\Delta W/(W_1+W_2)\le0.9$ | A | A 6-22, p. 121; S 3.32, p. 24; CR 7.38, p. 245 | Yes | `impellerOuterLoop` | design rule |
-| 14 | $L_B=r_2$ | **D** (F2) | sources use the generated camber length: A p. 53, 67; S p. 29, 35. CR p. 245: "typically close to" $0.5D_2$ | Yes | `opts.outer.LBratio` | generated blades are 77 to 82 mm, not 63.5 |
-| 15 | $W_2=C_{m2}/\cos\beta_2$ | **D** (F3) | S fig 3.5, p. 29 takes $W_2$ from the triangle | Yes | `impellerOuterLoop` | equals the source only without slip |
-| 16 | round $Z$ up | E | none | n/a | `impellerChain` | keeps 13 satisfied |
+| 14 | $L_B=r_2$ (default; App. C with `camberLength='geometry'`, `meanStreamline`) | **D** (F2) | sources use the generated camber length: A p. 53, 67; S p. 29, 35. CR p. 245: "typically close to" $0.5D_2$ | Yes | `opts.outer.LBratio` | generated blades are 77 to 82 mm, not 63.5 |
+| 15 | $W_2=C_{m2}/\cos\beta_2$ (default; triangle with `exitW2='triangle'`) | **D** (F3) | S fig 3.5, p. 29 takes $W_2$ from the triangle | Yes | `impellerOuterLoop` | equals the source only without slip |
+| 16 | round $Z$ up | A | S p. 106: blades are added until the loading is at or below the limit | Yes | `impellerChain` | keeps 13 satisfied. *Corrected: the audit listed no source* |
 | 17 | $\sigma=1-\sqrt{\sin\beta_{2t}\sin\alpha_{C2}}/Z^{0.7}$ | A | Wiesner (1967), via A 4-7, p. 55; S 3.25, p. 23 | via A, S | `impellerOuterLoop` | radial exit assumed ($\sin\alpha_{C2}=1$) |
 | 18 | $\varepsilon_{lim}$, corrected $\sigma$ | A | A 4-9, 4-10, p. 56 | Yes | `impellerOuterLoop` | acts when $\bar r_1/r_2>\varepsilon_{lim}$ |
 | 19 | $\lambda$ with $0.022\ln\phi$; factor 1.02 | A | A 6-5 and text, p. 114. S 3.20, p. 22 prints 0.22 | Yes | `impellerOuterLoop` | as 2 |
 | 20 | $K_\lambda$ | A | S 3.21, p. 22; A 6-4, p. 114 | Yes: A95 (4), p. 3 prints it legibly and agrees with S | `impellerOuterLoop` | |
-| 21 | $A_2=\lambda\dot m/(\rho_2C_{m2})$ | **D** (F4) | S 3.28, p. 23 supports it. S 3.53, p. 31 and A 4-3, 4-5, 6-20 (p. 52, 121) use $\dot m/(\rho_2C_{m2})$; A95 (17), p. 5 confirms A | Yes | `impellerOuterLoop` | |
-| 22 | $I_B=\sigma(1+C_{m2}\tan\beta_2/U_2)$ | **D** (F4) | A 6-20, p. 121 and A95 (17), p. 5 have $\lambda C_{m2}$ | Yes | `impellerOuterLoop` | follows from 21 |
+| 21 | $A_2=\lambda\dot m/(\rho_2C_{m2})$ (default; $\dot m/(\rho_2C_{m2})$ with `tipDistortion='work'`) | **D** (F4) | S 3.28, p. 23 supports it. S 3.53, p. 31 and A 4-3, 4-5, 6-20 (p. 52, 121) use $\dot m/(\rho_2C_{m2})$; A95 (17), p. 5 confirms A | Yes | `impellerOuterLoop` | |
+| 22 | $I_B=\sigma(1+C_{m2}\tan\beta_2/U_2)$ | **D** (F4) | A 6-20, p. 121 and A95 (17), p. 5 have $\lambda C_{m2}$ | Yes | `impellerOuterLoop` | follows from 21; $\lambda C_{m2}$ with `tipDistortion='work'` |
 | 23 | sign of $\tan\beta_2$ | B | A 4-5 (tangent angles) converted; S 3.29 prints the opposite sign | Yes | `impellerOuterLoop` | see header |
 
 ## 2. Inlet
@@ -49,7 +49,7 @@ second source or by a limit check, and this is stated.
 | 28 | annulus march | A | S 3.56-3.59, p. 31-33 | Yes | `iterateInletSizing` | |
 | 29 | $\bar\alpha_1'=60°$ from meridional | A | A p. 115 (30° from tangent); S p. 28 | Yes | `opts.inlet` | estimate for minimum $W_1$ |
 | 30 | $\bar i_1=0$ | A | A p. 117 | Yes | `opts.inlet` | "first estimate" only |
-| 31 | incidence limit for choke, impeller | **missing** (F7) | A95 (12), p. 4 = A 6-15, p. 117: $\sin\beta_1\ge1.2\,W_1/a_1^{*\prime}$ | Yes, as printed. **The printed form cannot be met here**; the reading with $W_{m1}$ is my inference, see [04 §5](04_Throat_Choking_Investigation.md) | not implemented (D7) | applied by A to impeller *and* vaned diffuser |
+| 31 | incidence limit for choke, impeller | **missing** (F7) | A95 (12), p. 4 = A 6-15, p. 117: $\sin\beta_1\ge1.2\,W_1/a_1^{*\prime}$ | Yes, as printed. **The printed form cannot be met here**; the reading with $W_{m1}$ is my inference, see [04 §5](04_Throat_Choking_Investigation.md) | `incidenceLimit`: printed form evaluated and flagged unattainable; the $C_{m1}$ reading is a HYPOTHESIS, off by default (D7) | applied by A to impeller *and* vaned diffuser |
 
 ## 3. Size corrections
 
@@ -72,9 +72,9 @@ second source or by a limit check, and this is stated.
 | 41 | axial length | A | A 6-3, p. 113; S 3.40, p. 25 | Yes | `impellerGeometry` | |
 | 42 | hub arc and straight piece | A | S 3.41-3.45, p. 26 | Yes | `impellerGeometry` | |
 | 43 | three-point spline; divisor $X_3-X_1$ | A | A 7-15 to 7-20, p. 137. S 3.48, p. 27 prints $X_3-X_2$ | Yes, re-derived | `clampedSpline3` | |
-| 44 | station spacing uniform in rotated $X$ | **D** (F1) | S p. 28, 33-34, App. B p. 131-133; A p. 131 need equal meridional fractions | Yes | `clampedSpline3` | hub is correct |
+| 44 | station spacing uniform in rotated $X$ (default; equal arc length with `shroudStations='arcLength'`) | **D** (F1) | S p. 28, 33-34, App. B p. 131-133; A p. 131 need equal meridional fractions | Yes | `clampedSpline3` | hub is correct |
 | 45 | quasi-normal obliquity | A | A 7-34, p. 142 | Yes | `impellerGeometry` | |
-| 46 | mid area $=\tfrac12(A_{1,gross}+A_{2,net})$, gross passage | **D** (F6) | S 3.61, p. 34: net areas | Yes | `impellerGeometry` | |
+| 46 | mid area $=\tfrac12(A_{1,gross}+A_{2,net})$, gross passage (default; S 3.61 with `midArea='net'`) | **D** (F6) | S 3.61, p. 34: net areas | Yes | `impellerGeometry` | |
 | 47 | exit width | A | S 3.60, p. 34 | Yes | `impellerGeometry` | |
 | 48 | blade angle laws; $A=-4(\beta_2-2\bar\beta_h+\beta_{1h})$ | A | A 6-17, p. 119. S 3.36, p. 24 omits the 2 | Yes, re-derived | `impellerGeometry` | |
 | 49 | rake balance through $K\le1$, 15° guide | A | A p. 119 | Yes | `impellerGeometry` | |
@@ -96,7 +96,7 @@ second source or by a limit check, and this is stated.
 | 60 | $x=A_{LE}/A_{th}$ | B | A's $A_1\sin\beta_1$ equals CR 11.29's sum | Yes | `impellerThroat` | |
 | 61 | inducer stall $W_{1s}/W_{th}\ge1.75$ | A | A 5-29, p. 82 | Yes | `impellerThroat` | not evaluable when choked |
 | 62 | acceptance: margin > 0 | E | user decision, Sprint 1 | n/a | `acceptanceGate` | necessary, not sufficient |
-| 63 | mixed-out transition | D | Johnston & Dean (1966), momentum balance | Yes: JD (25), (26), p. 55, incompressible. The code's compressible form is an extension with the same low-Mach limit | `impellerTipTransition` | F8: probably a second count |
+| 63 | mixed-out transition | D | Johnston & Dean (1966), momentum balance | Yes: JD (25), (26), p. 55, incompressible. The code's compressible form is an extension with the same low-Mach limit | `impellerTipTransition` | F8: possibly a second count, not proven |
 | 64 | $p_0$ held transition | A | A sec. 9.4, p. 177 | Yes | `impellerTipTransition` (option) | |
 
 ## 6. Diffusers and exit system
@@ -123,7 +123,7 @@ second source or by a limit check, and this is stated.
 | hub cubic coefficient | factor 2 missing (3.36) | present (6-17) | A; S's form fails its own end condition |
 | spline divisor | $X_3-X_2$ (3.48) | $X_3-X_1$ (7-17) | A; S's form leaves a slope jump |
 | incidence split | text: hub is a quarter of shroud | shroud is 25 % of hub (p. 119) | A; S's equation (3.55) agrees with A |
-| tip area | (3.28) with $\lambda$, (3.53) without | without; $\lambda$ in the work equation | **open**, decision D4 |
+| tip area | (3.28) with $\lambda$, (3.53) without | without; $\lambda$ in the work equation | **A** for the option `tipDistortion='work'`; S's printed example (fig 8.9) follows it too. Default unchanged, decision D4 |
 | total pressure | isentropic law with polytropic head (3.17) | polytropic | GTT 2.15 |
 
 **Aungier's 1995 paper against his 2000 book.** The code follows the book, which is later and says so for the axial length.

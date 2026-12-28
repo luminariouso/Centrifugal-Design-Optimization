@@ -6,8 +6,11 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 > **Audit of Sprint 1, 27 December 2026.** Read [docs/04](docs/04_Throat_Choking_Investigation.md) and
 > [docs/08](docs/08_Engineering_Decision_Log.md) before using any geometry. Both presets choke at the
 > impeller throat, mostly because the blade passage is built narrower than the cited method prescribes.
-> The corrections are proposed there and **not yet made**. The presets are not validated against experiment
-> ([docs/06](docs/06_Verification_and_Validation.md)).
+> The presets are not validated against experiment ([docs/06](docs/06_Verification_and_Validation.md)).
+>
+> **Solver verification.** The published forms now exist as switches (`cfg.opts.source`), **off by default**.
+> With them the package reproduces Schiff's printed example. JetCat still chokes. Read
+> [docs/11](docs/11_Solver_Verification.md) first: it corrects several statements of the audit.
 
 ## Documentation
 
@@ -23,9 +26,21 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | [08 Decision log](docs/08_Engineering_Decision_Log.md) | implemented changes, open decisions |
 | [09 Model limitations](docs/09_Model_Limitations.md) | |
 | [10 Flowchart](docs/10_Code_Flowchart.md) | |
+| **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
+
+Published formulations (docs/11), all at once:
+
+```matlab
+addpath('verification')
+s = sourceOptions('D1', 'D2', 'D3', 'D4');
+design = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', s{:}));
+meanlineReport(design, 'Sections', {'checks', 'accept'})
+```
+
+Tests: `runTests` protects the defaults, `testSourceForms` the switched-on forms.
 
 ```matlab
 design = runMeanline;              % interactive, all three modes
@@ -250,7 +265,7 @@ margin −31.25 % (5 Dec) → −25.45 % with the selector fix alone (review:
 −25.48 %) → **−23.12 %** with all corrections (review, spline + angle:
 −23.01 %). α′1 54.1° instead of 60°. Still not accepted: the throat
 chokes. The audit recommends correcting the geometry before Sprint 2
-(docs/08, D8). The mixed-out transition is also reopened there (D5).
+(docs/08, D8). The mixed-out transition is kept (docs/11, section 6).
 
 **Not changed in Sprint 1** (tracked): splitters (REQ-007), choke margin
 as a mode-3 search constraint by default, hard vs advisory limit table

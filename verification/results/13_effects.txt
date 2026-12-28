@@ -1,0 +1,28 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+solverVerification('effects')
+case                              N rpm      dPR   Z      BL    L_B    a1'  i req  i gen  beta2      b2  margin CrA/A*  (gen)      PR   eta_p   eta_s warn / status
+default                           80000        -  17  0.8642  63.50  60.00  +0.00  -2.30 -33.09   6.286  -33.60  0.532  0.580  4.3399  0.8338  0.7972 6w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+F1                                80000        -  17  0.8642  63.50  60.00  +0.00  -1.93 -33.09   6.286  -23.87  0.709  0.732  4.3399  0.8338  0.7972 6w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+F6                                80000        -  17  0.8642  63.50  60.00  +0.00  -2.30 -33.09   6.286  -27.57  0.643  0.679  4.3399  0.8338  0.7972 7w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1                                80000        -  17  0.8642  63.50  60.00  +0.00  -1.75 -33.09   6.286  -19.47  0.773  0.788  4.3399  0.8338  0.7972 7w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D2                                80000        -  14  0.8644  78.46  60.00  +0.00  -2.36 -31.31   6.099  -25.84  0.675  0.706  4.3422  0.8342  0.7975 5w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D3                                80000        -  16  0.8761  63.50  60.00  +0.00  -2.32 -32.58   6.229  -31.08  0.582  0.624  4.3393  0.8338  0.7971 6w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D4                                80000        -  17  0.8735  63.50  60.00  +0.00  -2.36 -30.76   5.746  -34.20  0.519  0.570  4.3288  0.8324  0.7955 6w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2                             80000        -  15  0.8361  75.24  60.00  +0.00  -1.78 -31.99   6.158  -15.63  0.825  0.836  4.3422  0.8342  0.7975 6w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3                          80000        -  14  0.8499  75.24  60.00  +0.00  -1.80 -31.31   6.103  -13.84  0.847  0.857  4.3413  0.8340  0.7974 6w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4                       80000        -  14  0.8521  75.05  60.00  +0.00  -1.89 -29.05   5.588  -14.53  0.839  0.849  4.3254  0.8319  0.7949 5w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6                    80000        -  14  0.8482  76.64  60.00  +0.00  -1.90 -29.03   5.288   -9.02  0.904  0.909  4.3054  0.8293  0.7919 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+
+Blade length [mm], shroud station spacing, net annulus at mid passage [mm2]
+case                               used   App. C  3D line  s/L at 0.10    generated mean of ends
+default                           63.50    78.81    83.28       0.1321       3234.1       3714.8
+F1                                63.50    76.54    80.09       0.1000       3392.5       3714.8
+F6                                63.50    76.94    80.87       0.1276       3583.7       3714.8
+D1                                63.50    75.13    78.24       0.1000       3714.8       3714.8
+D2                                78.46    78.46    82.81       0.1293       3341.7       3744.3
+D3                                63.50    78.72    83.14       0.1310       3271.2       3725.7
+D4                                63.50    78.61    83.24       0.1325       3163.4       3624.7
+D1+D2                             75.24    75.24    78.38       0.1000       3734.0       3734.1
+D1+D2+D3                          75.24    75.24    78.39       0.1000       3744.9       3744.9
+D1+D2+D3+D4                       75.05    75.05    78.33       0.1000       3655.6       3655.6
+D1+D2+D3+D4+D6                    76.64    76.64    79.99       0.1000       3717.1       3717.2

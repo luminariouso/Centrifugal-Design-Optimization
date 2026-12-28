@@ -1,0 +1,13 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+solverVerification('limit')
+Aungier (1995) eq (12), p. 4: sin(beta1) >= 1.2 W1/a1*' (angles from tangent), mean radius
+case                         W1     a1*'      M1'   sin b1 |  printed attainable?   |  hypoth. met?    i1 need
+default                  339.66   332.52    1.026   0.5000 |   1.2258 NO, above 1   |   0.6129 no        +7.80
+D1+D2+D3+D4              334.20   331.82    1.009   0.5000 |   1.2086 NO, above 1   |   0.6043 no        +7.18
+D1+D2+D3+D4+D6           324.21   330.58    0.977   0.5000 |   1.1769 NO, above 1   |   0.5884 no        +6.05
+D1+D2+D3+D4+D6+D7        322.26   330.34    0.971   0.5853 |   1.1706 NO, above 1   |   0.5853 yes       +5.83
+
+meridional reading = HYPOTHESIS, off by default
+case                              N rpm      dPR   Z      BL    L_B    a1'  i req  i gen  beta2      b2  margin CrA/A*  (gen)      PR   eta_p   eta_s warn / status
+D1+D2+D3+D4+D6                    80000        -  14  0.8482  76.64  60.00  +0.00  -1.90 -29.03   5.288   -9.02  0.904  0.909  4.3054  0.8293  0.7919 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6+D7                 80000        -  14  0.8712  74.86  60.00  +5.83  +3.06 -29.07   5.289   +3.18  1.019  1.028  4.3049  0.8292  0.7918 3w accepted | HYPOTHESIS D7

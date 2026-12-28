@@ -1,0 +1,42 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+
+=== SOURCE FORMULATION TESTS ===
+  pass  every source option is off by default
+  pass  a misspelt source option is rejected
+  pass  arcLength: points at equal fractions of the true arc length (1e-6)
+  pass  arcLength: points lie on the same spline (1e-8 m)
+  pass  arcLength: tangent belongs to the same station (1e-3 rad vs finite difference)
+  pass  rotatedX (default) stations are NOT equal fractions (finding F1 stays visible)
+  pass  App. C: L_B of a constant-angle annular duct = L/cos(beta)
+  pass  (3.61)/(C.8): net annulus = gross - Z t h/cos(beta)
+  pass  App. C: mean streamline halves the net area (interpolation 1e-6 m)
+  pass  (3.61): midpoint sum converges with second order
+  pass  D3: W2 closes the tip velocity triangle
+  pass  D4: mass flow = rho2 Cm2 A2 with the MEAN velocity, core = lambda x mean
+  pass  D4: Aungier (1995) eq (17) returns I_B
+  pass  D4: only blade metal is left to mix, Q = 2 pi r2 b2/A2
+  pass  D1: mid-passage net area on target, rake coupling converged
+  pass  D2: L_B used = L_B of the generated blade (1e-8 m)
+  pass  D2: selected count converged, BL <= 0.90; next lower count tested and above 0.90
+  pass  D2: loading recomputed from the final W1, W2, L_B equals the reported BL
+  pass  D2: result independent of the starting values
+  pass  exhausted iteration: every failed count visible with its reason, design not converged, not ranked
+  pass  blade-length loop exhausted: all counts FAILED with that reason, not ranked
+  pass  blade-length loop driven into oscillation: detected, damped, same answer
+  pass  forced lower count: solved, BL > 0.90 reported, rejected, not ranked
+  pass  incidence: requested mean equals the input
+  pass  incidence: surface tangent = tangent-weighted mean, gap closes with the grid
+  pass  incidence: ruled blade is more tangential at the mean radius than requested (finding F9)
+  pass  metal: same leading-edge thickness in the inlet sizing and in the blade
+  pass  metal: a blade thinner than its inlet sizing is caught by the gate
+  pass  D7: printed bound is above 1 and flagged unattainable, input incidence untouched
+  pass  D7: hypothesis met exactly when switched on, and named in the status
+  pass  loss trace closes on the stage efficiency and pressure (mixedOut)
+  pass  loss trace closes on the stage efficiency and pressure (massAngMom)
+  pass  mixedOut -> Johnston & Dean (1966) eq (26) at low Mach number (0.5 %)
+  pass  Schiff fig 8.9: closed-form quantities to the printed digits (1e-5)
+  pass  Schiff fig 8.9: iterated quantities within 0.5 %
+  pass  source-form baseline unchanged (regression, not validation)
+
+=== ALL SOURCE FORMULATION TESTS PASS ===
+

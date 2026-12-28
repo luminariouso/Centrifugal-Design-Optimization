@@ -1,0 +1,11 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+solverVerification('attribution')
+mode 1, 64 designs, not converged: 0 (would be NaN and visible below)
+cause   margin points   eta_p points             PR
+F1              +6.41         +0.007        +0.0005
+F6              +2.63         -0.001        -0.0001
+D2              +4.10         +0.010        +0.0008
+D3              +1.45         -0.018        -0.0014
+D4              -0.63         -0.262        -0.0199
+D6             +10.62         -0.190        -0.0144
+sum            +24.58         -0.453        -0.0345   from -33.60 %, 83.38 %, 4.3399 (Z 17) to -9.02 %, 82.93 %, 4.3054 (Z 14)
