@@ -49,7 +49,9 @@ function ch = impellerChain(cfg)
 %     residual   L_B(generated blade) - L_B(used), tolerance 1e-9 m
 %     update     substitution; under-relaxed by 0.5 if the residual
 %                alternates in sign without shrinking (flag 'oscillated')
-%     limit      40 passes; then converged = false, reason kept
+%     limit      opts.outer.LBmaxPass = 40; then converged = false, reason kept
+%                (LBmaxPass and LBrelax exist so that exhaustion and
+%                oscillation can be tested; leave them at 40 and 1)
 %   Selection: the smallest count that converged and has BL <= BLmax, and
 %   whose predecessor was tested and fails. "Blades are added until the
 %   blade loading is less or equal to the set value" (Schiff p. 106).
@@ -266,8 +268,8 @@ c = struct('Z', Z, 'converged', false, 'iters', 0, 'residual', NaN, 'oscillated'
            'selected', ~isnan(cfg.opts.outer.Zforce), 'outer', [], 'corr', [], 'inlet', []);
 inlet = runInlet(cfg, Z);
 gArgs = geometryArgs(cfg);
-omegaLB = 1;  R = [];
-for it = 1:40
+omegaLB = cfg.opts.outer.LBrelax;  R = [];
+for it = 1:cfg.opts.outer.LBmaxPass
     [outer, corr] = outerWithCorrection(cfg, coeff, inlet, Z, LB);
     geo = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, coeff.phi, gArgs{:}, ...
                            'ExportDir', '', 'Quiet', true);

@@ -26,7 +26,17 @@ case 'effects'
     head(fid);
     L = {{}, {'F1'}, {'F6'}, {'D1'}, {'D2'}, {'D3'}, {'D4'}, {'D1','D2'}, {'D1','D2','D3'}, ...
          {'D1','D2','D3','D4'}, {'D1','D2','D3','D4','D6'}};
-    for q = 1:numel(L), row(fid, name(L{q}), solve(1, L{q}{:})); end
+    len = cell(numel(L), 1);
+    for q = 1:numel(L)
+        d = solve(1, L{q}{:});  row(fid, name(L{q}), d);
+        g = d.geom;  n = numel(g.zeta);  i = round(0.1*(n - 1)) + 1;
+        s = [0; cumsum(hypot(diff(g.shr_z(:)), diff(g.shr_r(:))))];
+        len{q} = sprintf('%-30s %8.2f %8.2f %8.2f %12.4f %12.1f %12.1f\n', name(L{q}), 1e3*d.outer.LB, 1e3*d.checks.camber.LB, 1e3*d.checks.camber.LB3D, ...
+                         s(i)/s(end), 1e6*d.checks.camber.A_ann(round((n+1)/2)), 1e6*0.5*(d.cfg.m_dot/(d.inlet.state.rho1*d.inlet.state.Cm1) + d.outer.A2));
+    end
+    fprintf(fid, '\nBlade length [mm], shroud station spacing, net annulus at mid passage [mm2]\n%-30s %8s %8s %8s %12s %12s %12s\n', ...
+            'case', 'used', 'App. C', '3D line', 's/L at 0.10', 'generated', 'mean of ends');
+    fprintf(fid, '%s', len{:});
 case 'count'
     S = {'D1','D2','D3','D4'};
     sets = {S, [S {'D6'}], [S {'D6','D7'}]};
@@ -45,6 +55,11 @@ case 'count'
     d = solve(1, S{:}, {'opts.outer.MaxIter', 2});
     cand(fid, d);  s = designStatus(d);
     fprintf(fid, '  status "%s", ranking value %g\n', s.label, s.eta_p_rank);
+    fprintf(fid, '\nBlade-length loop exhausted on purpose (1 pass)\n');
+    d = solve(1, S{:}, {'opts.outer.LBmaxPass', 1});  cand(fid, d);  s = designStatus(d);
+    fprintf(fid, '  status "%s", ranking value %g\n', s.label, s.eta_p_rank);
+    fprintf(fid, '\nBlade-length loop driven into oscillation on purpose (starting relaxation 2.0 instead of 1)\n');
+    cand(fid, solve(1, S{:}, {'opts.outer.LBrelax', 2.0, 'opts.outer.Zforce', 14}));
 case 'incidence'
     S = {'D1','D2','D3','D4'};  deg = 180/pi;
     sets = {{}, S, [S {'D6'}], [S {'D7'}], [S {'D6','D7'}]};
@@ -126,10 +141,11 @@ case 'thickness'
     d = solve(1, S{:}, 'D6');  th = d.geom.thickness;  om = d.duty.omega;  in = d.inlet;
     fprintf(fid, '\nRoot stress of the inducer blade from its own centrifugal force only, C&R (19.3), (19.6), radial fibres, no bending:\n');
     Ft_h = @(tr) ((in.r1s^2-in.r1h^2)/2 + (tr-1)/(in.r1s-in.r1h)*((in.r1s^3-in.r1h^3)/3 - in.r1h*(in.r1s^2-in.r1h^2)/2));
-    mats = {'aluminium alloy, 2800 kg/m3', 2800; 'titanium alloy, 4430 kg/m3', 4430};
+    mats = {'aluminium alloy, 2700 kg/m3', 2700, 250; 'titanium alloy, 4430 kg/m3', 4430, 830};   % C&R table 19.1, p. 648
     for k = 1:2
-        fprintf(fid, '  %-30s uniform %.0f MPa, tapered 1:3 %.0f MPa (Ft/Fu = %.3f)\n', mats{k,1}, mats{k,2}*om^2*[Ft_h(1) Ft_h(1/3)]/1e6, th.FtFu);
+        fprintf(fid, '  %-30s uniform %.0f MPa, tapered 1:3 %.0f MPa (Ft/Fu = %.3f); proof stress at room temperature %d MPa\n', mats{k,1}, mats{k,2}*om^2*[Ft_h(1) Ft_h(1/3)]/1e6, th.FtFu, mats{k,3});
     end
+    fprintf(fid, '  impeller exit total temperature %.0f K\n', d.outer.T02);
     fprintf(fid, '  thickness at the casing: passage %.2f mm, leading edge %.2f mm\n', 1e3*[d.geom.thick_shr(51) d.geom.thick_shr(1)]);
 case 'limit'
     S = {'D1','D2','D3','D4'};  deg = 180/pi;

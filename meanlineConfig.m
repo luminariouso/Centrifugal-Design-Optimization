@@ -72,6 +72,8 @@ cfg.opts.outer.beta2_0_deg      = -30;
 cfg.opts.outer.MaxIter          = 60;
 cfg.opts.outer.TolZ             = 1e-4;
 cfg.opts.outer.Zforce           = NaN;      % integer: solve at exactly this count
+cfg.opts.outer.LBmaxPass        = 40;       % passes of the blade-length loop per blade count (D2)
+cfg.opts.outer.LBrelax          = 1;        % starting relaxation of that loop; 1 = plain substitution
 
 cfg.opts.geom.Krake             = 'auto';
 cfg.opts.geom.ShroudMethod      = 'spline';
@@ -681,6 +683,9 @@ end
 if strcmpi(cfg.opts.geom.ShroudMethod, 'offset') && ...
         ~(strcmpi(src.shroudStations, 'rotatedX') && strcmpi(src.midArea, 'gross'))
     error('meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only.');
+end
+if ~(cfg.opts.outer.LBmaxPass >= 1) || ~(cfg.opts.outer.LBrelax > 0)
+    error('meanlineConfig: opts.outer.LBmaxPass must be >= 1 and opts.outer.LBrelax > 0.');
 end
 zf = cfg.opts.outer.Zforce;
 if ~(isscalar(zf) && (isnan(zf) || (zf == round(zf) && zf >= 2)))
