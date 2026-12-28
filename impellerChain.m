@@ -36,6 +36,35 @@ function ch = impellerChain(cfg)
 %   ZI (slip and blockage at a non-integer count) and only the inlet is
 %   re-run at round(ZI) (ER-05).
 %
+% BLADE COUNT WITH THE GENERATED CAMBER LENGTH (decision D2)
+%   opts.source.camberLength = 'geometry' closes the loop of Schiff figs
+%   3.5 and 3.6 (p. 29, 32): the blade loading uses the mean camberline
+%   length of the blade that is built, so the geometry is inside the loop.
+%   Letting Z float in that loop is unsafe: with an integer count the map
+%   can jump back and forth between two counts and never settle, and the
+%   result then depends on where the iteration was stopped. Therefore each
+%   INTEGER count is converged on its own (convergeCount):
+%     fixed      Z, and with it the inlet (blockage depends on Z only)
+%     unknown    L_B [m]
+%     residual   L_B(generated blade) - L_B(used), tolerance 1e-9 m
+%     update     substitution; under-relaxed by 0.5 if the residual
+%                alternates in sign without shrinking (flag 'oscillated')
+%     limit      40 passes; then converged = false, reason kept
+%   Selection: the smallest count that converged and has BL <= BLmax, and
+%   whose predecessor was tested and fails. "Blades are added until the
+%   blade loading is less or equal to the set value" (Schiff p. 106).
+%   The search stops after 15 counts, or after three failures in a row.
+%   Every tested count, including failed ones, is kept in
+%   bladeCount.candidates; a count that did not converge is never selected.
+% FORCED COUNT
+%   opts.outer.Zforce = n solves at exactly n blades, with no search, for
+%   comparisons. BL may then exceed BLmax: bladeCount.BLok = false and the
+%   acceptance gate rejects the design.
+% INCIDENCE
+%   opts.source.incidenceLimit = 'meridionalHypothesis' raises the mean
+%   incidence until the hypothetical bound in incidenceLimit.m is met.
+%   Default 'off': opts.inlet.i1_bar_deg is used unchanged.
+%
 % INPUTS   cfg from meanlineConfig (SI units; angles in opts in degrees).
 % EQUATIONS (functions called, sources)
 %   phi = m_dot/(rho01 pi r2^2 U2)           Schiff (3.1); Aungier's phi
@@ -58,11 +87,11 @@ function ch = impellerChain(cfg)
 %   failure    bladeCount.BLok = false; the gate rejects the design.
 %
 % ASSUMPTIONS AND LIMITS
-%   The integer rule (round UP) is an engineering decision, not a published
-%   rule: BL <= 0.9 is an upper limit, so rounding down would break it.
-%   The camber length L_B is LBratio*r2, NOT the length of the generated
-%   blade, although the source recomputes it here (Schiff figs 3.5, 3.6,
-%   p. 35). This overstates Z by 3 to 4 blades. Finding F2 in docs/04.
+%   The integer rule (round UP) is Schiff's: "blades are added until the
+%   blade loading is less or equal to the set value" (p. 106).
+%   By default the camber length L_B is LBratio*r2, NOT the length of the
+%   generated blade, although the source recomputes it here (Schiff figs
+%   3.5, 3.6, p. 35). Finding F2 in docs/04; see above for the option.
 
 gas   = cfg.gas;
 omega = 2*pi*cfg.N/60;
@@ -93,33 +122,47 @@ coeff.omega      = omega;
 % --------------------------------------------------------- inlet pass 1 --
 inlet1 = runInlet(cfg, cfg.opts.inlet.ZI_guess);
 
-% ------------------------------------------------- outer, ZI free (real) --
-[outerFree, corrFree] = outerWithCorrection(cfg, coeff, inlet1, NaN);
-
 % ------------------------------------------------------------ blade count --
-BLmax = cfg.opts.outer.BLmax;
-bc.rule   = lower(cfg.opts.compat.bladeCount);
-bc.ZI_free = outerFree.ZI;
-switch bc.rule
-    case 'legacy'
-        outer = outerFree;  corr = corrFree;
-        inlet = runInlet(cfg, outerFree.ZI_round);
-        bc.passes = 0;
-        bc.note = 'legacy: outer loop at real ZI; inlet re-run at round(ZI)';
-    case 'integer'
-        Zint = ceil(outerFree.ZI*(1 - 1e-6));
-        for pass = 1:4
-            inlet = runInlet(cfg, Zint);
-            [outer, corr] = outerWithCorrection(cfg, coeff, inlet, Zint);
-            if outer.BL <= BLmax*(1 + 1e-6), break; end
-            Zint = Zint + 1;            % re-sized inlet raised BL past BLmax
-        end
-        bc.passes = pass;
-        bc.note = sprintf(['integer: ZI = %d = smallest count with BL <= BLmax ' ...
-                           '(free ZI %.3f); inlet and outer loop re-converged at it'], ...
-                          Zint, outerFree.ZI);
-    otherwise
-        error('impellerChain: opts.compat.bladeCount must be ''integer'' or ''legacy''.');
+BLmax   = cfg.opts.outer.BLmax;
+bc.rule = lower(cfg.opts.compat.bladeCount);
+Zforce  = cfg.opts.outer.Zforce;
+bc.candidates = struct([]);
+bc.forced     = ~isnan(Zforce);
+if strcmpi(cfg.opts.source.camberLength, 'geometry')
+    [cand, sel, bc.converged, bc.note] = searchCount(cfg, coeff, inlet1, Zforce, BLmax);
+    outer = sel.outer;  corr = sel.corr;  inlet = sel.inlet;
+    outerFree = outerWithCorrection(cfg, coeff, inlet, NaN, sel.LB);  % real Z at this L_B
+    bc.ZI_free = outerFree.ZI;
+    bc.passes  = numel(cand);
+    bc.candidates = rmfield(cand, {'outer', 'corr', 'inlet'});
+else
+    % L_B = LBratio*r2: the 5 Dec / Sprint 1 procedure, unchanged
+    [outerFree, corrFree] = outerWithCorrection(cfg, coeff, inlet1, NaN, NaN);
+    bc.ZI_free   = outerFree.ZI;
+    bc.converged = true;
+    switch bc.rule
+        case 'legacy'
+            outer = outerFree;  corr = corrFree;
+            inlet = runInlet(cfg, outerFree.ZI_round);
+            bc.passes = 0;
+            bc.note = 'legacy: outer loop at real ZI; inlet re-run at round(ZI)';
+        case 'integer'
+            Zint = ceil(outerFree.ZI*(1 - 1e-6));
+            if bc.forced, Zint = Zforce; end
+            for pass = 1:4
+                inlet = runInlet(cfg, Zint);
+                [outer, corr] = outerWithCorrection(cfg, coeff, inlet, Zint, NaN);
+                if bc.forced || outer.BL <= BLmax*(1 + 1e-6), break; end
+                Zint = Zint + 1;            % re-sized inlet raised BL past BLmax
+            end
+            bc.passes = pass;
+            bc.note = sprintf(['integer: ZI = %d = smallest count with BL <= BLmax ' ...
+                               '(free ZI %.3f); inlet and outer loop re-converged at it'], ...
+                              Zint, outerFree.ZI);
+            if bc.forced, bc.note = sprintf('forced: ZI = %d (opts.outer.Zforce)', Zint); end
+        otherwise
+            error('impellerChain: opts.compat.bladeCount must be ''integer'' or ''legacy''.');
+    end
 end
 bc.ZI    = outer.ZI_round;
 bc.BL    = outer.BL;
@@ -138,12 +181,121 @@ end
 % ======================================================================
 function inlet = runInlet(cfg, ZI)
 args = inletOptionArgs(cfg, ZI);
-inlet = impellerDesign(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.alpha1_deg, ...
-                       cfg.N, cfg.r2, cfg.r1h, args{:});
+solveIn = @(a) impellerDesign(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.alpha1_deg, ...
+                              cfg.N, cfg.r2, cfg.r1h, a{:});
+inlet = solveIn(args);
+i1 = cfg.opts.inlet.i1_bar_deg;
+inlet.limitActive = false;  inlet.limitConverged = true;
+if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
+    % Fixed point on the mean incidence: the bound depends on Cm1 and a1*'
+    % at the mean radius, which move slightly with the blade blockage.
+    % Tolerance 1e-9 deg, at most 50 passes.
+    deg = pi/180;  inlet.limitConverged = false;
+    for it = 1:50
+        L = incidenceLimit(inlet, i1*deg, cfg.gas);
+        if ~L.meridional.attainable, break; end          % reported, input kept
+        i1n = max(cfg.opts.inlet.i1_bar_deg, L.meridional.i1_required/deg);
+        done = abs(i1n - i1) < 1e-9;
+        i1 = i1n;
+        a = args;  a{find(strcmp(a, 'i1_bar_deg')) + 1} = i1;
+        la = inlet.limitActive;  inlet = solveIn(a);
+        inlet.limitActive = la || i1 > cfg.opts.inlet.i1_bar_deg;
+        inlet.limitConverged = done;
+        if done, break; end
+    end
+end
+inlet.i1_bar_deg = i1;                                   % incidence requested of the blade
 end
 
 % ======================================================================
-function [outer, corr] = outerWithCorrection(cfg, c, inlet, Zfix)
+function [cand, sel, ok, note] = searchCount(cfg, coeff, inlet1, Zforce, BLmax)
+% Search over integer blade counts, each converged independently.
+cand = struct([]);
+if ~isnan(Zforce)
+    cand = convergeCount(cfg, coeff, Zforce, BLmax, cfg.opts.outer.LBratio*cfg.r2);
+    sel = cand;  ok = sel.converged;
+    note = sprintf('forced: ZI = %d (opts.outer.Zforce); L_B from the generated blade', Zforce);
+    return
+end
+o0 = outerWithCorrection(cfg, coeff, inlet1, NaN, NaN);  % starting estimate only
+Z  = max(ceil(o0.ZI*(1 - 1e-6)), 5);
+LB = cfg.opts.outer.LBratio*cfg.r2;
+seen = [];  k = [];
+for pass = 1:15
+    c = convergeCount(cfg, coeff, Z, BLmax, LB);
+    if isempty(cand), cand = c; else, cand(end+1) = c; end          %#ok<AGROW>
+    seen(end+1) = Z;                                                %#ok<AGROW>
+    if c.converged, LB = c.LB; end
+    good = [cand.converged] & [cand.BLok];
+    k = [];
+    if numel(cand) >= 3 && ~any([cand(end-2:end).converged]), break; end   % three failures in a row
+    if any(good)
+        Zs = min(seen(good));
+        if Zs <= 5 || any(seen == Zs - 1), k = find(seen == Zs, 1); break; end
+        Z = Zs - 1;                       % the next lower count must be shown to fail
+        if c.BLok && c.converged          % jump towards the estimated limit
+            Z = min(Z, max(5, ceil(c.Z*c.BL/BLmax*(1 - 1e-6))));
+            if any(seen == Z), Z = Zs - 1; end
+        end
+    else
+        Z = max(max(seen) + 1, ceil(c.Z*c.BL/BLmax*(1 - 1e-6)));
+        if ~isfinite(Z), Z = max(seen) + 1; end
+    end
+end
+[~, order] = sort([cand.Z]);  zs = [cand.Z];
+if isempty(k)                             % nothing acceptable: show the best attempt
+    ok = false;
+    [~, k] = min([cand.BL] + 1e3*(~[cand.converged]));
+    note = 'geometry: NO tested count both converged and met BL <= BLmax';
+else
+    ok = true;
+    note = sprintf('geometry: ZI = %d = smallest converged count with BL <= BLmax; tested %s', ...
+                   zs(k), sprintf('%d ', zs(order)));
+end
+sel  = cand(k);
+for q = 1:numel(cand), cand(q).selected = ok && cand(q).Z == sel.Z; end
+cand = cand(order);
+end
+
+% ======================================================================
+function c = convergeCount(cfg, coeff, Z, BLmax, LB)
+% One integer count: inlet at Z, then L_B <-> outer loop <-> geometry.
+c = struct('Z', Z, 'converged', false, 'iters', 0, 'residual', NaN, 'oscillated', false, ...
+           'reason', '', 'LB', NaN, 'BL', NaN, 'BLok', false, 'W1', NaN, 'W2', NaN, ...
+           'beta2', NaN, 'lambda', NaN, 'sigma', NaN, 'b2geo', NaN, 'r1s', NaN, ...
+           'selected', ~isnan(cfg.opts.outer.Zforce), 'outer', [], 'corr', [], 'inlet', []);
+inlet = runInlet(cfg, Z);
+gArgs = geometryArgs(cfg);
+omegaLB = 1;  R = [];
+for it = 1:40
+    [outer, corr] = outerWithCorrection(cfg, coeff, inlet, Z, LB);
+    geo = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, coeff.phi, gArgs{:}, ...
+                           'ExportDir', '', 'Quiet', true);
+    ms  = meanStreamline(geo, Z, 'Nchi', cfg.opts.geom.Nchi);
+    r   = ms.LB - LB;  R(end+1) = r;                                %#ok<AGROW>
+    if ~isfinite(r), c.reason = 'camber length not finite'; break; end
+    if abs(r) < 1e-9, c.converged = true; break; end
+    if it >= 4 && all(diff(sign(R(end-3:end))) ~= 0) && abs(R(end)) > 0.8*abs(R(end-2))
+        c.oscillated = true;  omegaLB = 0.5*omegaLB;
+    end
+    LB = LB + omegaLB*r;
+end
+c.iters = it;  c.residual = r;
+if ~c.converged && isempty(c.reason), c.reason = 'camber length iteration exhausted'; end
+sub = {inlet.state.converged, 'inlet not converged'; inlet.limitConverged, 'incidence limit not met'; ...
+       outer.converged, 'outer loop not converged'; corr.converged, 'size correction not converged'; ...
+       geo.shroudFit.converged, 'mid-passage area not converged'};
+for q = 1:size(sub, 1)
+    if ~sub{q,1}, c.converged = false; c.reason = strtrim([c.reason ' ' sub{q,2}]); end
+end
+c.LB = outer.LB;  c.BL = outer.BL;  c.BLok = outer.BL <= BLmax*(1 + 1e-6);
+c.W1 = outer.W1;  c.W2 = outer.W2;  c.beta2 = outer.beta2;  c.lambda = outer.lambda;
+c.sigma = outer.sigma;  c.b2geo = geo.b2geo;  c.r1s = inlet.r1s;
+c.outer = outer;  c.corr = corr;  c.inlet = inlet;
+end
+
+% ======================================================================
+function [outer, corr] = outerWithCorrection(cfg, c, inlet, Zfix, LB)
 % Outer loop iterated to a fixed point with the size/Reynolds/roughness/
 % clearance correction (sizeCorrection.m). The correction needs the exit
 % width, which the outer loop produces, and the outer loop needs the
@@ -169,6 +321,10 @@ outerFn = @(dEta) impellerOuterLoop(cfg.m_dot, cfg.T0_1, cfg.P0_1, c.phi, c.U2, 
                           'HeadRelation', cfg.opts.loss.headRelation, ...
                           'EtaCorrection', dEta, ...
                           'ZFixed',     Zfix, ...
+                          'LB',         LB, ...
+                          'W2Model',    cfg.opts.source.exitW2, ...
+                          'TipDistortion', cfg.opts.source.tipDistortion, ...
+                          'tB2',        tipThickness(cfg, inlet), ...
                           'Verbose',    cfg.opts.verbose);
 cOpt = cfg.opts.corr;
 cOpt.open = any(strcmpi(cfg.impellerType, {'unshrouded','open'}));
@@ -217,4 +373,21 @@ args = {'ZI',              ZI, ...
 if ~isnan(i.tB1)
     args = [args, {'tB1', i.tB1}];
 end
+end
+
+% ======================================================================
+function t = tipThickness(cfg, inlet)
+% Span-effective tip thickness, exactly as impellerGeometry computes it.
+g = cfg.opts.geom;
+tB1 = inlet.tB1;  if ~isnan(g.tB1), tB1 = g.tB1; end
+tB2 = 2*tB1;      if ~isnan(g.tB2), tB2 = g.tB2; end
+if strcmpi(g.ThicknessLaw, 'naca66')
+    ws = warning('off', 'all');
+else
+    ws = [];
+end
+th = bladeThickness([0; 1], g.ThicknessLaw, 'tB1', tB1, 'tB2', tB2, ...
+                    'TaperRatio', g.TaperRatio, 'LEfrac', g.LEfrac, 'TEfrac', g.TEfrac);
+if ~isempty(ws), warning(ws); end
+t = th.eff(end);
 end

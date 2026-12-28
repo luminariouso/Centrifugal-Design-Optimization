@@ -135,6 +135,15 @@ function geo = impellerGeometry(inletDesign, outer, r2, r1h, phi, varargin)
 %   'Npts'    points per curve                                  (default 101)
 %   'ExportDir' folder for CSV/txt export; '' disables export   (default 'CAD_export')
 %   'Verbose'                                                    (default false)
+%   'Stations' shroud points: 'rotatedX' (5 Dec) | 'arcLength'   (default 'rotatedX')
+%              'arcLength' = equal fractions of meridional length on hub AND
+%              shroud, Schiff App. B; the mid-passage area then uses the
+%              shroud position and tangent at the same station (D1, F1)
+%   'MidArea'  area held at mid passage: 'gross' (5 Dec) | 'net' (default 'gross')
+%              'net' = Schiff eq (3.61), local blade metal removed with the
+%              local blade angle, radius and thickness in Nchi steps (D1, F6)
+%   'Nchi'     steps of (3.61) along the quasi-normal            (default 40)
+%   'Quiet'    no console note                                   (default false)
 %
 % Output struct "geo": dzI, RC, L2, alphaC2h, b2geo, K, betaBarH,
 %   hub_z/hub_r, shr_z/shr_r [m], gap [m], A_net/A_target [m^2] per station,
@@ -156,8 +165,13 @@ function geo = impellerGeometry(inletDesign, outer, r2, r1h, phi, varargin)
 %     is undefined where |beta_h| > 85 deg. If no bracket exists, K = 0,
 %     geo.rakeFound = false and the gate rejects the design.
 %
-% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT (not changed;
-% decisions in docs/08):
+%   Hub angle at mid passage (only 'MidArea','net'): (3.61) needs it, it
+%     follows from K, and K needs the shroud. Fixed point, start K = 0,
+%     tolerance 1e-10 rad, at most 30 passes. geo.shroudFit.coupling.
+%
+% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT. These are the
+% DEFAULTS; the source forms are the options 'Stations' and 'MidArea' above
+% (decisions in docs/08, results in docs/11):
 %   F1  With 'spline' the shroud points are NOT at equal meridional
 %       fractions, although zeta labels them so (see clampedSpline3).
 %       Index zeta = 0.10 is at 13.2 % of the shroud length. The blade
@@ -182,6 +196,10 @@ p.addParameter('SplineM2', 'corrected');     % 'legacy' = 5 Dec spline (ER-17)
 p.addParameter('LEfrac', 0.10);             % LE blend fraction
 p.addParameter('TEfrac', 0);                % TE blend fraction ('tapered')
 p.addParameter('Npts', 101);
+p.addParameter('Stations', 'rotatedX');      % 'arcLength' = Schiff App. B (D1/F1)
+p.addParameter('MidArea', 'gross');          % 'net' = Schiff eq (3.61)     (D1/F6)
+p.addParameter('Nchi', 40);                  % increments of (3.61) along the quasi-normal
+p.addParameter('Quiet', false);              % suppress the 'spline' note inside loops
 p.addParameter('ExportDir', 'CAD_export');
 p.addParameter('Verbose', false);
 p.parse(varargin{:});
@@ -197,7 +215,15 @@ TEfrac = p.Results.TEfrac;
 Npts   = p.Results.Npts;
 expDir = p.Results.ExportDir;
 chatty = p.Results.Verbose;
+stations = lower(p.Results.Stations);
+midArea  = lower(p.Results.MidArea);
 deg = pi/180;
+if ~any(strcmp(stations, {'rotatedx','arclength'})) || ~any(strcmp(midArea, {'gross','net'}))
+    error('impellerGeometry: Stations must be rotatedX|arcLength and MidArea gross|net.');
+end
+if strcmpi(shMeth, 'offset') && ~(strcmp(stations,'rotatedx') && strcmp(midArea,'gross'))
+    error('impellerGeometry: Stations and MidArea apply to ShroudMethod = ''spline'' only.');
+end
 
 beta1h = inletDesign.beta1h;
 beta1s = inletDesign.beta1s;
@@ -338,32 +364,68 @@ case 'spline'
     c45 = cos(45*deg);
     rotF  = @(P)[ (P(1)+P(2))*c45, (P(2)-P(1))*c45 ];
     irotF = @(Q)[ (Q(1)-Q(2))*c45, (Q(1)+Q(2))*c45 ];
-    mkSpline = @(P2) clampedSpline3(P1,P2,P3,aC1s,aC3s,rotF,irotF,Npts,deg,splineVar);   % ER-17
+    mkSpline = @(P2) clampedSpline3(P1,P2,P3,aC1s,aC3s,rotF,irotF,Npts,deg,splineVar,stations);   % ER-17, D1
 
     ih = round((Npts+1)/2);
+    beta_sMid = beta1s + (beta2 - beta1s)*(3*zeta.^2 - 2*zeta.^3);     % eq (3.34)
     Hm = [hub_z(ih), hub_r(ih)];  nh = [nrm_z(ih), nrm_r(ih)];
     aHc = atan2(nrm_r(ih), nrm_z(ih)) - 90*deg;     % hub contour angle
-    A_mid = 0.5*(A1geo + A2);
+    if strcmp(midArea, 'gross')
+        A_mid = 0.5*(A1geo + A2);       % 5 Dec: gross inlet, net exit, gross passage
+    else
+        % Net areas throughout: inlet net of leading-edge metal (the area
+        % the inlet march sized, m/(rho1 Cm1)), exit A2 already net of blade
+        % metal, linear in between (Schiff p. 34).
+        A_mid = inletDesign.state.A1_eff + (A2 - inletDesign.state.A1_eff)*zeta(ih);
+    end
+    % 'net' needs the hub blade angle at mid passage, which follows from the
+    % rake balance (K), which needs the shroud. Fixed point on that angle.
+    [~, bbMid] = hubBetaAt(0, beta1h, beta2, zeta);
+    couple = struct('converged', true, 'iters', 1, 'residual', 0);
+    for kp = 1:30
     d = 0.5*(r1s - r1h);
     for it = 1:80
-        pts = mkSpline(Hm + d*nh);
-        seg = hypot(diff(pts(:,1)), diff(pts(:,2)));
-        sa  = [0; cumsum(seg)];
-        Sm  = interp1(sa, pts, 0.5*sa(end));
-        js  = max(2, round(0.5*(Npts)));
-        aSc = atan2(pts(js,2)-pts(js-1,2), pts(js,1)-pts(js-1,1));
+        [pts, ~, angS] = mkSpline(Hm + d*nh);
+        if strcmp(stations, 'rotatedx')
+            seg = hypot(diff(pts(:,1)), diff(pts(:,2)));
+            sa  = [0; cumsum(seg)];
+            Sm  = interp1(sa, pts, 0.5*sa(end));
+            js  = max(2, round(0.5*(Npts)));
+            aSc = atan2(pts(js,2)-pts(js-1,2), pts(js,1)-pts(js-1,1));
+        else
+            Sm  = pts(ih,:);            % position and tangent at the SAME
+            aSc = angS(ih);             % arc-length station (decision D1)
+        end
         dv  = Sm - Hm;  aQN = atan2(dv(2), dv(1));
         eps_h = aQN - (aHc + 90*deg);
         eps_s = aQN - (aSc + 90*deg);
         epsb  = 0.5*(eps_h + eps_s);              % eq (7-34) obliquity
         ell   = hypot(dv(1), dv(2));
-        A_qn  = pi*(Hm(2) + Sm(2))*ell*cos(epsb); % obliquity-corrected
+        if strcmp(midArea, 'gross')
+            A_qn  = pi*(Hm(2) + Sm(2))*ell*cos(epsb); % obliquity-corrected
+        else
+            A_qn  = netQuasiNormalArea(Hm(2), Sm(2), ell, epsb, bbMid, beta_sMid(ih), ...
+                                       thDist.hub(ih), thDist.shr(ih), ZI, p.Results.Nchi);
+        end
         err   = A_qn - A_mid;
         shroudFit = struct('converged', abs(err) < 1e-10, 'iters', it, 'residual', err);
         if shroudFit.converged, break; end
         d = d - err/(pi*(Hm(2)+Sm(2))*1.2);
         d = max(d, 1e-4);
     end
+    if strcmp(midArea, 'gross'), break; end
+    Kp = rakeParameter(K_in, hub_z, hub_r, pts(:,1), pts(:,2), beta1h, beta2, ...
+                       beta1s + (beta2 - beta1s)*(3*zeta.^2 - 2*zeta.^3), zeta);
+    [bhp, ~] = hubBetaAt(Kp, beta1h, beta2, zeta);
+    couple = struct('converged', abs(bhp(ih) - bbMid) < 1e-10, 'iters', kp, ...
+                    'residual', bhp(ih) - bbMid);
+    bbMid = bhp(ih);
+    if couple.converged, break; end
+    end
+    shroudFit.coupling  = couple;
+    shroudFit.converged = shroudFit.converged && couple.converged;
+    shroudFit.A_target  = A_mid;
+    shroudFit.epsMid    = epsb;
     shr_z = pts(:,1);  shr_r = pts(:,2);
     for i = 1:Npts
         f = (i-1)/(Npts-1);
@@ -371,10 +433,12 @@ case 'spline'
         A_target(i) = A1geo + (A2 - A1geo)*f;
     end
     b2geo = b2_360;
+    if ~p.Results.Quiet
     fprintf(['impellerGeometry: NOTE ShroudMethod=''spline'' (default) controls\n' ...
              'passage area at three stations only, per Aungier sec. 6.5. Check\n' ...
              'passage_area_distribution.csv for the area error between them;\n' ...
              '''offset'' enforces the linear law exactly but can fold (see header).\n']);
+    end
 
 otherwise
     error('impellerGeometry: ShroudMethod must be ''offset'' or ''spline''.');
@@ -397,50 +461,13 @@ if bRc > 0.5
 end
 
 % ---------- 4) blade angle distributions (eqs 3.34-3.39, corrected A) ----------
-    function [bh, bbh] = hubBeta(K)
-        bbh = K*(pi/2) + (1-K)*(beta2 + beta1h)/2;          % eq (3.39)
-        Ac = -4*(beta2 - 2*bbh + beta1h);                   % CORRECTED (3.36)
-        Bc = 11*beta2 - 16*bbh + 5*beta1h;                  % eq (3.37)
-        Cc = -6*beta2 + 8*bbh - 2*beta1h;                   % eq (3.38)
-        bh = beta1h + Ac*zeta + Bc*zeta.^2 + Cc*zeta.^3;    % eq (3.35)
-    end
 beta_s = beta1s + (beta2 - beta1s)*(3*zeta.^2 - 2*zeta.^3); % eq (3.34)
 
-    function s = rakeSumAtK(K)
-        % Aungier sec 6.5: LE and TE rake angles set equal and opposite in
-        % sign  =>  rake_LE + rake_TE = 0. Rake measured as the tangential
-        % (wrap) offset between the hub and shroud camberlines.
-        [bh_,~] = hubBeta(K);
-        if max(abs(bh_)) > 85*deg, s = NaN; return; end
-        th_h_ = wrapCum(hub_z, hub_r, bh_);
-        th_s_ = wrapCum(shr_z, shr_r, beta_s);
-        s = (th_h_(1) - th_s_(1)) + (th_h_(end) - th_s_(end));
-    end
-
-rakeFound = true;
-if ischar(K_in) || isstring(K_in)                          % 'auto'
-    Ks = linspace(-0.4, 1.0, 29);      % Aungier: K limited to a max of 1
-    vals = arrayfun(@rakeSumAtK, Ks);
-    idx = find(~isnan(vals(1:end-1)) & ~isnan(vals(2:end)) & ...
-               vals(1:end-1).*vals(2:end) <= 0, 1);
-    if isempty(idx)
-        warning('impellerGeometry: no valid K in [-0.4,1] balances LE/TE rake; using K = 0.');
-        K = 0;  rakeFound = false;
-    else
-        lo = Ks(idx); hi = Ks(idx+1);
-        for it = 1:60
-            mid = 0.5*(lo+hi);
-            if rakeSumAtK(lo)*rakeSumAtK(mid) <= 0, hi = mid; else, lo = mid; end
-        end
-        K = 0.5*(lo+hi);
-    end
-else
-    K = K_in;
-end
+[K, rakeFound] = rakeParameter(K_in, hub_z, hub_r, shr_z, shr_r, beta1h, beta2, beta_s, zeta);
 if K > 1
     warning('impellerGeometry: K = %.3f exceeds Aungier''s maximum of 1.', K);
 end
-[beta_h, betaBarH] = hubBeta(K);
+[beta_h, betaBarH] = hubBetaAt(K, beta1h, beta2, zeta);
 % boundary-condition asserts (guards the corrected coefficients)
 assert(abs(beta_h(1)-beta1h) < 1e-9 && abs(beta_h(end)-beta2) < 1e-9, ...
     'impellerGeometry: hub blade cubic endpoint check FAILED.');
@@ -452,8 +479,8 @@ if max(abs(beta_h)) > 85*deg
 end
 
 % ---------- 5) wrap angles ----------
-theta_h = wrapCum(hub_z, hub_r, beta_h);
-theta_s = wrapCum(shr_z, shr_r, beta_s);
+theta_h = wrapAngle(hub_z, hub_r, beta_h);
+theta_s = wrapAngle(shr_z, shr_r, beta_s);
 TEwrapDiff = theta_h(end) - theta_s(end);
 rakeLE = theta_h(1)   - theta_s(1);
 rakeTE = theta_h(end) - theta_s(end);
@@ -485,7 +512,8 @@ geo.beta_h = beta_h;  geo.beta_s = beta_s;
 geo.theta_h = theta_h;  geo.theta_s = theta_s;
 geo.TEwrapDiff = TEwrapDiff;
 geo.rakeLE = rakeLE;  geo.rakeTE = rakeTE;  geo.bRc = bRc;
-geo.shroudMethod = shMeth;
+geo.shroudMethod = shMeth;  geo.stations = stations;  geo.midArea = midArea;
+geo.ZI = ZI;  geo.beta1h = beta1h;  geo.beta1s = beta1s;
 geo.thick = thick;  geo.tB1 = tB1;  geo.tB2 = tB2;
 geo.thick_hub = thick_hub;  geo.thick_shr = thick_shr;
 geo.thickness = thDist;      % full law struct: law, taperRatio, A, FtFu, dU2
@@ -577,20 +605,6 @@ if chatty
 end
 
 % ---------- helpers ----------
-    function th_end = wrapInt(cz, cr, bspan)
-        th = wrapCum(cz, cr, bspan);
-        th_end = th(end);
-    end
-    function th = wrapCum(cz, cr, bspan)
-        % theta(zeta) = int tan(beta)/r dm, trapezoid on the contour points
-        th = zeros(Npts,1);
-        for kk = 2:Npts
-            dm = hypot(cz(kk)-cz(kk-1), cr(kk)-cr(kk-1));
-            rm = 0.5*(cr(kk)+cr(kk-1));
-            bm = 0.5*(bspan(kk)+bspan(kk-1));
-            th(kk) = th(kk-1) + tan(bm)/rm*dm;
-        end
-    end
     function fn = writeCSV(fn, headers, data)
         fidc = fopen(fn,'w');
         fprintf(fidc,'%s', strjoin(headers,','));
@@ -599,4 +613,67 @@ end
         fprintf(fidc, fmt, data.');
         fclose(fidc);
     end
+end
+
+% ======================================================================
+function [bh, bbh] = hubBetaAt(K, beta1h, beta2, zeta)
+% Hub blade angle, eqs (3.35)-(3.39) with the corrected A (see header).
+bbh = K*(pi/2) + (1-K)*(beta2 + beta1h)/2;          % eq (3.39)
+Ac = -4*(beta2 - 2*bbh + beta1h);                   % CORRECTED (3.36)
+Bc = 11*beta2 - 16*bbh + 5*beta1h;                  % eq (3.37)
+Cc = -6*beta2 + 8*bbh - 2*beta1h;                   % eq (3.38)
+bh = beta1h + Ac*zeta + Bc*zeta.^2 + Cc*zeta.^3;    % eq (3.35)
+end
+
+% ======================================================================
+function [K, found] = rakeParameter(K_in, hub_z, hub_r, shr_z, shr_r, beta1h, beta2, beta_s, zeta)
+% Rake parameter K: given, or 'auto' = LE rake + TE rake = 0 (Aungier 2000
+% sec 6.5: equal and opposite). Rake is measured as the tangential (wrap)
+% offset between the hub and shroud camberlines.
+found = true;
+if ~(ischar(K_in) || isstring(K_in)), K = K_in; return; end
+th_s = wrapAngle(shr_z, shr_r, beta_s);
+f = @(K) rakeSum(K, hub_z, hub_r, th_s, beta1h, beta2, zeta);
+Ks = linspace(-0.4, 1.0, 29);      % Aungier: K limited to a max of 1
+vals = arrayfun(f, Ks);
+idx = find(~isnan(vals(1:end-1)) & ~isnan(vals(2:end)) & ...
+           vals(1:end-1).*vals(2:end) <= 0, 1);
+if isempty(idx)
+    warning('impellerGeometry: no valid K in [-0.4,1] balances LE/TE rake; using K = 0.');
+    K = 0;  found = false;
+    return
+end
+lo = Ks(idx); hi = Ks(idx+1);
+for it = 1:60
+    mid = 0.5*(lo+hi);
+    if f(lo)*f(mid) <= 0, hi = mid; else, lo = mid; end
+end
+K = 0.5*(lo+hi);
+end
+
+% ======================================================================
+function s = rakeSum(K, hub_z, hub_r, th_s, beta1h, beta2, zeta)
+bh = hubBetaAt(K, beta1h, beta2, zeta);
+if max(abs(bh)) > 85*pi/180, s = NaN; return; end
+th_h = wrapAngle(hub_z, hub_r, bh);
+s = (th_h(1) - th_s(1)) + (th_h(end) - th_s(end));
+end
+
+% ======================================================================
+function th = wrapAngle(cz, cr, bspan)
+% theta(zeta) = int tan(beta)/r dm, trapezoid on the contour points.
+dm = hypot(diff(cz), diff(cr));
+rm = 0.5*(cr(2:end) + cr(1:end-1));
+bm = 0.5*(bspan(2:end) + bspan(1:end-1));
+th = [0; cumsum(tan(bm)./rm.*dm)];
+end
+
+% ======================================================================
+function A = netQuasiNormalArea(rh, rs, ell, epsb, bh, bs, th, ts, Z, n)
+% Annulus area net of blade metal on one quasi-normal, Schiff eqs (3.61),
+% (3.62), (3.63), p. 34-35:
+%   A = sum (chi_i+1 - chi_i) (2 pi r_i - Z t/cos(beta_i)) cos(eps)
+% with radius, blade angle and thickness at the middle of each increment.
+f = ((1:n) - 0.5)/n;
+A = sum(2*pi*(rh + (rs - rh)*f) - Z*(th + (ts - th)*f)./cos(bh + (bs - bh)*f))*ell/n*cos(epsb);
 end

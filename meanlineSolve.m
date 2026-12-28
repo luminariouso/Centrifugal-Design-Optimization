@@ -101,20 +101,19 @@ design.bladeCount  = chn.bladeCount;
 % Built WITHOUT file output. Files are written at the end, and only for a
 % design that passes the acceptance gate (REQ-034); the geometry call is
 % deterministic, so the exported files are the geometry analysed here.
-g = cfg.opts.geom;
-geoArgs = {'Krake',        g.Krake, ...
-           'ShroudMethod', g.ShroudMethod, ...
-           'Npts',         g.Npts, ...
-           'ThicknessLaw', g.ThicknessLaw, ...
-           'TaperRatio',   g.TaperRatio, ...
-           'LEfrac',       g.LEfrac, ...
-           'TEfrac',       g.TEfrac, ...
-           'SplineM2',     cfg.opts.compat.shroudSpline, ...
-           'Verbose',      cfg.opts.verbose};
-if ~isnan(g.tB1), geoArgs = [geoArgs, {'tB1', g.tB1}]; end
-if ~isnan(g.tB2), geoArgs = [geoArgs, {'tB2', g.tB2}]; end
+geoArgs = geometryArgs(cfg);
 geo = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, phi, geoArgs{:}, 'ExportDir', '');
 design.geom = geo;
+
+% -------------------------------------- checks of the generated blade --
+% Mean camberline length (Schiff App. C), incidence and leading-edge metal
+% of the blade actually generated, and Aungier's incidence bound. These
+% report; they change nothing.
+Zb = outer.ZI_round;
+design.checks.camber = meanStreamline(geo, Zb, 'Nchi', cfg.opts.geom.Nchi);
+design.checks.camber.LBused = outer.LB;
+design.checks.leadingEdge    = leadingEdgeIncidence(geo, inlet, Zb);
+design.checks.incidenceLimit = incidenceLimit(inlet, inlet.i1_bar_deg*pi/180, gas);
 
 % -------------------------------------------------------------- throat --
 % Geometric throat from the 3D blade surfaces, choke mass flow (Casey &
@@ -129,6 +128,14 @@ if isfield(cfg.opts, 'throat') && cfg.opts.throat.enabled
                         'ZetaMax', cfg.opts.throat.ZetaMax);
 else
     design.throat = [];
+end
+
+% Contraction ratio with the leading-edge area of the generated blade, next
+% to the one impellerThroat forms with the requested blade angle. Reported
+% only: th.CrRatio, which the 'aungier' choke criterion reads, is unchanged.
+if ~isempty(design.throat)
+    x = design.checks.leadingEdge.metal.ALE_real/design.throat.A_th;    % Aungier (5-31)
+    design.checks.CrRatio_real = max(min(sqrt(x), 1 - (x - 1)^2), 0)*design.throat.A_th/design.throat.Astar;
 end
 
 % ------------------------------------------------------------ diffuser --
@@ -170,6 +177,8 @@ end
 design.stage = stageBookkeeping(cfg, design.coeff, outer, design.diffuser, gas, ...
                                 design.corr, design.exitSys);
 
+design.lossTrace = lossTrace(design);
+
 % ------------------------------------------------------------ envelope --
 design.envelope = checkEnvelope(design);
 
@@ -194,8 +203,19 @@ elseif ~isempty(design.exitSys)
 else
     cv.diffuser = true;
 end
-cv.all = cv.inletPass1 && cv.inlet && cv.outerFree && cv.outer && cv.corr && cv.geom && cv.diffuser;
+% Added 2026-12-27: the blade-count search with the generated camber length.
+% True when that option is off, because there is then nothing to converge.
+cv.bladeCount = logical(design.bladeCount.converged);
+cv.incidence  = logical(inlet.limitConverged);
+cv.all = cv.inletPass1 && cv.inlet && cv.outerFree && cv.outer && cv.corr && cv.geom && ...
+         cv.diffuser && cv.bladeCount && cv.incidence;
 design.converged = cv;
+
+% Results that rest on an unpublished reading of a source carry its name.
+design.hypotheses = {};
+if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
+    design.hypotheses = {'incidence set by the meridional reading of Aungier (1995) eq (12)'};
+end
 
 % ---------------------------------------------------------- acceptance --
 design.accept = acceptanceGate(design, cfg);
@@ -328,6 +348,23 @@ items = add(items, 'numerical', 'size-correction fixed point converged', design.
             '< 1e-7', cv.corr, 'sizeCorrection / outer-loop coupling');
 items = add(items, 'numerical', 'shroud mid-passage area converged', design.geom.shroudFit.residual, ...
             '|err| < 1e-10 m^2', cv.geom, 'impellerGeometry, Aungier sec 6.5');
+if strcmpi(cfg.opts.source.camberLength, 'geometry')
+    items = add(items, 'numerical', 'blade count converged with the generated camber length', ...
+                design.checks.camber.LB - design.outer.LB, '|dL_B| < 1e-8 m', ...
+                cv.bladeCount && abs(design.checks.camber.LB - design.outer.LB) < 1e-8, ...
+                'impellerChain/convergeCount; Schiff figs 3.5, 3.6');
+end
+if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
+    items = add(items, 'constraint', 'incidence bound met (HYPOTHESIS, meridional form)', ...
+                design.checks.incidenceLimit.sinBeta1, ...
+                sprintf('>= %.4f', design.checks.incidenceLimit.meridional.bound), ...
+                design.checks.incidenceLimit.meridional.met && cv.incidence, ...
+                'hypothesis on Aungier (1995) eq (12), not published');
+end
+mt = design.checks.leadingEdge.metal;
+items = add(items, 'constraint', 'leading-edge metal: inlet sizing = generated blade', ...
+            max(abs([diff(mt.t_hub), diff(mt.t_shr)])), '< 1e-12 m', mt.consistent, ...
+            'same thickness in Schiff (3.56) and in the blade (opts.inlet.tB1, opts.geom.tB1)');
 items = add(items, 'constraint', 'blade rake balance found (K in [-0.4, 1])', double(design.geom.rakeFound), ...
             '1', design.geom.rakeFound, 'Aungier sec 6.5, eq 6-17');
 items = add(items, 'constraint', 'blade loading at the integer count', design.bladeCount.BL, ...

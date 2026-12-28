@@ -71,6 +71,7 @@ cfg.opts.outer.Z0               = 15;
 cfg.opts.outer.beta2_0_deg      = -30;
 cfg.opts.outer.MaxIter          = 60;
 cfg.opts.outer.TolZ             = 1e-4;
+cfg.opts.outer.Zforce           = NaN;      % integer: solve at exactly this count
 
 cfg.opts.geom.Krake             = 'auto';
 cfg.opts.geom.ShroudMethod      = 'spline';
@@ -85,6 +86,7 @@ cfg.opts.geom.ThicknessLaw      = 'schiff';
 cfg.opts.geom.TaperRatio        = 0.40;    % t_shroud/t_hub ('tapered')
 cfg.opts.geom.LEfrac            = 0.10;
 cfg.opts.geom.TEfrac            = 0;       % 0 disables the TE blend
+cfg.opts.geom.Nchi              = 40;      % steps along a quasi-normal, Schiff (3.61), (C.8)
 
 cfg.opts.diffuser.r3_r2         = 1.10;
 cfg.opts.diffuser.b3_b2         = 0.90;
@@ -226,6 +228,32 @@ cfg.opts.compat.selector        = 'consistent';
 %                              (Aungier sec 9.4 rule, as at the vane LE)
 %                 'legacy'     blocked core passed unchanged (Q ~ 1.24)
 cfg.opts.compat.diffuserInlet   = 'mixedOut';
+
+% ---------------- source formulations (decisions D1-D4, D7) --------------
+% The first value is the default and reproduces the stored baselines. The
+% second is the formulation of the cited source. Each can be switched on
+% its own; docs/11 gives equations, pages and before/after results.
+%   shroudStations 'rotatedX'  | 'arcLength'   equal meridional fractions,
+%                  Schiff App. B, p. 131                          (D1, F1)
+%   midArea        'gross'     | 'net'         local blade metal removed at
+%                  mid passage, Schiff (3.61), p. 34              (D1, F6)
+%   exitW2         'alongBlade'| 'triangle'    W2 from the tip velocity
+%                  triangle, Schiff fig 3.5, p. 29                (D3, F3)
+%   camberLength   'fixedRatio'| 'geometry'    L_B of the generated blade,
+%                  Schiff App. C, p. 135-140; the blade count is then
+%                  searched over independently converged integers  (D2, F2)
+%   tipDistortion  'area'      | 'work'        lambda in the work equation,
+%                  Aungier (1995) eq (17), p. 5                   (D4, F4)
+%   incidenceLimit 'off'       | 'meridionalHypothesis'  HYPOTHESIS, not a
+%                  published relation: Aungier (1995) eq (12) read with the
+%                  meridional velocity. The printed form is always evaluated
+%                  and reported (design.checks.incidenceLimit).   (D7, F7)
+cfg.opts.source.shroudStations  = 'rotatedX';
+cfg.opts.source.midArea         = 'gross';
+cfg.opts.source.exitW2          = 'alongBlade';
+cfg.opts.source.camberLength    = 'fixedRatio';
+cfg.opts.source.tipDistortion   = 'area';
+cfg.opts.source.incidenceLimit  = 'off';
 
 % ---------------- acceptance gate (ER-06, ER-10, ER-19; REQ-034) --------
 % meanlineSolve evaluates every limit on the FINAL state and records the
@@ -636,6 +664,27 @@ if ~any(strcmpi(chkC.selector, {'consistent','legacy'}))
 end
 if ~any(strcmpi(chkC.diffuserInlet, {'mixedOut','massAngMom','legacy'}))
     error('meanlineConfig: opts.compat.diffuserInlet must be ''mixedOut'', ''massAngMom'' or ''legacy''.');
+end
+src = cfg.opts.source;
+allowed = {'shroudStations', {'rotatedX','arcLength'}; 'midArea', {'gross','net'}; ...
+           'exitW2', {'alongBlade','triangle'}; 'camberLength', {'fixedRatio','geometry'}; ...
+           'tipDistortion', {'area','work'}; 'incidenceLimit', {'off','meridionalHypothesis'}};
+for q = 1:size(allowed, 1)
+    if ~any(strcmpi(src.(allowed{q,1}), allowed{q,2}))
+        error('meanlineConfig: opts.source.%s must be ''%s'' or ''%s'' (got ''%s'').', ...
+              allowed{q,1}, allowed{q,2}{1}, allowed{q,2}{2}, src.(allowed{q,1}));
+    end
+end
+if strcmpi(src.camberLength, 'geometry') && strcmpi(chkC.bladeCount, 'legacy')
+    error('meanlineConfig: opts.source.camberLength = ''geometry'' needs opts.compat.bladeCount = ''integer''.');
+end
+if strcmpi(cfg.opts.geom.ShroudMethod, 'offset') && ...
+        ~(strcmpi(src.shroudStations, 'rotatedX') && strcmpi(src.midArea, 'gross'))
+    error('meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only.');
+end
+zf = cfg.opts.outer.Zforce;
+if ~(isscalar(zf) && (isnan(zf) || (zf == round(zf) && zf >= 2)))
+    error('meanlineConfig: opts.outer.Zforce must be NaN or an integer >= 2.');
 end
 if ~any(strcmpi(cfg.opts.accept.onFail, {'rejectedFolder','none'}))
     error('meanlineConfig: opts.accept.onFail must be ''rejectedFolder'' or ''none''.');

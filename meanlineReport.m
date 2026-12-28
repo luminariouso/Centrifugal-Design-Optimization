@@ -16,7 +16,7 @@ function meanlineReport(design, varargin)
 %           ACCEPTANCE block, or call designStatus(design).
 
 p = inputParser;
-p.addParameter('Sections', {'header','duty','coeff','inlet','outer','geom','throat','diffuser','exitsys','corr','stage','envelope','accept','files'});
+p.addParameter('Sections', {'header','duty','coeff','inlet','outer','geom','throat','checks','diffuser','exitsys','corr','stage','envelope','accept','files'});
 p.addParameter('Compact', false);
 p.parse(varargin{:});
 sec = p.Results.Sections;
@@ -224,6 +224,41 @@ if has(sec,'throat') && isfield(design,'throat') && ~isempty(design.throat)
                 ternary(th.stall, '<- STALL INDICATED', 'ok'));
     else
         fprintf('Inducer stall  : not evaluated -- no subsonic throat solution (choked)\n');
+    end
+end
+
+if has(sec,'checks') && isfield(design,'checks') && isfield(design.checks,'leadingEdge')
+    k = design.checks;  le = k.leadingEdge;  L = k.incidenceLimit;
+    fprintf('\n--- SOLVER CHECKS (docs/11) ---\n');
+    src = cfg.opts.source;  fn = fieldnames(src);  on = {};
+    for q = 1:numel(fn), on{end+1} = [fn{q} '=' src.(fn{q})]; end                  %#ok<AGROW>
+    fprintf('Formulation    : %s\n', strjoin(on, ', '));
+    fprintf('Incidence      : requested / of the generated blade [deg]  hub %+.2f / %+.2f   mean %+.2f / %+.2f   shroud %+.2f / %+.2f\n', ...
+            [[le.station.i_req]; [le.station.i_real]]*deg);
+    fprintf('LE metal       : hub %.3f / %.3f, casing %.3f / %.3f mm (inlet sizing / blade)  %s\n', 1e3*[le.metal.t_hub, le.metal.t_shr], ...
+            ternary(le.metal.consistent, 'equal', '<- DIFFERENT'));
+    fprintf('Blade length   : %.2f mm used in the blade loading, %.2f mm on the generated blade (Schiff App. C)%s\n', ...
+            1e3*o.LB, 1e3*k.camber.LB, ternary(abs(k.camber.LB/o.LB - 1) > 0.01, '  <- DIFFERENT', ''));
+    if isfield(design.bladeCount, 'candidates') && ~isempty(design.bladeCount.candidates)
+        cd = design.bladeCount.candidates;
+        for q = 1:numel(cd)
+            fprintf('  Z = %2d       : %s  BL %.4f%s%s\n', cd(q).Z, ternary(cd(q).converged, 'converged', ['FAILED (' cd(q).reason ')']), ...
+                    cd(q).BL, ternary(cd(q).BLok, '', '  above BLmax'), ternary(cd(q).selected, '  <- selected', ''));
+        end
+    end
+    fprintf('Incidence limit: Aungier (1995) eq (12) as printed needs sin(beta1) >= %.3f%s\n', L.printed.bound, ...
+            ternary(L.printed.attainable, '', '  <- UNATTAINABLE (above 1), not applied'));
+    if ~strcmp(src.incidenceLimit, 'off')
+        fprintf('                 HYPOTHESIS ACTIVE: meridional reading, i1 = %+.2f deg\n', L.meridional.i1_required*deg);
+    end
+    lt = design.lossTrace;
+    if ~isempty(lt)
+        fprintf('Loss trace     : points of eta_p\n');
+        for q = 1:numel(lt.name), fprintf('  %-36s %7.3f   p0 after %8.2f kPa\n', lt.name{q}, lt.points(q), lt.P0out(q)/1e3); end
+        fprintf('  %-36s %7.3f   closure %.0e\n', 'sum = 1 - eta_p', lt.total, lt.closure);
+        d = design.diffuser;
+        fprintf('Wall friction  : k = %.4f (provisional), c_f %.5f to %.5f, Re %.3g to %.3g (Schiff 6.34, 6.35)\n', ...
+                d.k, min(d.Cf), max(d.Cf), min(d.Re), max(d.Re));
     end
 end
 

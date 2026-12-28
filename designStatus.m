@@ -39,6 +39,10 @@ function s = designStatus(design, varargin)
 %               NaN unless the design is accepted, so max() over a set of
 %               designs can never select an invalid or unchecked one.
 %
+%   s.hypotheses names every unpublished assumption the design rests on
+%   (design.hypotheses). An 'accepted' design with an entry here is accepted
+%   only under that assumption.
+%
 % ASSUMPTIONS AND LIMITS
 %   'feasible' covers only what the package models: choke, continuity and
 %   the diffuser marches. It says nothing about stress, vibration or stall.
@@ -48,7 +52,8 @@ function s = designStatus(design, varargin)
 
 s = struct('converged', false, 'evaluated', false, 'feasible', false, ...
            'accepted', false, 'label', 'numerically failed', ...
-           'violations', {{}}, 'eta_p_rank', NaN, 'eta_s_rank', NaN);
+           'violations', {{}}, 'eta_p_rank', NaN, 'eta_s_rank', NaN, ...
+           'hypotheses', {{}});
 
 if ~isempty(varargin)
     s.violations = {varargin{1}.message};
@@ -57,6 +62,7 @@ end
 
 st    = design.stage;
 items = design.accept.items;
+if isfield(design, 'hypotheses'), s.hypotheses = design.hypotheses; end
 s.violations = {items(~[items.ok]).name};
 
 if ~design.converged.all

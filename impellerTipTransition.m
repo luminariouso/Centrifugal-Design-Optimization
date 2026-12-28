@@ -51,18 +51,20 @@ function tt = impellerTipTransition(outer, b2geo, r2, mdot, gas, mode)
 %   check      the balance is a quadratic in Cm_m; solving that quadratic
 %              directly gives the same state (verification/independent_chain.py).
 %
-% OPEN QUESTION, 2026-12-27 AUDIT -- read before relying on 'mixedOut'
-%   Two source readings bear on this function (docs/03 items 6 and 7):
-%   1. Aungier defines Cm2 = m/(rho2 A2), the MEAN velocity on the passage
-%      area (eqs 4-3, 4-5 and nomenclature p. 53; eq 6-20 p. 121). Schiff
-%      sizes A2 the same way (3.53, p. 31). impellerOuterLoop instead sizes
-%      A2 = lambda m/(rho2 Cm2). With the source reading the distortion part
-%      of Q (1.09) disappears and only blade metal (about 1.15) remains.
-%   2. His impeller analysis already contains the distortion and wake
-%      mixing losses (5-36, 5-39, p. 84), and eta_I was correlated with that
-%      analysis (p. 114). Charging a mixing loss here as well probably
-%      counts it twice. 'massAngMom' does not.
-%   The default is unchanged until the user decides.
+% WHAT IS PROVEN AND WHAT IS NOT (docs/11, D4 and D5)
+%   1. Cm2 = m/(rho2 A2) is the MEAN velocity on the net passage area in
+%      Aungier (2000) eqs 4-3, 4-5, 6-20 and Schiff (3.53). With
+%      opts.source.tipDistortion = 'work' the code uses it, and Q_in
+%      contains blade metal only. The default 'area' sizes A2 =
+%      lambda m/(rho2 Cm2), so Q_in contains distortion and metal.
+%   2. Aungier's impeller analysis charges distortion and wake mixing
+%      losses to the impeller (5-36, 5-39, p. 84). Whether eta_I (6-9)
+%      contains them is NOT stated. P. 114 says that lambda, the parasitic
+%      work and the leakage were developed with that analysis, and only
+%      that eta_I "has been correlated". An earlier version of this header
+%      claimed it for eta_I as well; that was a misreading. 'mixedOut' may
+%      therefore count a loss twice, or may be needed; no proof either way.
+%   The default 'mixedOut' is retained (user decision, Sprint 1).
 
 g = gas.gamma;  cp = gas.cp;  R = gas.R;  k = g/(g - 1);
 A   = 2*pi*r2*b2geo;

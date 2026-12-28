@@ -1,0 +1,30 @@
+function a = sourceOptions(varargin)
+% SOURCEOPTIONS  Name/value pairs that switch decisions on, by name.
+%   a = sourceOptions('D1','D2','D3','D4')
+%   D1 = F1 + F6 (stations, net mid area); F1 and F6 alone are accepted too.
+%   D5 total pressure held at the tip transition ('massAngMom')
+%   D6 Casey & Robinson (2021) p. 649 passage thickness 0.03 r2 hub, 0.01 r2
+%      casing, with an ASSUMED leading edge at half of it (needs r2, here
+%      the JetCat 63.5 mm; use 'D6', r2 for another radius)
+%   D7 meridional reading of Aungier (1995) eq (12): HYPOTHESIS
+a = {};  q = 1;
+while q <= numel(varargin)
+    switch upper(varargin{q})
+        case 'F1', a = [a, {'opts.source.shroudStations', 'arcLength'}];
+        case 'F6', a = [a, {'opts.source.midArea', 'net'}];
+        case 'D1', a = [a, {'opts.source.shroudStations', 'arcLength', 'opts.source.midArea', 'net'}];
+        case 'D2', a = [a, {'opts.source.camberLength', 'geometry'}];
+        case 'D3', a = [a, {'opts.source.exitW2', 'triangle'}];
+        case 'D4', a = [a, {'opts.source.tipDistortion', 'work'}];
+        case 'D5', a = [a, {'opts.compat.diffuserInlet', 'massAngMom'}];
+        case 'D6'
+            r2 = 0.0635;
+            if q < numel(varargin) && isnumeric(varargin{q+1}), r2 = varargin{q+1}; q = q + 1; end
+            a = [a, {'opts.geom.ThicknessLaw', 'tapered', 'opts.geom.TaperRatio', 1/3, ...
+                     'opts.inlet.tB1', 0.015*r2, 'opts.geom.tB2', 0.03*r2}];
+        case 'D7', a = [a, {'opts.source.incidenceLimit', 'meridionalHypothesis'}];
+        otherwise, error('sourceOptions: unknown item %s', varargin{q});
+    end
+    q = q + 1;
+end
+end
