@@ -126,6 +126,68 @@ function out = impellerOuterLoop(m_dot, T0_1, P0_1, phi, U2, r2, ...
 %   deHaller    W2/W1 (rule of thumb: keep >~ 0.6)
 %   LB          camberline length used [m]
 %   history     per-iteration trace (ZI, beta2, sigma, lambda)
+%
+% ITERATION (one loop, four coupled unknowns)
+%   variables  Z (blade count), beta2, lambda; sigma follows from Z, beta2
+%   start      Z0 = 15, beta2_0 = -30 deg, lambda = 1.3
+%   residuals  |dZ| < TolZ = 1e-4, |d beta2| < 1e-6 rad, |d lambda| < 1e-5
+%   update     successive substitution, no relaxation: the exit triangle is
+%              fixed before the loop, so the map is a strong contraction
+%              (5 passes for both validation cases)
+%   limit      MaxIter = 60; then out.converged = false and a warning
+%   check      a simultaneous Newton-type solve of the same equations gives
+%              the same answer to 0.05 % (docs/05)
+%
+% REFERENCES  Schiff (2013) eqs (3.20)-(3.33), (3.52); Aungier (2000) eqs
+%   (4-7)-(4-10), (4-42), (6-4), (6-5), (6-9), (6-10), (6-13); Wiesner (1967).
+%   The grouping of K_lambda (note 2 above) agrees with the structure of
+%   Aungier (4-12), p. 58.
+%
+% SOURCE FORMS AS OPTIONS (decisions D2, D3, D4; the defaults are the 5 Dec
+% forms, so the stored baselines do not move)
+%   'LB'       camber length [m]; NaN = LBratio*r2. impellerChain passes the
+%              length of the generated blade (meanStreamline.m) when
+%              opts.source.camberLength = 'geometry'. Schiff p. 24, 35.
+%   'W2Model'  'alongBlade'  W2 = Cm2/cos(beta2)            (5 Dec)
+%              'triangle'    W2 = sqrt(Cm2^2 + (U2 - Cu2)^2)
+%              Schiff fig 3.5, p. 29: W2 follows from the tip velocity
+%              triangle. His printed example confirms it (fig 8.9: W2 =
+%              106.391 m/s; along the blade it would be 88.1 m/s).
+%   'TipDistortion'  where the tip distortion factor lambda = 1/(1 - B2)
+%              acts. Angles here are from MERIDIONAL, backsweep negative, so
+%              Aungier's -cot(beta2,tangent) is +tan(beta2).
+%              'area'  (5 Dec, Schiff 3.28)
+%                   Cm2 is the CORE velocity;  m = rho2 Cm2 A2/lambda
+%                   A2  = lambda m/(rho2 Cm2)
+%                   I_B = sigma (1 + Cm2 tan(beta2)/U2) - U1 Cu1/U2^2
+%              'work'  (Aungier 1995 eq 17, p. 5; Aungier 2000 eqs 4-3, 4-5,
+%                   6-20; Schiff 3.53, p. 31)
+%                   Cm2 is the MEAN velocity;  m = rho2 Cm2 A2   (continuity)
+%                   A2  = m/(rho2 Cm2)
+%                   I_B = sigma (1 + lambda Cm2 tan(beta2)/U2) - U1 Cu1/U2^2
+%                   The core moves at lambda Cm2. Aerodynamic blockage
+%                   therefore enters the WORK (deviation of the core along
+%                   the blade) and not the passage area.
+%              In both, A2 is the area between the blades normal to Cm. Blade
+%              METAL enters only when A2 is turned into a width:
+%                   b2 = A2/(2 pi r2 - Z tB2/cos(beta2))    Schiff (3.60)
+%              With 'work' that width is used here (K_lambda, clearance
+%              ratio); with 'area' the 5 Dec width A2/(2 pi r2) is kept.
+%   'tB2'      span-effective blade thickness at the tip [m] for (3.60)
+%
+% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT (the defaults;
+% decisions in docs/08):
+%   F2  L_B = LBratio*r2 instead of the generated camber length.
+%   F3  W2 = Cm2/cos(beta2) assumes the flow leaves along the blade. The
+%       relative velocity in the actual triangle, slip included, is
+%       W2 = sqrt(Cm2^2 + (U2 - Cu2)^2) (Schiff fig 3.5, p. 29). The code's
+%       W2 is about 11 % low, so Z and BL are overstated and the reported
+%       de Haller number is 0.74 where the triangle gives 0.83.
+%   F4  A2 = lambda m/(rho2 Cm2). Schiff (3.53), p. 31 and Aungier (6-20),
+%       p. 121 use A2 = m/(rho2 Cm2) with lambda in the work equation.
+%       Schiff's own (3.28) supports the code's form, so the thesis is not
+%       consistent with itself; Aungier is unambiguous.
+%       The sign correction above is not affected.
 
 p = inputParser;
 p.addParameter('BLmax', 0.9);
@@ -153,6 +215,17 @@ p.addParameter('HeadRelation', 'polytropic');
 % Reynolds, roughness, clearance, calibration) -- see sizeCorrection.m.
 % Applied only in the 'etaI' bookkeeping.
 p.addParameter('EtaCorrection', 0);
+% Fixed (integer) blade count. NaN (default) solves ZI from BL = BLmax as
+% before. A finite value holds ZI there and re-converges beta2, sigma and
+% lambda at that count: the physical wheel has an integer number of
+% blades, and slip (eq 4-7), blockage (eq 3.21) and the backsweep that
+% delivers I_B (eq 3.31) must all be evaluated at THAT count (external
+% review ER-05). The returned BL is then the loading at the integer count.
+p.addParameter('ZFixed', NaN);
+p.addParameter('LB', NaN);
+p.addParameter('W2Model', 'alongBlade');
+p.addParameter('TipDistortion', 'area');
+p.addParameter('tB2', 0);
 p.parse(varargin{:});
 BLmax   = p.Results.BLmax;   LB      = p.Results.LBratio*r2;
 lamLog  = p.Results.LambdaLogCoef;
@@ -160,6 +233,23 @@ Z       = p.Results.Z0;      beta2   = p.Results.beta2_0;
 gamma   = p.Results.gamma;   R       = p.Results.R;   cp = p.Results.cp;
 MaxIter = p.Results.MaxIter; TolZ    = p.Results.TolZ;
 chatty  = p.Results.Verbose;
+Zfix    = p.Results.ZFixed;
+if ~isnan(p.Results.LB), LB = p.Results.LB; end
+w2tri   = strcmpi(p.Results.W2Model, 'triangle');
+lamWork = strcmpi(p.Results.TipDistortion, 'work');
+if ~w2tri && ~strcmpi(p.Results.W2Model, 'alongBlade')
+    error('impellerOuterLoop: W2Model must be ''alongBlade'' or ''triangle''.');
+end
+if ~lamWork && ~strcmpi(p.Results.TipDistortion, 'area')
+    error('impellerOuterLoop: TipDistortion must be ''area'' or ''work''.');
+end
+tB2     = p.Results.tB2;
+if ~isnan(Zfix)
+    if ~(isscalar(Zfix) && isfinite(Zfix) && Zfix >= 1 && Zfix == round(Zfix))
+        error('impellerOuterLoop: ZFixed must be a positive integer (got %g).', Zfix);
+    end
+    Z = Zfix;
+end
 deg     = pi/180;
 
 if beta2 > 0
@@ -246,13 +336,26 @@ converged = false;
 
 for it = 1:MaxIter
     % geometric exit area incl. blockage (eq 3.28) and tip width
-    A2 = lambda*m_dot/(rho2*Cm2);
-    b2 = A2/(2*pi*r2);
+    if lamWork
+        A2 = m_dot/(rho2*Cm2);                           % continuity, mean Cm2
+        b2 = A2/(2*pi*r2 - Z*tB2/cos(beta2));            % eq (3.60), metal
+    else
+        A2 = lambda*m_dot/(rho2*Cm2);
+        b2 = A2/(2*pi*r2);
+    end
 
     % new blade count from BL = BLmax (eqs 3.32 + 3.33 solved for ZI)
-    W2 = Cm2/cos(beta2);
-    Z_new = 8*pi*r2*U2*I_B/(BLmax*LB*(W1 + W2));
-    Z_new = max(Z_new, 5);   % floor: absurd Z means inputs are off
+    if w2tri
+        W2 = hypot(Cm2, U2 - Cu2);                       % tip velocity triangle
+    else
+        W2 = Cm2/cos(beta2);
+    end
+    if isnan(Zfix)
+        Z_new = 8*pi*r2*U2*I_B/(BLmax*LB*(W1 + W2));
+        Z_new = max(Z_new, 5);   % floor: absurd Z means inputs are off
+    else
+        Z_new = Zfix;            % integer count held; BL follows from it
+    end
 
     % Wiesner slip at zero flow, radial exit flow (eq 3.25 -> 4.7 form).
     % Equivalent to Aungier eq (4-7) sigma = 1 - sqrt(sin beta2_tangent)/Z^0.7,
@@ -282,7 +385,11 @@ for it = 1:MaxIter
     lambda_new = (Klam + (0.00175/phi)^2 + 0.0015/phi - lamLog*log(phi))*lamCorr;
 
     % new backsweep from CORRECTED eq (3.31) -- see header
-    tan_b2 = (U2/Cm2)*((I_B + U1*Cu1/U2^2)/sigma - 1);
+    if lamWork
+        tan_b2 = (U2/(lambda_new*Cm2))*((I_B + U1*Cu1/U2^2)/sigma - 1);  % Aungier 1995 (17)
+    else
+        tan_b2 = (U2/Cm2)*((I_B + U1*Cu1/U2^2)/sigma - 1);
+    end
     beta2_new = atan(tan_b2);
 
     history.it(end+1)     = it;
@@ -309,9 +416,14 @@ if ~converged
 end
 
 % final consistent values
-A2 = lambda*m_dot/(rho2*Cm2);
-b2 = A2/(2*pi*r2);
-W2 = Cm2/cos(beta2);
+if lamWork
+    A2 = m_dot/(rho2*Cm2);
+    b2 = A2/(2*pi*r2 - Z*tB2/cos(beta2));
+else
+    A2 = lambda*m_dot/(rho2*Cm2);
+    b2 = A2/(2*pi*r2);
+end
+if w2tri, W2 = hypot(Cm2, U2 - Cu2); else, W2 = Cm2/cos(beta2); end
 BL = 2*(4*pi*r2*U2*I_B/(Z*LB))/(W1 + W2);
 
 out.slipCorrected = slipCorrected;
@@ -346,6 +458,8 @@ out.etaI_resid  = out.etaI_corr/out.etaI_eq69 - 1;
 
 out.ZI       = Z;
 out.ZI_round = round(Z);
+out.ZFixed   = ~isnan(Zfix);
+out.BLmax    = BLmax;
 out.beta2    = beta2;
 out.sigma    = sigma;
 out.lambda   = lambda;
@@ -355,6 +469,11 @@ out.alpha2   = alpha2;
 out.Cu2 = Cu2;  out.Cm2 = Cm2;  out.C2 = C2;  out.W2 = W2;
 out.T02 = T02;  out.P02 = P02;  out.T2 = T2;  out.P2 = P2;  out.rho2 = rho2;
 out.A2 = A2;    out.b2 = b2;
+out.Cm2_mean = m_dot/(rho2*A2);          % mean over the passage area A2 [m/s]
+out.Cm2_core = lambda*out.Cm2_mean;      % core velocity, eq (4-3) [m/s]
+out.alpha2p  = atan((Cu2 - U2)/Cm2);     % relative flow angle in the triangle [rad]
+out.W2model  = lower(p.Results.W2Model);
+out.tipDistortion = lower(p.Results.TipDistortion);
 out.W1 = W1;
 out.deHaller = W2/W1;
 out.LB = LB;

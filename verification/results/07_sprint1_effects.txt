@@ -1,0 +1,24 @@
+jetcat, mode 1
+  state                               Z free   Z     BL   beta2 b2 [mm] PR stage   eta_p    Q in  margin %
+  5 Dec baseline (all legacy)         16.448 16.4481  0.900  -32.82   6.232   4.3959  0.8411  1.2406    -32.64
+  + shroud spline                     16.448 16.4481  0.900  -32.82   6.232   4.3959  0.8411  1.2406    -31.11
+  + integer blade count               16.448  17  0.864  -33.09   6.286   4.4005  0.8417  1.2514    -33.60
+  + mixed-out transition = Sprint 1   16.448  17  0.864  -33.09   6.286   4.3399  0.8338  1.2514    -33.60
+  blade count alone                   16.448  17  0.864  -33.09   6.286   4.4005  0.8417  1.2514    -34.95
+  mixed-out alone                     16.448 16.4481  0.900  -32.82   6.232   4.3393  0.8338  1.2406    -32.64
+nasa, mode 1
+  state                               Z free   Z     BL   beta2 b2 [mm] PR stage   eta_p    Q in  margin %
+  5 Dec baseline (all legacy)         17.195 17.195  0.900  -33.43   5.065   5.8400  0.8265  1.2531    -35.55
+  + shroud spline                     17.195 17.195  0.900  -33.43   5.065   5.8400  0.8265  1.2531    -34.67
+  + integer blade count               17.195  18  0.850  -33.81   5.112   5.8487  0.8272  1.2646    -37.12
+  + mixed-out transition = Sprint 1   17.195  18  0.850  -33.81   5.112   5.7422  0.8186  1.2646    -37.12
+  blade count alone                   17.195  18  0.850  -33.81   5.112   5.8487  0.8272  1.2646    -37.81
+  mixed-out alone                     17.195 17.195  0.900  -33.43   5.065   5.7402  0.8184  1.2531    -35.55
+jetcat duty, mode 3 (PR 3.6, 0.9 kg/s, r2max 63.5 mm)
+  state                               Z free   Z     BL   beta2 b2 [mm] PR stage   eta_p    Q in  margin %
+  5 Dec baseline (all legacy)         15.771 15.7709  0.900  -32.61   7.281   3.6000  0.8515  1.2411    -31.25
+     N 73120 rpm, inlet flow angle 60.00 deg
+  Sprint 1                            15.761  16  0.884  -32.71   7.215   3.6000  0.8437  1.2404    -23.12
+     N 73496 rpm, inlet flow angle 54.14 deg
+  Sprint 1 with the old selector      15.811  16  0.886  -32.71   7.218   3.6000  0.8438  1.2409    -29.36
+     N 73494 rpm, inlet flow angle 60.00 deg

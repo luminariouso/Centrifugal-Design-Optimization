@@ -93,6 +93,8 @@ p.addParameter('Nslice', 40);
 p.addParameter('TaperRatio', 1.0);   % t_shroud/t_hub, forwarded to the eq (3.56) march
 p.addParameter('Relax', 0.7);
 p.addParameter('Verbose', false);
+p.addParameter('AngleLaw', 'linear');   % see iterateInletSizing; 'generated' is an experiment
+p.addParameter('SlopeRatio', 1);
 p.parse(varargin{:});
 
 ZI          = p.Results.ZI;
@@ -117,6 +119,7 @@ end
     iterateInletSizing(m_dot, T0_1, P0_1, alpha1_deg, a1p_bar_deg, i1_bar_deg, ...
                        N_rpm, ZI, tB1, r1h, r1s0, r1m0, Nslice, ...
                        'Relax', relax, 'r2', r2, 'TaperRatio', taperR, ...
+                       'AngleLaw', p.Results.AngleLaw, 'SlopeRatio', p.Results.SlopeRatio, ...
                        'Verbose', chatty);
 
 % Hub/shroud blade angles come from the endpoints of the converged span, so
@@ -141,6 +144,7 @@ design.taperRatio = taperR;
 design.mdot_calc  = mdot_calc;
 design.state      = state;
 design.history    = history;
+design.angleLaw   = lower(p.Results.AngleLaw);
 
 if chatty
     fprintf(['impellerDesign: converged r1h=%.5f r1s=%.5f r1m=%.5f m in %d iters; ' ...

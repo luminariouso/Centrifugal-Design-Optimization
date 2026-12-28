@@ -1,0 +1,9 @@
+inlet: rho Cx A1 = 0.9105 kg/s against 0.907; tip M_rel 1.202 (published 1.2); tip flow angle -60.3 deg (published -60.3); rms M_rel 1.018
+published geometry                     A_th 2627 mm2   A* 2625 mm2   margin +0.1 %   throat r_rms 34.5 mm   widths hub/cover 4.32/7.98 mm
+  radial-element check, mid-inducer wrap from the hub curve -22.6 deg, from the cover curve -22.5 deg
+blade angle +1 deg (opens)             A_th 2671 mm2   A* 2621 mm2   margin +1.9 %   throat r_rms 34.6 mm   widths hub/cover 4.36/8.19 mm
+blade angle -1 deg (closes)            A_th 2572 mm2   A* 2627 mm2   margin -2.1 %   throat r_rms 34.5 mm   widths hub/cover 4.29/7.77 mm
+thickness +0.1 mm                      A_th 2586 mm2   A* 2624 mm2   margin -1.4 %   throat r_rms 34.5 mm   widths hub/cover 4.22/7.88 mm
+thickness -0.1 mm                      A_th 2668 mm2   A* 2626 mm2   margin +1.6 %   throat r_rms 34.5 mm   widths hub/cover 4.42/8.08 mm
+same, with the MATLAB's thickness rule A_th 2095 mm2   A* 2627 mm2   margin -20.3 %   throat r_rms 34.5 mm   widths hub/cover 3.73/6.20 mm
+  (0.02 r2 at the leading edge rising to 0.04 r2 at 10 % of the length, hub to casing, r2 = 79.76 mm)

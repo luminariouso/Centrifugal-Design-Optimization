@@ -1,0 +1,14 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 1383 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('mode3b')"
+inletStudy('mode3b')
+case                           Z      BL    N rpm  PR/3.6-1    a1' |   i req   i gen |    bound gen resid | cont [%] dr1m[um] |   margin CrAth/A* |      PR   eta_p   eta_s | warnings, status, failed checks
+m3 D1-4+D6 C selected         13  0.8960    73698  -2.4e-07  54.84 |  +1.514  -0.000 |  0.64676  -0.07086 |  +0.0444    -1.96 |   -2.37%    0.975 |  3.6000  0.8396  0.8089 | 4w, converged, physically infeasible: impeller geometric throat passes the design flow
+m3 D1-4+D6 C forced           14  0.8289    73685  -2.7e-07  54.85 |  +1.501  -0.000 |  0.64808  -0.07231 |  +0.0482    -2.16 |   -2.97%    0.969 |  3.6000  0.8399  0.8092 | 4w, converged, physically infeasible: impeller geometric throat passes the design flow
+m3 D1-4+D6 H selected         14  0.8400    73687  -2.6e-07  54.65 |  +5.171  +3.294 |  0.64979  -0.02525 |  -0.1323    +2.35 |   +3.01%    1.023 |  3.6000  0.8398  0.8092 | 3w, exploratory, rests on a HYPOTHESIS
+m3 D1-4+D6 H forced           13  0.9075    73699  -2.3e-07  54.65 |  +5.071  +3.188 |  0.64841  -0.02537 |  -0.1245    +2.29 |   +3.43%    1.028 |  3.6000  0.8396  0.8089 | 3w, feasible, rejected by constraints: blade loading at the integer count
+m3 D1-4+D6 F selected         14  0.8451    73687  -2.6e-07  55.08 |  +7.323  +5.171 |  0.64089  +0.00311 |  -0.1384    +1.64 |   +6.48%    1.056 |  3.6000  0.8398  0.8091 | 3w, exploratory, rests on a HYPOTHESIS
+m3 D1-4+D6 F forced           13  0.9130    73700  -2.3e-07  55.05 |  +7.227  +5.071 |  0.64016  +0.00287 |  -0.1296    +1.61 |   +6.90%    1.061 |  3.6000  0.8396  0.8088 | 3w, feasible, rejected by constraints: blade loading at the integer count
+m3 D1-4+D6 U selected         14  0.8449    73688  -2.6e-07  54.81 |  +7.142  +5.051 |  0.64604  -0.00000 |  -0.1318    +1.46 |   +6.11%    1.052 |  3.6000  0.8398  0.8091 | 3w, exploratory, rests on a HYPOTHESIS
+m3 D1-4+D6 U forced           13  0.9128    73700  -2.3e-07  54.80 |  +7.059  +4.960 |  0.64491  -0.00000 |  -0.1239    +1.46 |   +6.55%    1.058 |  3.6000  0.8396  0.8088 | 3w, feasible, rejected by constraints: blade loading at the integer count
+m3 D1-4+D6 V selected         14  0.8449    73688  -2.6e-07  54.70 |  +7.203  +5.122 |  0.64840  -0.00000 |  +0.0442    -2.36 |   +6.29%    1.059 |  3.6000  0.8398  0.8091 | 3w, exploratory, rests on a HYPOTHESIS
+m3 D1-4+D6 V forced           13  0.9129    73700  -2.3e-07  54.70 |  +7.116  +5.026 |  0.64712  -0.00000 |  +0.0407    -2.11 |   +6.74%    1.064 |  3.6000  0.8396  0.8088 | 3w, feasible, rejected by constraints: blade loading at the integer count

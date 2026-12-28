@@ -1,0 +1,24 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 121 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('warnings')"
+inletStudy('warnings')
+mode 1, D1-D4, D7 off, Z 14: 5 warnings
+  Mu2                           1.567   limit <= 1.0 for Aungier target    C&R 10.7.1: Aungier has no Mach loss; use stageTarget caseyRobinson
+  stage PR                      4.325   limit <= 3.5                       industrial single-stage data (proxy)
+  r1s/r2                       0.7394   limit 0.5-0.73                     C&R 11.2; Korpela 2011
+  r1h/r1s                      0.2556   limit 0.3-0.7                      Japikse 1996 (design guideline)
+  throat choke margin         -0.1453   limit > 0                          C&R 11.30-11.34
+mode 1, D1-D4 + D6, D7 off, Z 14: 4 warnings
+  Mu2                           1.567   limit <= 1.0 for Aungier target    C&R 10.7.1: Aungier has no Mach loss; use stageTarget caseyRobinson
+  stage PR                      4.305   limit <= 3.5                       industrial single-stage data (proxy)
+  r1h/r1s                      0.2657   limit 0.3-0.7                      Japikse 1996 (design guideline)
+  throat choke margin         -0.0902   limit > 0                          C&R 11.30-11.34
+mode 3, D1-D4, D7 off, Z 13: 4 warnings
+  Mu2                           1.441   limit <= 1.0 for Aungier target    C&R 10.7.1: Aungier has no Mach loss; use stageTarget caseyRobinson
+  stage PR                        3.6   limit <= 3.5                       industrial single-stage data (proxy)
+  r1h/r1s                      0.2682   limit 0.3-0.7                      Japikse 1996 (design guideline)
+  throat choke margin        -0.08914   limit > 0                          C&R 11.30-11.34
+mode 3, D1-D4 + D6, D7 off, Z 13: 4 warnings
+  Mu2                           1.443   limit <= 1.0 for Aungier target    C&R 10.7.1: Aungier has no Mach loss; use stageTarget caseyRobinson
+  stage PR                        3.6   limit <= 3.5                       industrial single-stage data (proxy)
+  r1h/r1s                      0.2753   limit 0.3-0.7                      Japikse 1996 (design guideline)
+  throat choke margin        -0.05139   limit > 0                          C&R 11.30-11.34

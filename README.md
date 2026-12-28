@@ -3,7 +3,56 @@
 MATLAB implementation of the Aungier (1995/2000) preliminary design method
 as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 
+> **Audit of Sprint 1, 27 December 2026.** Read [docs/04](docs/04_Throat_Choking_Investigation.md) and
+> [docs/08](docs/08_Engineering_Decision_Log.md) before using any geometry. Both presets choke at the
+> impeller throat, mostly because the blade passage is built narrower than the cited method prescribes.
+> The presets are not validated against experiment ([docs/06](docs/06_Verification_and_Validation.md)).
+>
+> **Solver verification.** The published forms now exist as switches (`cfg.opts.source`), **off by default**.
+> With them the package reproduces Schiff's printed example. JetCat still chokes. Read
+> [docs/11](docs/11_Solver_Verification.md) first: it corrects several statements of the audit.
+>
+> **Inlet checks.** The blade that is built has 1 to 3 deg less incidence at the mean radius than the
+> sizing requests. Designs that rest on the D7 hypothesis are *exploratory* and kept out of the ordinary
+> ranking. The model has no incidence loss, so efficiencies are **not ranked across incidence settings**
+> ([docs/12](docs/12_Inlet_Verification.md)).
+>
+> **Thesis baseline.** D1 to D4 together are the candidate: `sourceOptions('thesis')`. The defaults are
+> unchanged; the plan for changing them is in [docs/13](docs/13_Default_Migration_Plan.md).
+> For native MATLAB evidence run `verification/matlabEvidence.m` once.
+
+## Documentation
+
+| | |
+|---|---|
+| [01 Mathematical foundation](docs/01_Mathematical_Foundation.md) | derivations, worked JetCat example |
+| [02 Equation traceability](docs/02_Equation_Traceability.md) | every equation, its source page and its function |
+| [03 Sprint 1 verification](docs/03_Sprint1_Verification.md) | each correction against the 5 December baseline |
+| [04 Throat choking](docs/04_Throat_Choking_Investigation.md) | why the impeller chokes |
+| [05 Numerical methods](docs/05_Numerical_Methods.md) | iterations, tolerances, grid study |
+| [06 Verification and validation](docs/06_Verification_and_Validation.md) | what is and is not proven |
+| [07 Optimisation readiness](docs/07_Optimization_Readiness.md) | what the efficiency reacts to |
+| [08 Decision log](docs/08_Engineering_Decision_Log.md) | implemented changes, open decisions |
+| [09 Model limitations](docs/09_Model_Limitations.md) | |
+| [10 Flowchart](docs/10_Code_Flowchart.md) | |
+| **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
+| **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
+| **[13 Default migration plan](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: steps, effects, dry run. Not applied |
+| [references.bib](docs/references.bib), [verification/](verification/README.md) | |
+
 ## Running it
+
+Published formulations (docs/11), all at once:
+
+```matlab
+addpath('verification')
+s = sourceOptions('D1', 'D2', 'D3', 'D4');
+design = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', s{:}));
+meanlineReport(design, 'Sections', {'checks', 'accept'})
+```
+
+Tests: `runTests` protects the defaults, `testSourceForms` the switched-on forms, `testInletChecks` the inlet checks,
+the status rules and the baseline comparison itself. A comparison run never writes a baseline.
 
 ```matlab
 design = runMeanline;              % interactive, all three modes
@@ -31,8 +80,8 @@ R = sensitivityStudy('N', 70000, 90000, 2500);   % efficiency/PR sensitivity
 | Config | `meanlineConfig` | builds and validates `cfg`; mode 3 calls `designPoint` |
 | Solve | `meanlineSolve` | **pure** — `cfg` in, `design` out, no printing |
 | Report | `meanlineReport` | all console output |
-| Harness | `runTests`, `sweep`, `sensitivityStudy` | regression and sensitivity |
-| Physics | `thermoCalc`, `aungierHead`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
+| Harness | `runTests`, `sweep`, `sensitivityStudy`, `designStatus` | regression, sensitivity, and what a design may be used for |
+| Physics | `thermoCalc`, `aungierHead`, `impellerChain`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `clampedSpline3`, `impellerTipTransition`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
 | Support | `gasProperties`, `reportConvergence` | single fluid source, uniform loop reporting |
 
 `attic/` holds superseded drafts (`Meanline_V4`, `Meanline`, `Aungier_Main`,
@@ -167,6 +216,73 @@ guard each one.
 | eq 3.55, incidence ratio | `i1s = 4·i1h` | **`i1s = 0.25·i1h`** (§6.5) | mean incidence −7.4° → 0° |
 | eq 3.29/3.31, backsweep sign | implies forward sweep | **eq (4-3)** `1 − λφ2 cot β2,tan` | backswept, not forward |
 | eq 6.39, hub constant A | `−z2h − Br2 − Cr2²` | `z2h − Br2 − Cr2²` | hub meets the impeller tip |
+
+## Sprint 1 corrections (2026-12-20)
+
+Correctness fixes from the 20 Dec external review (tracker IDs in
+brackets). Every one has an `opts.compat.*` switch; with all of them set
+to `'legacy'` the package reproduces the 5 Dec checkpoint to 1e-12
+(`runTests`: `all compat legacy == 2026-12-05 package`), and the 24 Nov
+and pre-24 Nov fixtures still reproduce with the same switches. That is
+the proof that each correction is the only thing that moved its numbers.
+
+| Item | What was wrong | Correction and source | Switch |
+|---|---|---|---|
+| ER-17 (REQ-008) | Shroud spline: end-slope term of M2 divided by (X3−X2) | (X3−X1), from slope continuity at the interior knot of the clamped spline, Aungier (7-15)-(7-20). Now `clampedSpline3.m`, unit-tested | `shroudSpline` |
+| ER-05 (REQ-036) | Outer loop kept a real ZI; inlet re-run at `round(ZI)`, so slip and blockage used a non-integer count and BL could exceed BLmax (JetCat: 16 blades, BL 0.925) | ZI = ceil(free ZI) = smallest count with BL ≤ BLmax (thesis eqs 3.32-3.33); inlet re-sized and β2, σ, λ re-converged at that count (`impellerOuterLoop 'ZFixed'`) | `bladeCount` |
+| ER-04 (REQ-036) | Mode-3 selector used zero prewhirl, its own tB1 = 0.02·r2max, default outer options, no size correction; optimised inlet angle never reached cfg | Selector evaluates every candidate with `impellerChain`, the final solve's own code; optimised α′1 carried into cfg | `selector` |
+| ER-08 (REQ-033) | Diffuser started from the blocked core (ρ2, Cm2) on the full width 2πr2·b2geo: Q = 1.25 (JetCat), 1.26 (NASA) | Mixed-out transition, `impellerTipTransition.m`: mass, angular momentum, energy and meridional momentum, Johnston & Dean (1966) sudden expansion. Low-Mach limit checked against Borda-Carnot. `'massAngMom'` (P0 held, Aungier sec 9.4) kept as an option | `diffuserInlet` |
+| ER-03 (REQ-035) | Inlet convergence read from a field never written, defaulting to true | Read `state.converged` for both inlet passes; outer (free and integer), size-correction residual and diffuser march added to `design.converged` | — |
+| ER-10 | Choked vaneless march still labelled as the diffuser exit | `diffuser.complete`; fails convergence and acceptance | — |
+| ER-19 | `ex.choked` hard-set false | `ex.choked = C_r·A_th/A* ≤ 1` (Aungier 5-31/5-32); `ex.marchesComplete` | — |
+| ER-06, ER-10, ER-19 (REQ-034) | Limits checked on the seed, not the final state; infeasible designs reached CAD export | `design.accept`: every limit on the FINAL state, each with value, limit and source. Failing designs are written only to `<dir>/REJECTED_<name>/` with `REJECTED_reasons.txt` (`opts.accept.onFail`) | — |
+| ER-18 | MATLAB string keys ignored by `getOpt` | Strings converted to char at entry (`meanlineConfig`, `sensitivityStudy`) | — |
+| ER-12 | Fixtures were Octave text files | All fixtures MATLAB binary; `runTests` saves binary in both environments | — |
+| ER-21 (part) | Size-correction loop stopped after 6 passes silently | Residual stored, `corr.converged` | — |
+
+**Decisions recorded (Jay, 2026-12-20).** Diffuser inlet = mixed-out;
+acceptance choke criterion = geometric margin > 0 (`opts.accept.choke`,
+`'aungier'` available); failing designs export to `REJECTED_<name>/`.
+
+**Acceptance gate** (`opts.accept`, report block `--- ACCEPTANCE GATE ---`):
+convergence of every loop; BL ≤ BLmax at the integer count; impeller
+throat (geometric, Aungier or off); user-set `opts.designPoint` limits
+(r2max, Nmax, M1s_max, deHaller_min) on the final state; stage PR match in
+mode 3; diffuser-inlet continuity; vaneless march complete; and for the
+vaned exit system: march completion, vane throat not choked and clearing
+CrMin, sizing feasible, 2θc/L limits, casing, bend area check, combustor
+swirl/Mach (REQ-011) and deswirl DF.
+
+**Effect on the validation cases** (mode 1, vaneless, all corrections on):
+
+| | JetCat 5 Dec → now | NASA 5 Dec → now |
+|---|---|---|
+| ZI (free → built) | 16.45 → **17** (was 16) | 17.19 → **18** (was 17) |
+| BL at built count | 0.925 (over BLmax) → 0.864 | 0.910 (over BLmax) → 0.850 |
+| β2 | −32.82° → −33.09° | −33.43° → −33.81° |
+| diffuser inlet Q | 1.251 → **1.000** | 1.265 → **1.000** |
+| diffuser inlet Mach | 1.017 → 0.946 | 1.096 → 1.022 |
+| mixing loss at the tip | — → 0.92 % P0 | — → 1.07 % P0 |
+| PR_stage | 4.396 → 4.340 | 5.840 → 5.742 |
+| η_p,stage (vs Aungier target) | 0.8411 → 0.8338 (+1.1 pt) | 0.8265 → 0.8186 (−0.6 pt) |
+| throat margin_geo | −32.6 % → −33.6 % | −35.6 % → −37.1 % |
+
+The throat gets slightly *worse*: the spline fix gains ~1.5 points, but the
+extra blade that BLmax requires adds metal at the throat. Splitter blades
+(Sprint 2) reduce the metal at the throat, but the December 2026 audit found
+that they do not clear the choking on their own (docs/04, section 7).
+
+**Mode 3** (JetCat duty, r2max 63.5 mm), reproducing the review's figures:
+margin −31.25 % (5 Dec) → −25.45 % with the selector fix alone (review:
+−25.48 %) → **−23.12 %** with all corrections (review, spline + angle:
+−23.01 %). α′1 54.1° instead of 60°. Still not accepted: the throat
+chokes. The audit recommends correcting the geometry before Sprint 2
+(docs/08, D8). The mixed-out transition is kept (docs/11, section 6).
+
+**Not changed in Sprint 1** (tracked): splitters (REQ-007), choke margin
+as a mode-3 search constraint by default, hard vs advisory limit table
+(REQ-038), pressure-matched outer search (REQ-032), NASA preset (ER-13/28),
+calibration at preset conditions (ER-23).
 
 ## Implementation bug fixed (2026-10-17)
 
@@ -538,7 +654,8 @@ R = sensitivityStudy('opts.geom.TaperRatio', [0.3 0.4 0.5]);  % any cfg path, SI
 
 Options: `'Model'` (`jetcat` | `nasa` | `none`), `'Mode'` (1 | 2 | 3),
 `'Diffuser'` (`vaneless` | `vaned`), `'Base'` (further fixed overrides),
-`'Throat'` (default off for speed), `'Plot'`, `'CSV'` (default
+`'Throat'` (default on since the audit; off is faster, but then no point
+can be classed as feasible), `'Plot'`, `'CSV'` (default
 `sensitivity_results/sensitivity_<var>.csv`), `'Quiet'`, `'SI'`.
 
 Catalogue variables take the units shown by `'list'` (r2 in mm, P0_1 in
@@ -557,14 +674,24 @@ section), so they are the same numbers `meanlineReport` prints:
 | `PR_target`, `PR_err` | cycle PR and delivered/target − 1 |
 
 Context per point: N, U2, Mu2, phi, shaft power (m·I·U2²), envelope
-warnings, status. Failed points are NaN with the reason in `R.status`;
-solver NOTE messages are collected in `R.solverNotes`.
+warnings, ZI, throat margin and status. `R.status` holds one of the
+labels of `designStatus.m` (accepted; exploratory, rests on a HYPOTHESIS or
+an EXPERIMENT, or the origin of its incidence is NOT DECLARED; feasible, rejected by constraints;
+converged, physically infeasible; converged, not fully evaluated; not
+converged; numerically failed) and `R.violations` the failed checks. Points
+that threw an error are NaN. Solver NOTE messages are in `R.solverNotes`.
 
-**Derived quantities.** The reference point is the point nearest the base
-value of the variable, or the middle of the range if the base value lies
-outside it. Changes are ΔPR_stage in % and Δη_p,stage in points from that
+**Derived quantities.** Only converged points are used. The reference is
+the converged point nearest the base value of the variable, or nearest the
+middle of the range if the base value lies outside it. Only accepted
+designs are ranked (`R.rank`). Exploratory designs have their own list,
+`R.rank_exploratory`, also sorted by stage efficiency. **Both lists are empty
+if the incidence setting varies over the study** (`R.comparison`): the model
+has no incidence loss, so its efficiency cannot show a best incidence. The raw
+values stay. A study at one fixed incidence is ranked as before. Changes are ΔPR_stage in % and Δη_p,stage in points from that
 point. The elasticity is the local (x/y)(dy/dx) from a central difference
-over the neighbouring points: +2.3 for PR_stage against N means that 1 %
+over the neighbouring points (one-sided if one of them did not converge;
+`R.stencil.bladeJump` warns when the blade count differs between them): +2.3 for PR_stage against N means that 1 %
 more speed gives about 2.3 % more stage PR.
 
 **Guards.** The tool warns before running when the sweep cannot show
@@ -620,10 +747,12 @@ implementation, and are reported rather than silently absorbed:
   Since 2026-11-25 the level is corrected for size, Reynolds number,
   roughness and clearance, and `'caseyRobinson'` adds the tip-Mach
   dependence -- but blade geometry still does not enter.
-- **Japikse is not citeable from this project.** The copy of *Introduction
-  to Turbomachinery* contains no readable text, so the friction constant
+- **Japikse is not citeable from this project.** The work Schiff cites is
+  *Centrifugal Compressor Design and Performance* (Concepts ETI, 1996). It
+  is not in the project, so the friction constant
   range k = 0.0056–0.025 in `vanelessDiffuser` is cited via the Schiff
-  thesis, not the primary source.
+  thesis (p. 86), not the primary source. Johnston & Dean (1966, p. 59)
+  recommend c_f = 0.005-0.01; k = 0.010 gives 0.0095 (docs/08, D10).
 
 ## Conventions
 

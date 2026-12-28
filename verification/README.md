@@ -1,0 +1,58 @@
+# Verification scripts
+
+Written for the December 2026 audit ([docs](../docs)). They check the package from outside. None of them changes it.
+
+| File | What it does | Output |
+|---|---|---|
+| `dumpMatlabReference.m` | writes the MATLAB results used below | `matlab_reference.json` |
+| `independent_chain.py` | solves the same equations by other methods and compares 31 quantities per case | `results/01` |
+| `throat_investigation.py` | other throat definitions, grid study, attribution along the blade | `results/02` |
+| `throat_corrections.py` | throat margin when each departure from the sources is removed; incidence, thickness, splitters | `results/03` |
+| `nasa_cr134782_check.py` | throat method applied to a published inducer | `results/04` |
+| `tip_transition_check.py` | tip distortion and mixing options | `results/05` |
+| `verifyThroatNumerics.m` | exact cascade test and MATLAB grid study | `results/06` |
+| `sprint1Effects.m` | effect of each Sprint 1 correction | `results/07` |
+| `new_sources_check.py` | Aungier (1995) eq (12) in both readings, throat margins with it, mixing loss and friction range of Johnston & Dean | `results/09` |
+| `jd_fig14_check.py` | their Fig 3 and Fig 14 against their own equations | `results/10` |
+| `verifyVanelessDiffuser.m` | the package's diffuser march: low-Mach limit and measured loss | `results/11` |
+| `variableAudit.m` | which variables the efficiency reacts to (several minutes) | `results/08` |
+| `schiffExample.m` | Schiff's figs 8.8, 8.9 from his published inputs | `results/12` |
+| `solverVerification.m` | effects, blade count, incidence, transition, thickness, incidence limit, friction, contributions, mode 3, grid study | `results/13` to `22` |
+| `dumpSourceCases.m`, `independent_sources.py` | nine designs with the published forms, solved again by other methods | `results/23` |
+| `audit_reconciliation.py` | from the audit's corrected margins to the present ones, step by step | `results/26` |
+| `sourceOptions.m` | names D1 to D7 for the switches in `cfg.opts.source` | |
+| `inletStudy.m` | requested against built incidence, both sides of Eq. (12), continuity split, fixed and updated target, the opt-in inlet experiment, modes 1 and 3, finer grids ([docs/12](../docs/12_Inlet_Verification.md)) | `results/27` to `34`, `39` |
+| `independent_inlet.py` | the experiment's designs solved again in Python, all inlet unknowns at once | `inlet_reference.json`, `results/43` |
+| `compareRevisions.m` | bit comparison of the results of two revisions, seven cases | `results/44` |
+| `check_terms.py` | endwall and flow-angle term of the requested incidence, 11 stored designs, plain Python | `results/50` |
+| `matlabEvidence.m` | all three suites with full defaults, environment, commit, failures by name, ER-18, baseline files; **meant for native MATLAB** | `results/matlab/` |
+| `plot_inlet.py` | figure of docs/12 | `docs/figures/12_inlet_angles.png` |
+
+`results/24` and `results/25` are the outputs of `runTests` and `testSourceForms` at the earlier revision; `results/40`, `41` and `42` are `runTests`, `testSourceForms` and `testInletChecks` at `2e93695`.
+`results/45` to `52` are the second round of docs/12 (`identity`, `ratios`, `ranking`, `refine`, `independent_inlet.py`, `check_terms.py`, `refine3`, `compareRevisions`), `53` to `55` the suites before and `56` to `58` after it, `60` is `refine3fixed`, `59` the dry run of [docs/13](../docs/13_Default_Migration_Plan.md).
+`results/35` to `38` repeat `schiffExample` and the friction, transition and thickness parts of `solverVerification` there. `results/03` and part D of `results/09` hold the audit's corrected designs;
+their margins are superseded (docs/11, section 10).
+
+Run, from this folder (Python 3 with numpy and scipy):
+
+    octave-cli --eval "dumpMatlabReference('matlab_reference.json')"
+    python3 independent_chain.py matlab_reference.json
+    python3 throat_corrections.py matlab_reference.json
+    python3 new_sources_check.py matlab_reference.json
+    python3 jd_fig14_check.py
+    octave-cli --eval "verifyVanelessDiffuser('results/11_vaneless_diffuser.txt')"
+    octave-cli --eval "schiffExample('results/12_schiff_example.txt')"
+    octave-cli --eval "solverVerification('mode3', 'results/21_mode3.txt')"      (about 8 minutes; 'resolution' the same)
+    octave-cli --eval "dumpSourceCases('source_reference.json')"
+    python3 independent_sources.py source_reference.json
+    python3 audit_reconciliation.py source_reference.json
+    octave-cli --eval "inletStudy('mode3a', 'results/33_mode3a.txt')"            (modes 1 and 3 and the fine grids take minutes)
+    octave-cli --eval "inletStudy('dump', 'inlet_reference.json')"
+    python3 independent_inlet.py inlet_reference.json
+    octave-cli --eval "inletStudy('refine', 'results/48_refine.txt')"            (also identity, ratios, ranking, refine3)
+    python3 plot_inlet.py inlet_reference.json ../docs/figures/12_inlet_angles.png
+    python3 check_terms.py
+    octave-cli --eval "matlabEvidence"                                          (in MATLAB: matlabEvidence)
+
+`throat_corrections.py` is analysis only. Its corrected designs exist in Python, not in the MATLAB package.
+Independent means other numerical methods and a fresh transcription from the books. It does not mean another reader: the interpretation of the sources is shared.

@@ -1,0 +1,86 @@
+== 6. One correction at a time, then all, from the Sprint 1 default
+jetcat_m1
+  Sprint 1 default                   Z 17  L_B  63.5  beta2  -33.1  W2/W1 0.738  b2 6.29  A_th   1857  margin  -33.4 %
+  only W2                            Z 16  L_B  63.5  beta2  -32.6  W2/W1 0.832  b2 6.23  A_th   1934  margin  -30.8 %
+  only lam                           Z 17  L_B  63.5  beta2  -30.8  W2/W1 0.720  b2 5.75  A_th   1838  margin  -34.0 %
+  only LB                            Z 13  L_B  81.6  beta2  -30.5  W2/W1 0.733  b2 6.04  A_th   2166  margin  -23.0 %
+  only map                           Z 17  L_B  63.5  beta2  -33.1  W2/W1 0.738  b2 6.29  A_th   2146  margin  -22.8 %
+  only mid                           Z 17  L_B  63.5  beta2  -33.1  W2/W1 0.738  b2 6.29  A_th   2071  margin  -25.0 %
+  only tb                            Z 17  L_B  63.5  beta2  -33.1  W2/W1 0.772  b2 5.86  A_th   2414  margin  -13.8 %
+  source-consistent (all but tb)     Z 13  L_B  77.0  beta2  -28.3  W2/W1 0.845  b2 5.54  A_th   2458  margin  -12.0 %
+  ... and tb                         Z 13  L_B  78.7  beta2  -28.3  W2/W1 0.874  b2 5.27  A_th   2669  margin   -5.9 %
+nasa_m1
+  Sprint 1 default                   Z 18  L_B  63.5  beta2  -33.8  W2/W1 0.722  b2 5.11  A_th   1649  margin  -36.9 %
+  only W2                            Z 17  L_B  63.5  beta2  -33.3  W2/W1 0.815  b2 5.06  A_th   1719  margin  -34.4 %
+  only lam                           Z 18  L_B  63.5  beta2  -31.4  W2/W1 0.703  b2 4.67  A_th   1637  margin  -37.3 %
+  only LB                            Z 14  L_B  81.1  beta2  -31.4  W2/W1 0.719  b2 4.91  A_th   1935  margin  -26.8 %
+  only map                           Z 18  L_B  63.5  beta2  -33.8  W2/W1 0.722  b2 5.11  A_th   1901  margin  -27.3 %
+  only mid                           Z 18  L_B  63.5  beta2  -33.8  W2/W1 0.722  b2 5.11  A_th   1837  margin  -28.9 %
+  only tb                            Z 18  L_B  63.5  beta2  -33.8  W2/W1 0.759  b2 4.74  A_th   2212  margin  -15.9 %
+  source-consistent (all but tb)     Z 14  L_B  76.4  beta2  -29.1  W2/W1 0.829  b2 4.50  A_th   2242  margin  -14.4 %
+  ... and tb                         Z 14  L_B  78.3  beta2  -29.1  W2/W1 0.861  b2 4.26  A_th   2486  margin   -6.9 %
+jetcat_m3
+  Sprint 1 default                   Z 16  L_B  63.5  beta2  -32.7  W2/W1 0.747  b2 7.22  A_th   2293  margin  -23.0 %
+  only W2                            Z 15  L_B  63.5  beta2  -32.2  W2/W1 0.841  b2 7.15  A_th   2365  margin  -20.8 %
+  only lam                           Z 16  L_B  63.5  beta2  -30.4  W2/W1 0.729  b2 6.60  A_th   2269  margin  -23.8 %
+  only LB                            Z 13  L_B  77.9  beta2  -30.8  W2/W1 0.742  b2 7.00  A_th   2517  margin  -16.1 %
+  only map                           Z 16  L_B  63.5  beta2  -32.7  W2/W1 0.747  b2 7.22  A_th   2474  margin  -17.0 %
+  only mid                           Z 16  L_B  63.5  beta2  -32.7  W2/W1 0.747  b2 7.22  A_th   2502  margin  -15.4 %
+  only tb                            Z 17  L_B  63.5  beta2  -33.2  W2/W1 0.779  b2 6.79  A_th   2747  margin   -8.2 %
+  source-consistent (all but tb)     Z 13  L_B  74.8  beta2  -28.5  W2/W1 0.849  b2 6.42  A_th   2740  margin   -8.2 %
+  ... and tb                         Z 13  L_B  76.4  beta2  -28.5  W2/W1 0.876  b2 6.10  A_th   2941  margin   -2.7 %
+
+== 7. Order-independent attribution: Shapley value of each correction, points of margin
+  jetcat_m1: -33.4 %  W2 +1.3  lam -0.7  LB +4.4  map +7.1  mid +3.5  tb +12.0  -> -5.9 %
+  nasa_m1: -36.9 %  W2 +1.3  lam -0.5  LB +4.9  map +7.1  mid +3.4  tb +13.8  -> -6.9 %
+  jetcat_m3: -23.0 %  W2 +1.1  lam -0.7  LB +3.0  map +4.2  mid +3.3  tb +9.3  -> -2.7 %
+
+== 8. Mean incidence sweep (positive = blade less tangential than the flow)
+  Sprint 1 default         jetcat_m1: i1=+0: -33.4  i1=+2: -30.1  i1=+4: -27.0  i1=+6: -24.1  i1=+8: -21.1
+  Sprint 1 default         nasa_m1: i1=+0: -36.9  i1=+2: -33.6  i1=+4: -30.5  i1=+6: -27.5  i1=+8: -24.6
+  Sprint 1 default         jetcat_m3: i1=+0: -23.0  i1=+2: -20.7  i1=+4: -18.5  i1=+6: -16.1  i1=+8: -13.8
+  source-consistent        jetcat_m1: i1=+0: -12.0  i1=+2: -9.3  i1=+4: -5.6  i1=+6: -2.2  i1=+8: +0.7
+  source-consistent        nasa_m1: i1=+0: -14.4  i1=+2: -10.7  i1=+4: -7.1  i1=+6: -6.1  i1=+8: -3.6
+  source-consistent        jetcat_m3: i1=+0: -8.2  i1=+2: -5.1  i1=+4: -2.4  i1=+6: -2.1  i1=+8: -0.6
+  source-consistent + tb   jetcat_m1: i1=+0: -5.9  i1=+2: -1.9  i1=+4: +2.1  i1=+6: +6.1  i1=+8: +10.0
+  source-consistent + tb   nasa_m1: i1=+0: -6.9  i1=+2: -2.6  i1=+4: +1.2  i1=+6: +4.8  i1=+8: +8.7
+  source-consistent + tb   jetcat_m3: i1=+0: -2.7  i1=+2: +0.5  i1=+4: +3.7  i1=+6: +6.5  i1=+8: +9.5
+
+== 9. Passage thickness sweep, uniform span, t_LE = t/2 (fractions of r2)
+  Sprint 1 default   jetcat_m1: 0.000: -5.5  0.010: -9.1  0.020: -15.3  0.030: -24.1  0.040: -33.4
+  Sprint 1 default   nasa_m1: 0.000: -6.5  0.010: -10.6  0.020: -17.9  0.030: -27.4  0.040: -36.9
+  Sprint 1 default   jetcat_m3: 0.000: -2.0  0.010: -4.7  0.020: -9.4  0.030: -15.3  0.040: -23.0
+  source-consistent  jetcat_m1: 0.000: -2.2  0.010: -4.4  0.020: -6.7  0.030: -9.1  0.040: -12.0
+  source-consistent  nasa_m1: 0.000: -3.4  0.010: -5.6  0.020: -8.0  0.030: -10.5  0.040: -14.4
+  source-consistent  jetcat_m3: 0.000: +0.6  0.010: -1.4  0.020: -3.3  0.030: -5.4  0.040: -8.2
+
+== 10. Splitters, analysis only: Aungier (4-11) p.57, Z = Z_FB (1 + L_SB/L_FB); full blades alone set the first throat and the inlet blockage
+  Sprint 1 default         jetcat_m1: Z 17 | L_SB/L_FB 0.5: 12+12, -21.2 % | L_SB/L_FB 0.7: 10+10, -16.6 %
+  Sprint 1 default         nasa_m1: Z 18 | L_SB/L_FB 0.5: 12+12, -22.6 % | L_SB/L_FB 0.7: 11+11, -20.3 %
+  Sprint 1 default         jetcat_m3: Z 16 | L_SB/L_FB 0.5: 11+11, -12.4 % | L_SB/L_FB 0.7: 10+10, -10.6 %
+  source-consistent        jetcat_m1: Z 13 | L_SB/L_FB 0.5: 9+9, -5.6 % | L_SB/L_FB 0.7: 8+8, -3.5 %
+  source-consistent        nasa_m1: Z 14 | L_SB/L_FB 0.5: 10+10, -7.9 % | L_SB/L_FB 0.7: 9+9, -6.2 %
+  source-consistent        jetcat_m3: Z 13 | L_SB/L_FB 0.5: 9+9, -2.4 % | L_SB/L_FB 0.7: 8+8, -0.7 %
+  source-consistent + tb   jetcat_m1: Z 13 | L_SB/L_FB 0.5: 9+9, -3.0 % | L_SB/L_FB 0.7: 8+8, -1.9 %
+  source-consistent + tb   nasa_m1: Z 14 | L_SB/L_FB 0.5: 10+10, -4.7 % | L_SB/L_FB 0.7: 9+9, -3.9 %
+  source-consistent + tb   jetcat_m3: Z 13 | L_SB/L_FB 0.5: 9+9, -0.2 % | L_SB/L_FB 0.7: 8+8, +0.7 %
+  source-consistent + tb, L_SB/L_FB 0.7, jetcat_m1: i1 +0: 8+8, -1.9 % | i1 +2: 9+9, +1.4 % | i1 +4: 9+9, +5.6 %
+  source-consistent + tb, L_SB/L_FB 0.7, nasa_m1: i1 +0: 9+9, -3.9 % | i1 +2: 9+9, +0.3 % | i1 +4: 9+9, +4.3 %
+  source-consistent + tb, L_SB/L_FB 0.7, jetcat_m3: i1 +0: 8+8, +0.7 % | i1 +2: 8+8, +4.0 % | i1 +4: 8+8, +7.2 %
+
+== 11. Stage performance at the same speed, independent code (vaneless diffuser)
+  jetcat_m1  Sprint 1 default             Z 17  PR 4.340  eta_p 0.8339  eta_s 0.7972  margin -33.4 %
+  jetcat_m1  default, P0 held             Z 17  PR 4.380  eta_p 0.8391  eta_s 0.8033  margin -33.4 %
+  jetcat_m1  source-consistent, P0 held   Z 13  PR 4.332  eta_p 0.8328  eta_s 0.7959  margin -12.0 %
+  jetcat_m1  ... and tb                   Z 13  PR 4.306  eta_p 0.8294  eta_s 0.7920  margin -5.9 %
+  jetcat_m1  ... and tb, i1 = +4 deg      Z 14  PR 4.308  eta_p 0.8296  eta_s 0.7922  margin +2.1 %
+  nasa_m1    Sprint 1 default             Z 18  PR 5.742  eta_p 0.8186  eta_s 0.7706  margin -36.9 %
+  nasa_m1    default, P0 held             Z 18  PR 5.803  eta_p 0.8235  eta_s 0.7765  margin -36.9 %
+  nasa_m1    source-consistent, P0 held   Z 14  PR 5.719  eta_p 0.8167  eta_s 0.7683  margin -14.4 %
+  nasa_m1    ... and tb                   Z 14  PR 5.671  eta_p 0.8127  eta_s 0.7636  margin -6.9 %
+  nasa_m1    ... and tb, i1 = +4 deg      Z 14  PR 5.670  eta_p 0.8127  eta_s 0.7635  margin +1.2 %
+  jetcat_m3  Sprint 1 default             Z 16  PR 3.600  eta_p 0.8438  eta_s 0.8138  margin -23.0 %
+  jetcat_m3  default, P0 held             Z 16  PR 3.629  eta_p 0.8491  eta_s 0.8200  margin -23.0 %
+  jetcat_m3  source-consistent, P0 held   Z 13  PR 3.599  eta_p 0.8435  eta_s 0.8135  margin -8.2 %
+  jetcat_m3  ... and tb                   Z 13  PR 3.581  eta_p 0.8403  eta_s 0.8098  margin -2.7 %
+  jetcat_m3  ... and tb, i1 = +4 deg      Z 13  PR 3.581  eta_p 0.8403  eta_s 0.8098  margin +3.7 %

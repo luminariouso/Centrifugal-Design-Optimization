@@ -1,0 +1,15 @@
+base: N 73496 rpm, PR 3.6000, eta_p stage 0.8437, eta_s stage 0.8138, Z 16, throat margin -23.12 %, inlet flow angle 54.14 deg
+variable                             low / high       d eta_p,imp [pt]     d eta_p,stage [pt]     d throat margin [pt]          Z
+radius limit r2max [mm]             60 / 67          +0.116 / -0.145       +0.608 / -0.613        +2.01 / -1.98     15 / 17  
+inlet hub radius r1h [mm]           10 / 14          -0.002 / +0.003       -0.002 / +0.003        -3.29 / +3.35     16 / 16  
+inlet flow angle [deg]              57 / 63          -0.003 / +0.004       -0.003 / +0.004        +3.69 / -5.37     16 / 16  
+mean incidence i1 [deg]             -2 / 6           +0.001 / -0.002       +0.001 / -0.002        -2.24 / +6.65     16 / 16  
+blade loading limit BLmax          0.7 / 1.1         +0.003 / -0.001       -0.007 / -0.010       -10.02 / +4.55     21 / 14  
+camber length L_B/r2               0.8 / 1.3         -0.076 / +0.082       -0.081 / +0.063        -8.00 / +6.86     20 / 13  
+LE thickness tB1 [mm]              0.4 / 1.6         -0.007 / +0.003       -0.006 / +0.003       -11.91 / +4.33     17 / 16  
+passage thickness tB2 [mm]         0.8 / 3.2         -0.002 / -0.000       -0.128 / -0.004       +21.57 / -11.33     16 / 16  
+tip clearance [mm]                 0.1 / 0.4         +0.481 / -0.957       +0.472 / -0.937        -0.04 / +0.05     16 / 16  
+roughness Ra [um]                  0.8 / 3.2         +0.078 / -0.135       +0.076 / -0.133        -0.00 / +0.01     16 / 16  
+diffuser radius ratio r5/r2        1.5 / 2           +0.024 / -0.011       +1.372 / -0.627        +0.20 / -0.09     16 / 16  
+diffuser pinch b3/b2               0.8 / 1           -0.011 / +0.007       -0.612 / +0.419        -0.09 / +0.06     16 / 16  
+friction constant k             0.0056 / 0.025       +0.043 / -0.139       +2.471 / -7.055        +0.35 / -3.01     16 / 17  

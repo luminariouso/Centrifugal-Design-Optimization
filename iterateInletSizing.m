@@ -103,6 +103,17 @@ function [r1h,r1s,r1m,r_span,beta1_span,mdot_calc,history,i1h,i1s,state] = itera
 %               non-physical                                 (default NaN)
 %   'gamma','R','cp'                            (default 1.4 / 287 / 1005)
 %   'Verbose'   print iteration trace                        (default false)
+%   'AngleLaw'  blade angle between hub and shroud used for the metal
+%               blockage (docs/12, section 3):
+%               'linear'     Schiff eq (3.54), p. 31; Aungier (1995) p. 4
+%                            (default; the published calculation)
+%               'generated'  EXPERIMENT, a derivation of this project: the
+%                            angle a blade of straight lines really has,
+%                            tan(beta) = [(1-f) tan(beta1h) + f q tan(beta1s)]
+%                                        / [(1-f) + f q]
+%               The hub and shroud angles come from eq (3.55) in both.
+%   'SlopeRatio' q = (ds/dzeta)_shroud/(ds/dzeta)_hub at the leading edge,
+%               from the generated geometry; used by 'generated' only
 %
 % Outputs
 %   r1h,r1s,r1m   hub / shroud / mean inlet radii [m]  (r1s, r1m are RESULTS)
@@ -132,6 +143,8 @@ p.addParameter('gamma',   1.4);
 p.addParameter('R',       287.0);
 p.addParameter('cp',      1005.0);
 p.addParameter('Verbose', false);
+p.addParameter('AngleLaw', 'linear');
+p.addParameter('SlopeRatio', 1);
 p.parse(varargin{:});
 MaxIter = p.Results.MaxIter;  TolR  = p.Results.TolR;
 relax   = p.Results.Relax;    r2chk = p.Results.r2;
@@ -141,6 +154,13 @@ if taperR <= 0 || taperR > 1
 end
 gam     = p.Results.gamma;    Rgas  = p.Results.R;   cp = p.Results.cp;
 chatty  = p.Results.Verbose;
+ruled = strcmpi(p.Results.AngleLaw, 'generated');  q = p.Results.SlopeRatio;
+if ~ruled && ~strcmpi(p.Results.AngleLaw, 'linear')
+    error('iterateInletSizing: AngleLaw must be ''linear'' or ''generated''.');
+end
+if ruled && ~(isscalar(q) && isfinite(q) && q > 0)
+    error('iterateInletSizing: SlopeRatio must be a positive number.');
+end
 
 deg   = pi/180;
 omega = N_rpm*2*pi/60;
@@ -236,6 +256,7 @@ for it = 1:MaxIter
     for i = 1:Nslice
         frac   = min(max((r_span(i) - r1h)/(r1s - r1h), 0), 1);
         beta_i = frac*(beta1s - beta1h) + beta1h;
+        if ruled, beta_i = ruledAngle(frac, beta1h, beta1s, q); end
         if abs(beta_i) > 85*deg
             error(['iterateInletSizing: blade angle reached %.1f deg during the ' ...
                    'march (increment %d). The blockage term ZI*t/cos(beta) is ' ...
@@ -303,6 +324,7 @@ alpha1p_s = atan((Cu1 - omega*r1s)/Cm1);
 [i1h,i1s,beta1h,beta1s] = endwallIncidence(alpha1p_h,alpha1p_s,alpha1p_bar, ...
                                            i1_bar,r1h,r1s,r1m);
 beta1_span = (r_span - r1h)/(r1s - r1h)*(beta1s - beta1h) + beta1h;   % eq (3.54)
+if ruled, beta1_span = ruledAngle((r_span - r1h)/(r1s - r1h), beta1h, beta1s, q); end
 
 % ---- VERIFICATION ONLY: re-integrate the mass flow -----------------------
 % Continuity is satisfied by construction (eq 3.58), so this is a check on
@@ -359,4 +381,11 @@ if state.M1s_rel > 1.0
              'not.\n'], state.M1s_rel);
 end
 
+end
+
+% ======================================================================
+function b = ruledAngle(f, bh, bs, q)
+% Leading-edge angle of a blade made of straight lines (leadingEdgeIncidence.m
+% derives it). f span fraction; angles in rad from meridional.
+b = atan(((1 - f).*tan(bh) + f.*q.*tan(bs))./((1 - f) + f.*q));
 end

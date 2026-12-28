@@ -1,0 +1,30 @@
+# commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, GNU Octave  8.4.0, run 2026-12-28, 6 s, exit 0
+# cd verification && octave-cli --eval "inletStudy('identity')"
+inletStudy('identity')
+i_req(f) = i_h [1 + f(k-1)]                              endwall term, k = i_s/i_h = 0.25
+         + (1-f) alpha'_h + f alpha'_s - alpha'(f)       flow-angle term
+i_gen(f) = i_req(f) + [beta of the generated surface - beta_req(f)]
+f = (r - r_h)/(r_s - r_h). Angles from meridional, negative against rotation, in DEGREES; i = beta - alpha'. Mode 1, 14 blades.
+"solver" is the marched blade angle of the inlet sizing minus the flow angle, interpolated between marched radii (only the mean and the ends are nodes).
+
+D1-D4, A: 0 requested;  i_h -11.18935, i_s -2.79734, r_h 12.0000, r_mean 34.5479, r_s 46.9519 mm
+  station         f |     endwall  flow angle   requested |      solver |   surf.-law   generated | flow term dropped: error
+  hub       0.00000 |   -11.18935    +0.00000   -11.18935 |   -11.18935 |    +0.04318   -11.14617 |    +0.00000
+            0.25000 |    -9.09135    +6.09521    -2.99613 |    -2.99613 |    -1.55153    -4.54766 |    -6.09521
+  mean      0.64511 |    -5.77556    +5.77556    +0.00000 |    +0.00000 |    -1.89262    -1.89262 |    -5.77556
+            0.85000 |    -4.05614    +2.85141    -1.20473 |    -1.20473 |    -1.03571    -2.24044 |    -2.85141
+  shroud    1.00000 |    -2.79734    +0.00000    -2.79734 |    -2.79734 |    -0.00754    -2.80487 |    +0.00000
+D1-D4 + D6, A: 0 requested;  i_h -10.68739, i_s -2.67185, r_h 12.0000, r_mean 33.5145, r_s 45.1660 mm
+  station         f |     endwall  flow angle   requested |      solver |   surf.-law   generated | flow term dropped: error
+  hub       0.00000 |   -10.68739    +0.00000   -10.68739 |   -10.68739 |    +0.03883   -10.64856 |    +0.00000
+            0.25000 |    -8.68351    +5.80443    -2.87908 |    -2.87908 |    -1.58629    -4.46537 |    -5.80443
+  mean      0.64869 |    -5.48777    +5.48777    +0.00000 |    +0.00000 |    -1.90055    -1.90055 |    -5.48777
+            0.85000 |    -3.87418    +2.73329    -1.14089 |    -1.14089 |    -1.04172    -2.18261 |    -2.73329
+  shroud    1.00000 |    -2.67185    +0.00000    -2.67185 |    -2.67185 |    -0.01048    -2.68232 |    +0.00000
+D1-D4 + D6, H: D7 on the requested angle (HYPOTHESIS);  i_h +0.64079, i_s +0.16020, r_h 12.0000, r_mean 33.3131, r_s 44.9846 mm
+  station         f |     endwall  flow angle   requested |      solver |   surf.-law   generated | flow term dropped: error
+  hub       0.00000 |    +0.64079    +0.00000    +0.64079 |    +0.64079 |    +0.02699    +0.66778 |    +0.00000
+            0.25000 |    +0.52064    +5.78634    +6.30699 |    +6.30699 |    -2.19806    +4.10893 |    -5.78634
+  mean      0.64615 |    +0.33026    +5.49501    +5.82527 |    +5.82527 |    -2.76093    +3.06434 |    -5.49501
+            0.85000 |    +0.23229    +2.72364    +2.95593 |    +2.95593 |    -1.51967    +1.43625 |    -2.72364
+  shroud    1.00000 |    +0.16020    +0.00000    +0.16020 |    +0.16020 |    -0.00961    +0.15059 |    +0.00000

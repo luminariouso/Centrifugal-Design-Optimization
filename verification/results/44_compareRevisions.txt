@@ -1,0 +1,12 @@
+# bit comparison, GNU Octave 8.4.0, run 2026-12-28, each revision in its own process
+# verification/compareRevisions.m, tasks run, run, compare (usage in its header)
+old: c85c6a19dd4be0e0dd7f2c0023906cb1949e9c99, design has 27 top-level fields, field "hypotheses" 1
+new: 2e936955fed01590087a0f667f405a37c20fd67f, design has 30 top-level fields, field "hypotheses" 1
+mode 1, defaults              273 fields compared, 0 differ
+mode 1, D1-D4                 273 fields compared, 0 differ
+mode 1, D1-D5                 273 fields compared, 0 differ
+mode 1, D1-D4 + D6            273 fields compared, 0 differ
+mode 1, D1-D4 + D6, D7        273 fields compared, 0 differ
+mode 3, defaults              273 fields compared, 0 differ
+mode 3, D1-D4 + D6, D7        273 fields compared, 0 differ
+total: 0 differing fields

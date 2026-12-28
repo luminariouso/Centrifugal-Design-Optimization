@@ -1,0 +1,86 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 21 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('imposed')"
+inletStudy('imposed')
+D7 off. Requested mean incidence prescribed; imposed = Schiff (3.54), generated = tangent of the built surface. Angles from meridional [deg].
+q = (ds/dzeta)shroud/(ds/dzeta)hub at the leading edge. 14 blades.
+
+D1-D4, i = +0
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.032 |   -42.221   -42.178 |   -11.189   -11.146    +0.043
+  mean      34.548   -60.000 |   -60.000   -61.893 |    +0.000    -1.893    -1.893
+  shroud    46.952   -66.983 |   -69.780   -69.788 |    -2.797    -2.805    -0.008
+  gap at the mean: tangents instead of angles -4.254, unequal length per station +2.360, finite difference +0.001 deg;  ds/dzeta hub 74.67, shroud 47.03 mm, q 0.6298;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -1.0946 % = discretisation -0.2144 % + angle law -0.8802 %;  mean radius 34.5479, halves the generated area at 34.5672 mm
+
+D1-D4, i = +2
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.141 |   -38.426   -38.389 |    -7.285    -7.248    +0.037
+  mean      34.400   -60.000 |   -58.000   -60.178 |    +2.000    -0.178    -2.178
+  shroud    46.778   -66.995 |   -68.816   -68.824 |    -1.821    -1.829    -0.008
+  gap at the mean: tangents instead of angles -4.782, unequal length per station +2.605, finite difference -0.001 deg;  ds/dzeta hub 74.67, shroud 46.95 mm, q 0.6288;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -1.0790 % = discretisation -0.2031 % + angle law -0.8759 %;  mean radius 34.3996, halves the generated area at 34.4148 mm
+
+D1-D4, i = +4
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.233 |   -34.627   -34.594 |    -3.394    -3.361    +0.033
+  mean      34.274   -60.000 |   -56.000   -58.449 |    +4.000    +1.551    -2.449
+  shroud    46.626   -67.003 |   -67.852   -67.860 |    -0.848    -0.856    -0.008
+  gap at the mean: tangents instead of angles -5.303, unequal length per station +2.856, finite difference -0.002 deg;  ds/dzeta hub 74.67, shroud 46.88 mm, q 0.6279;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -1.0496 % = discretisation -0.1922 % + angle law -0.8574 %;  mean radius 34.2745, halves the generated area at 34.2855 mm
+
+D1-D4, i = +6
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.312 |   -30.823   -30.794 |    +0.490    +0.519    +0.029
+  mean      34.168   -60.000 |   -54.000   -56.702 |    +6.000    +3.298    -2.702
+  shroud    46.493   -67.009 |   -66.886   -66.894 |    +0.122    +0.114    -0.008
+  gap at the mean: tangents instead of angles -5.811, unequal length per station +3.112, finite difference -0.003 deg;  ds/dzeta hub 74.67, shroud 46.83 mm, q 0.6272;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -1.0098 % = discretisation -0.1819 % + angle law -0.8279 %;  mean radius 34.1680, halves the generated area at 34.1748 mm
+
+D1-D4, i = +8
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.380 |   -27.014   -26.988 |    +4.367    +4.392    +0.026
+  mean      34.077   -60.000 |   -52.000   -54.933 |    +8.000    +5.067    -2.933
+  shroud    46.376   -67.012 |   -65.920   -65.928 |    +1.092    +1.084    -0.008
+  gap at the mean: tangents instead of angles -6.305, unequal length per station +3.376, finite difference -0.003 deg;  ds/dzeta hub 74.67, shroud 46.78 mm, q 0.6265;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -0.9618 % = discretisation -0.1719 % + angle law -0.7899 %;  mean radius 34.0770, halves the generated area at 34.0797 mm
+
+D1-D4 + D6, i = +0
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.806 |   -42.493   -42.454 |   -10.687   -10.649    +0.039
+  mean      33.515   -60.000 |   -60.000   -61.901 |    +0.000    -1.901    -1.901
+  shroud    45.166   -66.809 |   -69.481   -69.491 |    -2.672    -2.682    -0.010
+  gap at the mean: tangents instead of angles -4.053, unequal length per station +2.155, finite difference -0.003 deg;  ds/dzeta hub 74.67, shroud 48.39 mm, q 0.6481;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -0.3303 % = discretisation +0.0450 % + angle law -0.3753 %;  mean radius 33.5145, halves the generated area at 33.5290 mm
+
+D1-D4 + D6, i = +2
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.868 |   -38.656   -38.623 |    -6.789    -6.755    +0.034
+  mean      33.434   -60.000 |   -58.000   -60.209 |    +2.000    -0.209    -2.209
+  shroud    45.095   -66.826 |   -68.524   -68.534 |    -1.697    -1.707    -0.010
+  gap at the mean: tangents instead of angles -4.585, unequal length per station +2.380, finite difference -0.004 deg;  ds/dzeta hub 74.67, shroud 48.35 mm, q 0.6476;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -0.3351 % = discretisation +0.0418 % + angle law -0.3769 %;  mean radius 33.4341, halves the generated area at 33.4476 mm
+
+D1-D4 + D6, i = +4
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.920 |   -34.821   -34.791 |    -2.901    -2.871    +0.030
+  mean      33.366   -60.000 |   -56.000   -58.506 |    +4.000    +1.494    -2.506
+  shroud    45.034   -66.840 |   -67.565   -67.575 |    -0.725    -0.735    -0.010
+  gap at the mean: tangents instead of angles -5.110, unequal length per station +2.609, finite difference -0.004 deg;  ds/dzeta hub 74.67, shroud 48.32 mm, q 0.6472;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -0.3315 % = discretisation +0.0396 % + angle law -0.3712 %;  mean radius 33.3662, halves the generated area at 33.3783 mm
+
+D1-D4 + D6, i = +6
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -31.964 |   -30.985   -30.958 |    +0.980    +1.006    +0.027
+  mean      33.308   -60.000 |   -54.000   -56.784 |    +6.000    +3.216    -2.784
+  shroud    44.980   -66.852 |   -66.607   -66.616 |    +0.245    +0.235    -0.010
+  gap at the mean: tangents instead of angles -5.623, unequal length per station +2.844, finite difference -0.005 deg;  ds/dzeta hub 74.67, shroud 48.29 mm, q 0.6468;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -0.3214 % = discretisation +0.0383 % + angle law -0.3597 %;  mean radius 33.3084, halves the generated area at 33.3187 mm
+
+D1-D4 + D6, i = +8
+  station   r [mm]      flow |   imposed generated | i imposed  i gener.       gap
+  hub       12.000   -32.003 |   -27.148   -27.125 |    +4.854    +4.878    +0.024
+  mean      33.259   -60.000 |   -52.000   -55.042 |    +8.000    +4.958    -3.042
+  shroud    44.934   -66.861 |   -65.647   -65.657 |    +1.214    +1.204    -0.009
+  gap at the mean: tangents instead of angles -6.122, unequal length per station +3.085, finite difference -0.005 deg;  ds/dzeta hub 74.67, shroud 48.27 mm, q 0.6465;  i1s/i1h 0.2500
+  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = -0.3061 % = discretisation +0.0378 % + angle law -0.3439 %;  mean radius 33.2591, halves the generated area at 33.2674 mm
+

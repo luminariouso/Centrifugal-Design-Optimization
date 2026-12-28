@@ -4,6 +4,14 @@ function pass = runTests(varargin)
 %   runTests                 % run all checks against stored references
 %   runTests('Update',true)  % RE-BASELINE: overwrite the reference file
 %   runTests('Mode3',false)  % skip the (slower) mode-3 stage-PR trim test
+%   runTests('FixtureDir',d) % read the baselines from folder d (used by
+%                            % testInletChecks with damaged temporary copies)
+%
+% A comparison run never writes a baseline (since 2026-12-28). A missing
+% file, case or field, or a value that is not a finite real number on either
+% side, is a FAILURE (compareReference.m, loadReference.m). Before, a missing
+% file was created or skipped, a missing case was skipped, and a NaN passed
+% because NaN > tol is false.
 %
 % testReference_legacy.mat holds the pre-2026-11-24 baseline. It is never
 % overwritten: the legacy-reproduction check runs both cases with
@@ -21,18 +29,46 @@ function pass = runTests(varargin)
 %
 % Re-baseline ONLY when a change is intended and understood; the diff
 % printed on failure tells you what moved.
+%
+% FIXTURES (all MATLAB-readable binary since 2026-12-20, ER-12)
+%   testReference.mat             current defaults (re-baselined 2026-12-20)
+%   testReference_2026-12-05.mat  5 Dec package; reproduced with every
+%                                 opts.compat switch set to 'legacy'
+%   testReference_2026-11-24.mat  reproduced with corrections off + legacy
+%   testReference_legacy.mat      pre-2026-11-24; legacy loss switches + legacy
+% The three frozen fixtures prove that each 2026-12-20 correction is the
+% ONLY thing that moved its numbers.
+%
+% WHAT THE CHECKS PROVE (docs/06 keeps these apart)
+%   code verification     formulae against worked values and exact limits
+%   regression            today's numbers equal a stored earlier run. This
+%                         shows nothing moved. It is NOT validation.
+%   design checks         lines marked DESIGN report the state of the
+%                         design, not of the code. Both cases FAIL the throat
+%                         check; the failure is genuine and is kept visible.
+%   No test here compares with experiment. None is available for either case.
+% INPUT/OUTPUT  options above; returns pass (logical). Tolerance 1e-6
+%   relative on stored values, 1e-12 for the 5 Dec reproduction.
 
 p = inputParser;
 p.addParameter('Update', false);
 p.addParameter('Tol', 1e-6);      % relative
 p.addParameter('Mode3', true);
+p.addParameter('FixtureDir', '');
 p.parse(varargin{:});
 doUpdate = p.Results.Update;
 tol      = p.Results.Tol;
 
-refFile = 'testReference.mat';
+fx = p.Results.FixtureDir;
+if doUpdate && ~isempty(fx), error('runTests: Update writes the real baseline; do not combine it with FixtureDir.'); end
+refFile = fullfile(fx, 'testReference.mat');
 deg = 180/pi;
 cases = {'jetcat','nasa'};
+% every 2026-12-20 correction switched back to the 5 Dec behaviour
+legacyCompat = {'opts.compat.shroudSpline',  'legacy', ...
+                'opts.compat.bladeCount',    'legacy', ...
+                'opts.compat.selector',      'legacy', ...
+                'opts.compat.diffuserInlet', 'legacy'};
 
 results = struct();
 pass = true;
@@ -70,9 +106,18 @@ for ci = 1:numel(cases)
     %    forward-swept wheel, which contradicts the Euler equation.
     pass = check(pass, 'beta2 is backswept (negative)', o.beta2 < 0);
 
-    % 3. Blade loading equals BLmax by construction (Z is solved from it).
-    pass = check(pass, 'BL == BLmax by construction', ...
-                 abs(o.BL - cfg.opts.outer.BLmax) < 1e-3);
+    % 3. Blade loading. The free (real-valued) ZI is solved from
+    %    BL = BLmax, so there BL == BLmax by construction; at the integer
+    %    count actually built, BL <= BLmax (ER-05: round() could exceed it).
+    pass = check(pass, 'free ZI: BL == BLmax by construction', ...
+                 abs(design.outer_free.BL - cfg.opts.outer.BLmax) < 1e-3);
+    pass = check(pass, 'integer ZI: BL <= BLmax (ER-05)', ...
+                 o.BL <= cfg.opts.outer.BLmax*(1 + 1e-6));
+    pass = check(pass, 'ZI is an integer, the smallest meeting BLmax (ceil, or +1)', ...
+                 o.ZI == round(o.ZI) && o.ZFixed && ...
+                 any(o.ZI == ceil(design.outer_free.ZI*(1 - 1e-6)) + [0 1]));
+    pass = check(pass, 'inlet sized at the same integer ZI as the outer loop', ...
+                 in.ZI == o.ZI);
 
     % 4. Offset shroud reproduces eq 3.60 exit width exactly.
     b2_360 = o.A2/(2*pi*cfg.r2 - o.ZI_round*g.tB2/cos(o.beta2));
@@ -114,8 +159,25 @@ for ci = 1:numel(cases)
     pass = check(pass, '|rake| < 15 deg (Aungier sec 6.5)', ...
                  max(abs([g.rakeLE g.rakeTE]))*deg < 15);
 
-    % 9. Everything converged.
+    % 9. Everything converged -- read from the fields the modules write
+    %    (ER-03: the inlet flag used to default to true).
     pass = check(pass, 'all loops converged', design.converged.all);
+    pass = check(pass, 'inlet flags come from state.converged (ER-03)', ...
+                 design.converged.inlet == in.state.converged && ...
+                 design.converged.inletPass1 == design.inlet_pass1.state.converged);
+
+    % 9b. Diffuser inlet continuity on the geometric area (ER-08, REQ-033).
+    tt = design.tipTransition;
+    pass = check(pass, 'diffuser inlet continuity rho*Cm*2*pi*r2*b2geo = mdot (ER-08)', ...
+                 abs(tt.Q_out - 1) < 1e-9);
+    pass = check(pass, 'impeller-tip mixing loses total pressure (dP0 >= 0)', tt.dP0 >= 0);
+    pass = check(pass, 'mixed-out state keeps angular momentum and T0', ...
+                 abs(tt.Cu - o.Cu2) < 1e-9 && abs(tt.T02 - o.T02) < 1e-9);
+
+    % 9c. The acceptance gate ran and every item carries its source.
+    pass = check(pass, 'acceptance gate evaluated with sources (REQ-034)', ...
+                 isfield(design,'accept') && numel(design.accept.items) >= 6 && ...
+                 all(~cellfun(@isempty, {design.accept.items.source})));
 
     % 10. Correlation efficiency is a function of phi alone, so it must
     %     equal mu_p/I exactly.
@@ -283,35 +345,7 @@ for ci = 1:numel(cases)
                  numel(design.envelope.items) >= 10 && all(~cellfun(@isempty, {design.envelope.items.source})));
 
     % ---------------- (b) reference values ----------------
-    results.(name) = struct( ...
-        'phi',        c.phi, ...
-        'I_B',        c.I_B, ...
-        'mismatch',   c.mismatch_pct, ...
-        'r1s',        in.r1s, ...
-        'beta1h',     in.beta1h, ...
-        'beta1s',     in.beta1s, ...
-        'ZI',         o.ZI, ...
-        'beta2',      o.beta2, ...
-        'sigma',      o.sigma, ...
-        'lambda',     o.lambda, ...
-        'deHaller',   o.deHaller, ...
-        'b2geo',      g.b2geo, ...
-        'K',          g.K, ...
-        'wrap_hub',   g.theta_h(end), ...
-        'thick_TE',   g.thick(end), ...
-        'thick_LE',   g.thick(1));
-    if ~isempty(design.diffuser)
-        results.(name).Cp       = design.diffuser.Cp;
-        results.(name).PR_stage = design.diffuser.PR_stage;
-    end
-    results.(name).P02         = o.P02;
-    results.(name).eta_p_imp   = design.stage.eta_p_imp;
-    results.(name).eta_p_stage = design.stage.eta_p_stage;
-    if isfield(design,'throat') && ~isempty(design.throat)
-        results.(name).A_th       = design.throat.A_th;
-        results.(name).margin_geo = design.throat.margin_geo;
-        results.(name).CrRatio    = design.throat.CrRatio;
-    end
+    results.(name) = refFields(design);
 end
 
 % ---------------- correction formulae (case-independent) ----------------
@@ -388,6 +422,10 @@ pass = check(pass, 'deswirl exit swirl = alpha6 target', ...
              abs(atan2(wX.Cu, wX.Cm) - cfgV.opts.deswirl.alpha6_deg*pi/180) < 1e-9);
 pass = check(pass, 'deswirl rows at Lieblein DF target', ...
              all(abs([eV.deswirl.rows.DF] - cfgV.opts.deswirl.DF) < 1e-6));
+pass = check(pass, 'ER-19: vane-throat choke flag computed from C_r*A_th/A* (not hard-set)', ...
+             eV.choked == ~(vV.CrRatio > 1) && isfield(eV, 'marchesComplete'));
+pass = check(pass, 'ER-08: vaned gap starts on the geometric area (continuity)', ...
+             abs(eV.tipTransition.Q_out - 1) < 1e-9);
 pass = check(pass, 'stage PR is the station-6 PR', ...
              abs(dV.stage.PR_stage - eV.deswirl.p06/cfgV.P0_1) < 1e-12);
 % casing limit is respected
@@ -400,63 +438,221 @@ pass = check(pass, 'casing radius respected (gas path <= opts.casing.rmax)', ...
              dC.exitSys.rOuterMax <= 0.1016*(1 + 1e-9));
 
 % ---------------- corrections off reproduces the 2026-11-24 baseline ----------------
-prevFile = 'testReference_2026-11-24.mat';
-if exist(prevFile, 'file') == 2
-    fprintf('\n--- opts.corr.enabled = false reproduces the 2026-11-24 baseline ---\n');
-    Pv = load(prevFile);
-    for ci = 1:numel(cases)
-        name = cases{ci};
+prevFile = fullfile(fx, 'testReference_2026-11-24.mat');
+% Documented exception: only these five values were ever compared with this
+% frozen file (the ones the size correction moves). The other 19 stay in it.
+prevReq = {'P02', 'PR_stage', 'b2geo', 'eta_p_stage', 'margin_geo'};
+fprintf('\n--- opts.corr.enabled = false reproduces the 2026-11-24 baseline ---\n');
+[Pv, why] = loadReference(prevFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okP = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
         cfgP = meanlineConfig(1, 'model', name, 'opts.corr.enabled', false, ...
-                   'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false);
+                   'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+                   legacyCompat{:});
         wsP = warning('off','all');  dPv = meanlineSolve(cfgP);  warning(wsP);
-        want = Pv.reference.(name);
         got = struct('P02', dPv.outer.P02, 'PR_stage', dPv.diffuser.PR_stage, ...
                      'b2geo', dPv.geom.b2geo, 'eta_p_stage', dPv.stage.eta_p_stage, ...
                      'margin_geo', dPv.throat.margin_geo);
-        f = fieldnames(got);  okP = true;
-        for q = 1:numel(f)
-            if abs(got.(f{q}) - want.(f{q}))/max(abs(want.(f{q})), eps) > tol
-                fprintf('  [%s] %-10s %.8g vs %.8g\n', name, f{q}, want.(f{q}), got.(f{q}));
-                okP = false;
-            end
-        end
-        pass = check(pass, sprintf('[%s] corrections off == 2026-11-24 baseline', name), okP);
+        okP = compareOne(name, got, Pv, prevReq, tol, setdiff(currentFields(), prevReq));
     end
+    pass = check(pass, sprintf('[%s] corrections off == 2026-11-24 baseline', name), okP);
+end
+
+% ---------------- 5 Dec package reproduced with every compat switch legacy ----------------
+decFile = fullfile(fx, 'testReference_2026-12-05.mat');
+fprintf('\n--- opts.compat.* = legacy reproduces the 2026-12-05 package ---\n');
+[Dz, why] = loadReference(decFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okD = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
+        cfgD = meanlineConfig(1, 'model', name, 'opts.export.writeCSV', false, ...
+                   'opts.export.writeBladeGen', false, legacyCompat{:});
+        wsD = warning('off','all');  dDz = meanlineSolve(cfgD);  warning(wsD);
+        okD = compareOne(name, refFields(dDz), Dz, currentFields(), 1e-12, {});
+    end
+    pass = check(pass, sprintf('[%s] all compat legacy == 2026-12-05 package (1e-12)', name), okD);
+end
+
+% ---------------- Sprint 1 corrections (2026-12-20) ----------------
+fprintf('\n--- Sprint 1 corrections (external review ER-03..ER-19) ---\n');
+% ER-17: three-point clamped spline, Aungier (7-15)..(7-20). The corrected
+% spline must meet both end slopes and have a continuous slope at the
+% interior knot; the legacy divisor leaves a jump there.
+c45 = cos(pi/4);  dg = pi/180;
+rotF  = @(P)[ (P(1)+P(2))*c45, (P(2)-P(1))*c45 ];
+irotF = @(Q)[ (Q(1)-Q(2))*c45, (Q(1)+Q(2))*c45 ];
+P1s = [0, 0.047];  P2s = [0.012, 0.052];  P3s = [0.026, 0.0635];
+for vv = {'corrected', 'legacy'}
+    [~, Ms] = clampedSpline3(P1s, P2s, P3s, 0, 90*dg, rotF, irotF, 11, dg, vv{1});
+    Q1 = rotF(P1s); Q2 = rotF(P2s); Q3 = rotF(P3s);
+    h1 = Q2(1)-Q1(1);  h2 = Q3(1)-Q2(1);
+    sL = (Q2(2)-Q1(2))/h1 + h1*(Ms(1) + 2*Ms(2))/6;     % left slope at X2
+    sR = (Q3(2)-Q2(2))/h2 - h2*(2*Ms(2) + Ms(3))/6;     % right slope at X2
+    s1 = (Q2(2)-Q1(2))/h1 - h1*(2*Ms(1) + Ms(2))/6;     % slope at X1
+    s3 = (Q3(2)-Q2(2))/h2 + h2*(Ms(2) + 2*Ms(3))/6;     % slope at X3
+    endOK = abs(s1 - tan(-45*dg)) < 1e-10 && abs(s3 - tan(45*dg)) < 1e-10;
+    if strcmp(vv{1}, 'corrected')
+        pass = check(pass, 'ER-17: spline end slopes met and slope continuous at the knot', ...
+                     endOK && abs(sL - sR) < 1e-10);
+    else
+        pass = check(pass, 'ER-17: legacy spline shows the slope jump it was corrected for', ...
+                     endOK && abs(sL - sR) > 1e-3);
+    end
+end
+
+% ER-08: Johnston & Dean mixed-out state. Low-Mach limit = Borda-Carnot,
+% dp0 = rho*(Cm_jet - Cm_mixed)^2/2, from first principles here.
+gB = gasProperties('air');
+oB.Cm2 = 10;  oB.Cu2 = 5;  oB.T02 = 300;  oB.P02 = 1e5;
+oB.C2 = hypot(10, 5);  oB.T2 = 300 - oB.C2^2/(2*gB.cp);
+oB.P2 = 1e5*(oB.T2/300)^(gB.gamma/(gB.gamma - 1));  oB.rho2 = oB.P2/(gB.R*oB.T2);
+oB.alpha2 = atan2(5, 10);
+bB = 0.01;  rB = 0.05;  mB = oB.rho2*oB.Cm2*2*pi*rB*bB/1.25;   % Q = 1.25
+tB = impellerTipTransition(oB, bB, rB, mB, gB, 'mixedOut');
+dpBC = 0.5*oB.rho2*(oB.Cm2 - tB.Cm)^2;
+pass = check(pass, 'ER-08: mixed-out loss -> Borda-Carnot at low Mach (<1%)', ...
+             abs((oB.P02 - tB.P02)/dpBC - 1) < 1e-2 && abs(tB.Q_out - 1) < 1e-12);
+pass = check(pass, 'ER-08: mixed-out Cm -> Cm_jet/Q at low Mach (<0.1%)', ...
+             abs(tB.Cm/(oB.Cm2/1.25) - 1) < 1e-3);
+tA = impellerTipTransition(oB, bB, rB, mB, gB, 'massAngMom');
+pass = check(pass, 'ER-08: massAngMom keeps P0, Cu and satisfies continuity', ...
+             tA.dP0 == 0 && tA.Cu == oB.Cu2 && abs(tA.Q_out - 1) < 1e-9);
+
+base = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+        'opts.export.writeSurfaces', false};
+wsS = warning('off','all');
+% ER-03 / REQ-035: a non-converged inlet must be reported as such
+dNC = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', 'opts.inlet.Relax', 1e-4, ...
+          'opts.throat.enabled', false, base{:}));
+pass = check(pass, 'ER-03: non-converged inlet is reported (converged.inlet false)', ...
+             ~dNC.converged.inlet && ~dNC.converged.all && ~dNC.accept.ok);
+% ER-10 / REQ-034: a vaneless march that chokes is not a diffuser exit
+dCh = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', 'opts.diffuser.b3_b2', 0.45, ...
+          'opts.throat.enabled', false, base{:}));
+pass = check(pass, 'ER-10: choked vaneless march -> incomplete, converged false, not accepted', ...
+             dCh.diffuser.choked && ~dCh.diffuser.complete && ~dCh.converged.diffuser && ~dCh.accept.ok);
+% REQ-034: a failing design is never written to the accepted export folder
+xDir = tempname();
+dX = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', 'opts.export.dir', xDir, ...
+          'opts.export.writeCSV', true, 'opts.export.writeBladeGen', true, ...
+          'opts.export.writeSurfaces', false));
+pass = check(pass, 'REQ-034: failing design exported ONLY under REJECTED_<name> with reasons', ...
+             ~dX.accept.ok && dX.exportRejected && ...
+             exist(fullfile(xDir, 'REJECTED_impeller', 'REJECTED_reasons.txt'), 'file') == 2 && ...
+             exist(fullfile(xDir, 'impeller.rtzt'), 'file') ~= 2 && ...
+             exist(fullfile(xDir, 'REJECTED_impeller', 'impeller.rtzt'), 'file') == 2);
+dX0 = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', 'opts.export.dir', [xDir '_n'], ...
+          'opts.accept.onFail', 'none', 'opts.export.writeCSV', true, ...
+          'opts.export.writeBladeGen', true, 'opts.export.writeSurfaces', false));
+pass = check(pass, 'REQ-034: onFail = none writes nothing', ...
+             dX0.exportSuppressed && isempty(dX0.files) && exist([xDir '_n'], 'dir') ~= 7);
+try, rmdir(xDir, 's'); catch, end
+warning(wsS);
+% ---------------- design status, sweep and sensitivityStudy (audit) ----
+% A number may enter a derivative only if the solve converged, and a
+% ranking only if the design was accepted (designStatus.m).
+fprintf('\n[design status]\n');
+wsQ = warning('off', 'all');
+noFiles = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+           'opts.export.writeSurfaces', false};
+dA = [];  evalc('dA = meanlineSolve(meanlineConfig(1, ''model'', ''jetcat'', noFiles{:}));');
+sA = designStatus(dA);
+pass = check(pass, 'status: choked throat -> converged, evaluated, NOT feasible, no ranking value', ...
+             sA.converged && sA.evaluated && ~sA.feasible && ~sA.accepted && isnan(sA.eta_p_rank));
+dB = dA;  dB.throat = [];  sB = designStatus(dB);
+pass = check(pass, 'status: throat never run -> not fully evaluated, never feasible', ...
+             sB.converged && ~sB.evaluated && ~sB.feasible && ~sB.accepted);
+dB = dA;  dB.converged.all = false;  dB.accept.ok = true;  sB = designStatus(dB);
+pass = check(pass, 'status: unconverged is never feasible or accepted, whatever the gate says', ...
+             ~sB.converged && ~sB.feasible && ~sB.accepted && isnan(sB.eta_p_rank));
+dB = dA;  dB.throat.margin_geo = 0.05;                       % synthetic: open throat
+for q = 1:numel(dB.accept.items), dB.accept.items(q).ok = true; end
+dB.accept.ok = true;  sB = designStatus(dB);
+pass = check(pass, 'status: all checks passed -> accepted, ranking value = stage efficiency', ...
+             sB.accepted && sB.eta_p_rank == dA.stage.eta_p_stage);
+q = find(strcmp({dB.accept.items.kind}, 'constraint'), 1);
+dB.accept.items(q).ok = false;  dB.accept.ok = false;  sB = designStatus(dB);
+pass = check(pass, 'status: a failed design rule -> feasible but not accepted, no ranking value', ...
+             sB.feasible && ~sB.accepted && isnan(sB.eta_p_rank));
+dB = dA;  dB.throat.margin_geo = -0.1;
+dB.accept.items = dB.accept.items(~strcmp({dB.accept.items.kind}, 'physical'));  dB.accept.ok = true;
+sB = designStatus(dB);
+pass = check(pass, 'status: choke check off in the gate does not hide a choked throat', ...
+             ~sB.feasible && ~sB.accepted && ~isempty(sB.violations));
+try, error('a:b', 'boom'); catch eB, sB = designStatus([], eB); end
+pass = check(pass, 'status: solver error -> numerically failed, message kept', ...
+             strcmp(sB.label, 'numerically failed') && strcmp(sB.violations{1}, 'boom'));
+
+evalc(['Sw = sweep(''opts.outer.MaxIter'', [2 60], ''Plot'', false, ''Verbose'', false, ' ...
+                 '''Base'', {''model'', ''jetcat'', ''opts.export.writeSurfaces'', false});']);
+pass = check(pass, 'sweep: unconverged point flagged, numbers kept, never rankable', ...
+             ~Sw.converged(1) && Sw.converged(2) && isfinite(Sw.PR_stage(1)) && all(isnan(Sw.eta_p_rank)));
+pass = check(pass, 'sweep: correlation, impeller and stage efficiencies are separate fields', ...
+             ~isfield(Sw, 'eta_p') && Sw.eta_p_corr(2) == dA.coeff.eta_p_corr && ...
+             Sw.eta_p_imp(2) == dA.stage.eta_p_imp && Sw.eta_p_stage(2) == dA.stage.eta_p_stage && ...
+             Sw.eta_s_stage(2) == dA.stage.eta_s_stage);
+pass = check(pass, 'sweep: PR residual = delivered/target - 1', ...
+             abs(Sw.PR_residual(2) - (dA.stage.PR_stage/3.6 - 1)) < 1e-12);
+% Base value 2 (unconverged) is the point the old code took as reference.
+evalc(['Rs = sensitivityStudy(''opts.outer.MaxIter'', [2 40 60], ''Plot'', false, ' ...
+                 '''CSV'', '''', ''Quiet'', true, ''Base'', {''opts.outer.MaxIter'', 2});']);
+pass = check(pass, 'sensitivityStudy: unconverged base point is not used as the reference', ...
+             ~Rs.converged(1) && isfinite(Rs.PR_stage(1)) && Rs.ref == 2);
+pass = check(pass, 'sensitivityStudy: unconverged neighbour excluded from the derivative and changes', ...
+             strcmp(Rs.stencil.type, 'one-sided') && isequal(Rs.stencil.points, [2 3]) && isnan(Rs.dPR_pct(1)));
+pass = check(pass, 'sensitivityStudy: no accepted design -> empty ranking', isempty(Rs.rank));
+evalc(['Rn = sensitivityStudy(''opts.outer.MaxIter'', [2 3], ''Plot'', false, ''CSV'', '''', ' ...
+                 '''Quiet'', true);']);
+pass = check(pass, 'sensitivityStudy: nothing converged -> no reference and no derivative', ...
+             isempty(Rn.ref) && isnan(Rn.slope.PR_stage));
+warning(wsQ);
+% ER-18: MATLAB string keys and values must not be ignored (MATLAB only;
+% Octave has no string class)
+if exist('OCTAVE_VERSION', 'builtin') == 0
+    cStr = meanlineConfig(1, 'model', "jetcat", "N", 70000, "diffuserType", "vaned");
+    pass = check(pass, 'ER-18: string keys/values reach cfg', ...
+                 cStr.N == 70000 && strcmp(cStr.diffuserType, 'vaned') && ischar(cStr.diffuserType));
+else
+    fprintf('  skip  ER-18 string-key test (MATLAB only; Octave has no string class)\n');
 end
 
 % ---------------- legacy reproduction ----------------
 % The pre-change numbers must still come out of the legacy switches, to the
 % same tolerance as the baseline. If this fails, something other than the
 % loss bookkeeping moved.
-legFile = 'testReference_legacy.mat';
-if exist(legFile, 'file') == 2
-    fprintf('\n--- legacy reproduction (opts.loss = stage + thesis) ---\n');
-    L = load(legFile);
-    for ci = 1:numel(cases)
-        name = cases{ci};
+legFile = fullfile(fx, 'testReference_legacy.mat');
+% Documented exception: this file predates P02, eta_p_imp and eta_p_stage
+% (21 values), and twelve of its values are compared, as from the start.
+legReq = {'phi', 'b2geo', 'ZI', 'beta2', 'lambda', 'Cp', 'PR_stage', 'A_th', ...
+          'margin_geo', 'CrRatio', 'K', 'wrap_hub'};
+fprintf('\n--- legacy reproduction (opts.loss = stage + thesis) ---\n');
+[Lr, why] = loadReference(legFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okL = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
         cfgL = meanlineConfig(1, 'model', name, ...
                    'opts.loss.impellerHead', 'stage', ...
                    'opts.loss.headRelation', 'thesis', ...
                    'opts.corr.enabled', false, ...
-                   'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false);
+                   'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+                   legacyCompat{:});
         wsL = warning('off', 'all');  dL = meanlineSolve(cfgL);  warning(wsL);
-        want = L.reference.(name);
         got  = struct('phi', dL.coeff.phi, 'b2geo', dL.geom.b2geo, 'ZI', dL.outer.ZI, ...
                       'beta2', dL.outer.beta2, 'lambda', dL.outer.lambda, ...
                       'Cp', dL.diffuser.Cp, 'PR_stage', dL.diffuser.PR_stage, ...
                       'A_th', dL.throat.A_th, 'margin_geo', dL.throat.margin_geo, ...
                       'CrRatio', dL.throat.CrRatio, 'K', dL.geom.K, ...
                       'wrap_hub', dL.geom.theta_h(end));
-        f = fieldnames(got);  okL = true;
-        for k = 1:numel(f)
-            a = got.(f{k});  b = want.(f{k});
-            if abs(a - b)/max(abs(b), eps) > tol
-                fprintf('  [%s] %-10s legacy %.8g vs reproduced %.8g\n', name, f{k}, b, a);
-                okL = false;
-            end
-        end
-        pass = check(pass, sprintf('[%s] legacy switches reproduce pre-2026-11-24 baseline', name), okL);
+        okL = compareOne(name, got, Lr, legReq, tol, setdiff(currentFields(), legReq));
     end
+    pass = check(pass, sprintf('[%s] legacy switches reproduce pre-2026-11-24 baseline', name), okL);
 end
 
 % ---------------- mode 3: PR target met at the STAGE exit ----------------
@@ -476,6 +672,18 @@ if p.Results.Mode3
     pass = check(pass, 'mode 3 trim holds r2 at r2max', abs(dM.cfg.r2 - 0.0635) < 1e-12);
     fprintf('  N %.0f -> %.0f RPM (%+.2f%%), PR_imp %.4f, PR_stage %.4f\n', ...
             trM.N0, trM.N, trM.dN_pct, dM.stage.PR_imp, dM.stage.PR_stage);
+    % ER-04: the selected candidate and the solved design are one
+    % calculation -- the optimised inlet angle is carried into cfg, and the
+    % impeller chain at the selector's (r2, N) reproduces its outer loop.
+    dpM = cfgM.designPoint;
+    pass = check(pass, 'ER-04: optimised inlet angle carried into cfg', ...
+                 cfgM.opts.inlet.alpha1p_bar_deg == dpM.alpha1p_bar_deg);
+    cSel = cfgM;  cSel.mode = 2;  cSel.N = trM.N0;
+    wsM = warning('off', 'all');  chSel = impellerChain(cSel);  warning(wsM);
+    pass = check(pass, 'ER-04: selector candidate == impellerChain at the same (r2, N)', ...
+                 chSel.outer.ZI == dpM.outer.ZI && abs(chSel.outer.beta2 - dpM.outer.beta2) < 1e-12);
+    pass = check(pass, 'ER-06: final mode-3 state checked by the acceptance gate (PR item present)', ...
+                 any(strcmp({dM.accept.items.name}, 'stage PR matches PR_target')));
     wsM = warning('off', 'all');
     cfgMV = meanlineConfig(3, 'm_dot', 0.9, 'PR', 3.6, 'diffuserType', 'vaned', ...
                'opts.designPoint.r2max', 0.0635, 'opts.throat.enabled', false, ...
@@ -487,41 +695,100 @@ if p.Results.Mode3
 end
 
 % ---------------- compare or write baseline ----------------
-if doUpdate || exist(refFile, 'file') ~= 2
+req = struct();
+for ci = 1:numel(cases), req.(cases{ci}) = currentFields(); end
+if doUpdate
+    [okN, msgN] = compareReference(results, results, req, tol, {});   % complete and finite?
+    if ~okN
+        fprintf('  %s\n', msgN{:});
+        error('runTests: the new results are incomplete or not finite; no baseline was written.');
+    end
     reference = results;  %#ok<NASGU>
-    save(refFile, 'reference');
+    saveFixture(refFile, 'reference');
     fprintf('\nBaseline written to %s (%d cases).\n', refFile, numel(cases));
-    if ~doUpdate
-        fprintf('No previous baseline existed, so nothing was compared.\n');
-    end
 else
-    S = load(refFile);
     fprintf('\n--- reference comparison ---\n');
-    for ci = 1:numel(cases)
-        name = cases{ci};
-        if ~isfield(S.reference, name)
-            fprintf('  [%s] no baseline entry -- skipped\n', name);
-            continue;
-        end
-        got = results.(name);  want = S.reference.(name);
-        f = fieldnames(want);
-        for k = 1:numel(f)
-            if ~isfield(got, f{k}), continue; end
-            a = got.(f{k});  b = want.(f{k});
-            den = max(abs(b), eps);
-            if abs(a-b)/den > tol
-                fprintf('  [%s] %-10s CHANGED  %.8g -> %.8g  (%+.3g%%)\n', ...
-                        name, f{k}, b, a, 100*(a-b)/den);
-                pass = false;
-            end
-        end
+    [ref, why] = loadReference(refFile);
+    if isempty(why)
+        [refOK, msg] = compareReference(results, ref, req, tol, {});
+    else
+        refOK = false;  msg = {why};
     end
-    if pass
+    if refOK
         fprintf('  all reference values unchanged.\n');
+    else
+        fprintf('  FAIL  reference comparison\n');  fprintf('        %s\n', msg{:});
+        pass = false;
     end
 end
 
 fprintf('\n=== %s ===\n\n', ternary(pass, 'ALL TESTS PASS', 'FAILURES ABOVE'));
+end
+
+% ======================================================================
+function ok = compareOne(name, got, ref, fields, tol, exceptions)
+% One case of a frozen baseline. The other case of the file is checked by its
+% own call, so only this one is handed over.
+G.(name) = got;  R.(name) = fields;  W = struct();
+if isfield(ref, name), W.(name) = ref.(name); end
+[ok, msg] = compareReference(G, W, R, tol, exceptions);
+if ~ok, fprintf('  %s\n', msg{:}); end
+end
+
+% ======================================================================
+function f = currentFields()
+% Every value a complete baseline case holds (refFields).
+f = {'phi', 'I_B', 'mismatch', 'r1s', 'beta1h', 'beta1s', 'ZI', 'beta2', 'sigma', 'lambda', 'deHaller', 'b2geo', ...
+     'K', 'wrap_hub', 'thick_TE', 'thick_LE', 'Cp', 'PR_stage', 'P02', 'eta_p_imp', 'eta_p_stage', 'A_th', ...
+     'margin_geo', 'CrRatio'};
+end
+
+% ======================================================================
+function r = refFields(design)
+% The reference quantities stored per validation case.
+in = design.inlet;  o = design.outer;  g = design.geom;  c = design.coeff;
+r = struct( ...
+    'phi',        c.phi, ...
+    'I_B',        c.I_B, ...
+    'mismatch',   c.mismatch_pct, ...
+    'r1s',        in.r1s, ...
+    'beta1h',     in.beta1h, ...
+    'beta1s',     in.beta1s, ...
+    'ZI',         o.ZI, ...
+    'beta2',      o.beta2, ...
+    'sigma',      o.sigma, ...
+    'lambda',     o.lambda, ...
+    'deHaller',   o.deHaller, ...
+    'b2geo',      g.b2geo, ...
+    'K',          g.K, ...
+    'wrap_hub',   g.theta_h(end), ...
+    'thick_TE',   g.thick(end), ...
+    'thick_LE',   g.thick(1));
+if ~isempty(design.diffuser)
+    r.Cp       = design.diffuser.Cp;
+    r.PR_stage = design.diffuser.PR_stage;
+end
+r.P02         = o.P02;
+r.eta_p_imp   = design.stage.eta_p_imp;
+r.eta_p_stage = design.stage.eta_p_stage;
+if isfield(design,'throat') && ~isempty(design.throat)
+    r.A_th       = design.throat.A_th;
+    r.margin_geo = design.throat.margin_geo;
+    r.CrRatio    = design.throat.CrRatio;
+end
+end
+
+% ======================================================================
+function saveFixture(fn, varname)
+% MATLAB-readable binary in both environments (ER-12). Octave's default
+% save format is TEXT, which MATLAB's load cannot read.
+v = evalin('caller', varname);  %#ok<NASGU>
+eval([varname ' = v;']);
+if exist('OCTAVE_VERSION', 'builtin') ~= 0
+    save('-mat7-binary', fn, varname);
+else
+    save(fn, varname, '-v7');
+end
 end
 
 % ======================================================================

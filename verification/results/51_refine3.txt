@@ -1,0 +1,16 @@
+# commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, GNU Octave  8.4.0, run 2026-12-28, 713 s, exit 0
+# cd verification && octave-cli --eval "inletStudy('refine3')"
+inletStudy('refine3')
+grids (inlet slices / contour points / quasi-normal steps / span layers / diffuser steps): base 40/101/40/21/400, fine 160/201/80/41/800, finest 640/401/160/81/1600
+C = generated mean incidence 0 (EXPERIMENT). V = generated incidence on the D7 bound (HYPOTHESIS). Both sized with generated angles. Continuity = rho1 Cm1 A(generated)/m - 1.
+
+m3 D1-D4 C base:  Z 13, 73579.1839 rpm, status "converged, physically infeasible"
+   requested +1.34414764, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.67093855, generated blade minus bound -8.754e-02
+   geometric 0.93373735 | contracted, sizing 0.92940760 (x 1.06809557, C_r 0.99536299, 1-(x-1)^2) | contracted, generated 0.92940948 (x 1.06808076, C_r 0.99536501, 1-(x-1)^2) | valid yes
+   continuity -0.142772 % = discretisation -0.143353 % + angle law +0.000581 %;  mean radius 33.036124, halves the generated area at 33.040842 mm
+   BL 0.89927551, PR 3.60024293, eta_p 0.84209146 (raw, not for ranking)
+m3 D1-D4 C fine:  Z 13, 73579.1664 rpm, status "converged, physically infeasible"
+   requested +1.34167320, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.67158953, generated blade minus bound -8.790e-02
+   geometric 0.93481131 | contracted, sizing 0.93049039 (x 1.06798705, C_r 0.99537776, 1-(x-1)^2) | contracted, generated 0.93049516 (x 1.06794954, C_r 0.99538286, 1-(x-1)^2) | valid yes
+   continuity -0.035887 % = discretisation -0.036027 % + angle law +0.000140 %;  mean radius 33.044088, halves the generated area at 33.045279 mm
+   BL 0.89907998, PR 3.60024295, eta_p 0.84209182 (raw, not for ranking)

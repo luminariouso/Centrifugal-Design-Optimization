@@ -28,8 +28,26 @@ function cfg = meanlineConfig(mode, varargin)
 %
 % The returned cfg is validated (see validateConfig below) so that a bad
 % input fails here with a clear message rather than deep inside a loop.
+%
+% UNITS     SI, except names ending in _deg and N [rpm].
+% NUMERICS (mode 3 only)
+%   trimStagePR: secant on ln(PR_stage/PR_target) against N at fixed r2.
+%   Start: designPoint's N and one step from ln(PR) ~ N^2. Tolerance
+%   matchTol = 1e-4 relative, at most matchMaxIter = 12 steps, each limited
+%   to a factor 0.5 to 1.5. The logarithm makes the response nearly linear.
+%   On failure trim.converged = false, a warning, and the gate rejects the
+%   design. The integer blade count makes PR(N) piecewise smooth; the
+%   secant tolerates the small steps.
+% EMPIRICAL CONSTANTS. Every default below is sourced in docs/02 or listed
+%   there as an engineering assumption.
 
 if nargin < 1 || isempty(mode), mode = 1; end
+
+% MATLAB string scalars ("N", "vaned") are converted to char vectors once,
+% here, so getOpt and applyOverrides see one type. Before 2026-12-20 getOpt
+% tested ischar() only, so a string key such as "N" was silently ignored
+% and the model default used instead (external review ER-18).
+varargin = stringsToChars(varargin);
 
 % ---------------- gas ----------------
 cfg.mode = mode;
@@ -43,6 +61,11 @@ cfg.opts.inlet.ZI_guess         = 15;
 cfg.opts.inlet.tB1              = NaN;      % NaN -> 0.02*r2, module default
 cfg.opts.inlet.alpha1p_bar_deg  = 60;
 cfg.opts.inlet.i1_bar_deg       = 0;
+cfg.opts.inlet.i1_basis         = '';       % where a manual incidence came from, in words. Text such
+                                            % as 'D7 bound, frozen target' makes the design
+                                            % exploratory (kept out of the ordinary ranking).
+                                            % 'independent' declares that it was not taken from the
+                                            % D7 hypothesis (meanlineSolve).
 cfg.opts.inlet.r1s0_r2          = 0.55;
 cfg.opts.inlet.Nslice           = 40;
 cfg.opts.inlet.Relax            = 0.7;
@@ -53,6 +76,9 @@ cfg.opts.outer.Z0               = 15;
 cfg.opts.outer.beta2_0_deg      = -30;
 cfg.opts.outer.MaxIter          = 60;
 cfg.opts.outer.TolZ             = 1e-4;
+cfg.opts.outer.Zforce           = NaN;      % integer: solve at exactly this count
+cfg.opts.outer.LBmaxPass        = 40;       % passes of the blade-length loop per blade count (D2)
+cfg.opts.outer.LBrelax          = 1;        % starting relaxation of that loop; 1 = plain substitution
 
 cfg.opts.geom.Krake             = 'auto';
 cfg.opts.geom.ShroudMethod      = 'spline';
@@ -65,8 +91,10 @@ cfg.opts.geom.Npts              = 101;
 % spanwise taper + elliptical LE blend).
 cfg.opts.geom.ThicknessLaw      = 'schiff';
 cfg.opts.geom.TaperRatio        = 0.40;    % t_shroud/t_hub ('tapered')
+cfg.opts.geom.thickness_basis   = '';      % where the blade thickness comes from, in words (report and CSV only)
 cfg.opts.geom.LEfrac            = 0.10;
 cfg.opts.geom.TEfrac            = 0;       % 0 disables the TE blend
+cfg.opts.geom.Nchi              = 40;      % steps along a quasi-normal, Schiff (3.61), (C.8)
 
 cfg.opts.diffuser.r3_r2         = 1.10;
 cfg.opts.diffuser.b3_b2         = 0.90;
@@ -180,6 +208,98 @@ cfg.opts.export.Nlayers         = 5;       % spanwise layers for the surfaces
 
 cfg.opts.verbose                = false;
 
+% ---------------- Sprint 1 corrections and their compatibility switches --
+% Each correction made on 2026-12-20 (external review ER-xx) has a switch
+% here. 'legacy' reproduces the 5 Dec package bit-for-bit, so runTests can
+% prove that each correction is the only thing that moved its numbers.
+% New work should leave all of them at their defaults.
+%   shroudSpline  'corrected' end-slope term of M2 over (X3 - X1)  (ER-17)
+%                 'legacy'    over (X3 - X2): slope jump at the knot
+%   bladeCount    'integer'   ZI = ceil(Z) from BL <= BLmax, inlet and
+%                             outer loop re-converged at that count (ER-05)
+%                 'legacy'    continuous Z in the outer loop, inlet only
+%                             re-run at round(Z)
+%   selector      'consistent' mode-3 candidates evaluated with the same
+%                             inlet/outer settings as the final solve,
+%                             optimised inlet angle carried over (ER-04)
+%                 'legacy'    designPoint's own fixed settings
+cfg.opts.compat.shroudSpline    = 'corrected';
+cfg.opts.compat.bladeCount      = 'integer';
+cfg.opts.compat.selector        = 'consistent';
+%   diffuserInlet state handed from the impeller tip to the diffuser on
+%                 its geometric area 2*pi*r2*b2geo (ER-08, REQ-033); see
+%                 impellerTipTransition.m:
+%                 'mixedOut'   mass + angular momentum + energy + meridional
+%                              momentum (Johnston & Dean 1966 sudden-
+%                              expansion mixing; the loss is charged here)
+%                 'massAngMom' mass + angular momentum + energy, P0 held
+%                              (Aungier sec 9.4 rule, as at the vane LE)
+%                 'legacy'     blocked core passed unchanged (Q ~ 1.24)
+cfg.opts.compat.diffuserInlet   = 'mixedOut';
+
+% ---------------- source formulations (decisions D1-D4, D7) --------------
+% The first value is the default and reproduces the stored baselines. The
+% second is the formulation of the cited source. Each can be switched on
+% its own; docs/11 gives equations, pages and before/after results.
+%   shroudStations 'rotatedX'  | 'arcLength'   equal meridional fractions,
+%                  Schiff App. B, p. 131                          (D1, F1)
+%   midArea        'gross'     | 'net'         local blade metal removed at
+%                  mid passage, Schiff (3.61), p. 34              (D1, F6)
+%   exitW2         'alongBlade'| 'triangle'    W2 from the tip velocity
+%                  triangle, Schiff fig 3.5, p. 29                (D3, F3)
+%   camberLength   'fixedRatio'| 'geometry'    L_B of the generated blade,
+%                  Schiff App. C, p. 135-140; the blade count is then
+%                  searched over independently converged integers  (D2, F2)
+%   tipDistortion  'area'      | 'work'        lambda in the work equation,
+%                  Aungier (1995) eq (17), p. 5                   (D4, F4)
+%   incidenceLimit 'off'       | 'meridionalHypothesis'  HYPOTHESIS, not a
+%                  published relation: Aungier (1995) eq (12) read with the
+%                  meridional velocity. The printed form is always evaluated
+%                  and reported (design.checks.incidenceLimit).   (D7, F7)
+cfg.opts.source.shroudStations  = 'rotatedX';
+cfg.opts.source.midArea         = 'gross';
+cfg.opts.source.exitW2          = 'alongBlade';
+cfg.opts.source.camberLength    = 'fixedRatio';
+cfg.opts.source.tipDistortion   = 'area';
+cfg.opts.source.incidenceLimit  = 'off';
+
+% ---------------- inlet experiment (docs/12, section 3) -----------------
+% Derivations of this project, NOT published methods, off by default. A
+% design that uses them is exploratory and never in the ordinary ranking. They need
+% opts.source.camberLength = 'geometry' (the geometry is in the loop).
+%   inletAngleLaw   'linear' (Schiff 3.54) | 'generated': size the inlet with
+%                   the angles the straight-line blade really has, so that
+%                   continuity and the equal-area mean radius hold for it
+%   generatedTarget 'off' | 'prescribed' | 'D7bound': solve the requested
+%                   incidence so that the GENERATED mean incidence equals
+%                     prescribed  generatedIncidence_deg (a fixed number)
+%                     D7bound     the hypothetical bound, recomputed at the
+%                                 flow state of every pass (HYPOTHESIS)
+%   maxPass         passes of the coupled loop per blade count
+cfg.opts.experiment.inletAngleLaw          = 'linear';
+cfg.opts.experiment.generatedTarget        = 'off';
+cfg.opts.experiment.generatedIncidence_deg = NaN;
+cfg.opts.experiment.maxPass                = 40;
+
+% ---------------- acceptance gate (ER-06, ER-10, ER-19; REQ-034) --------
+% meanlineSolve evaluates every limit on the FINAL state and records the
+% result in design.accept. With requireForExport = true, a design that
+% fails is never written to the accepted export folder: opts.accept.onFail
+% decides whether it goes to a REJECTED_ folder or nowhere. false exports
+% every design as before (reasons still listed in design.accept).
+cfg.opts.accept.requireForExport = true;
+% Impeller choke criterion used by the gate:
+%   'geometric' design flow passes the geometric throat, margin_geo > 0
+%               (Casey & Robinson eqs 11.30-11.34) -- physical capacity
+%   'aungier'   contracted throat clears the onset of choking loss,
+%               Cr*A_th/A* >= 1.1 (Aungier eqs 5-31, 5-32) -- stricter
+%   'off'       not checked
+cfg.opts.accept.choke            = 'geometric';
+% Where files of a design that FAILS go (see meanlineSolve):
+%   'rejectedFolder'  <dir>/REJECTED_<name>/ + REJECTED_reasons.txt
+%   'none'            nothing written
+cfg.opts.accept.onFail           = 'rejectedFolder';
+
 % ---------------- diffuser / impeller type ----------------
 % diffuserType selects the impeller EXIT FLOW ANGLE correlation and gates
 % the diffuser module:
@@ -260,9 +380,19 @@ if mode == 3
     % Throat constraint: designPoint itself only runs inlet + outer loop,
     % so the throat needs a full solve at each candidate (r2, N). Built
     % here because only this function holds the complete cfg.opts.
+    consistent = strcmpi(cfg.opts.compat.selector, 'consistent');
     chokeFn = [];
     if ~strcmpi(dpo.chokeCheck, 'off')
-        chokeFn = @(r2, N) chokeAt(cfg, r2, N);
+        if consistent
+            chokeFn = @(r2, N, a1p) chokeAt(cfg, r2, N, a1p);
+        else
+            chokeFn = @(r2, N) chokeAt(cfg, r2, N, NaN);
+        end
+    end
+    % Candidate evaluator: the final solve's own impeller chain (ER-04).
+    chainFn = [];
+    if consistent
+        chainFn = @(r2, N, a1p) chainAt(cfg, r2, N, a1p);
     end
     dp = designPoint(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.PR, ...
                      cfg.impellerType, cfg.diffuserType, ...
@@ -284,10 +414,18 @@ if mode == 3
                      'HeadRelation',    cfg.opts.loss.headRelation, ...
                      'StageTarget',     cfg.opts.loss.stageTarget, ...
                      'WorkIB',          workIBarg(cfg), ...
+                     'ChainFn',         chainFn, ...
                      'Verbose',         cfg.opts.verbose);
     cfg.designPoint = dp;
     cfg.r2 = dp.r2;
     cfg.N  = dp.N;
+    % The inlet angle designPoint optimised is part of the selected design:
+    % carry it into cfg so the trim and the final solve use it (ER-04; the
+    % review found that carrying it alone lifts the JetCat throat margin
+    % from -31.25 % to -25.48 %).
+    if consistent
+        cfg.opts.inlet.alpha1p_bar_deg = dp.alpha1p_bar_deg;
+    end
     if ~dp.feasible
         warning(['meanlineConfig: designPoint returned an INFEASIBLE point ' ...
                  '(binding: %s). Proceeding with the least-violating (r2,N).'], ...
@@ -311,12 +449,32 @@ cfg = validateConfig(cfg);
 end
 
 % ======================================================================
-function ch = chokeAt(cfg, r2, N)
+function ch = chainAt(cfg, r2, N, a1p)
+% Impeller chain at a candidate (r2, N, inlet angle) for designPoint: the
+% final solve's own calculation on the caller's complete cfg.
+c = cfg;
+c.mode = 2;  c.r2 = r2;  c.N = N;
+c.opts.inlet.alpha1p_bar_deg = a1p;
+c.opts.verbose = false;
+c = validateConfig(c);
+ws = warning('off', 'all');
+try
+    ch = impellerChain(c);
+catch err
+    warning(ws);  rethrow(err);
+end
+warning(ws);
+end
+
+% ======================================================================
+function ch = chokeAt(cfg, r2, N, a1p)
 % Full solve at a candidate (r2, N) for designPoint's throat constraint.
 % Uses the caller's complete cfg.opts so the throat is evaluated on exactly
 % the geometry the final design would get; all file output is switched off.
+% a1p = NaN keeps cfg's inlet angle (legacy selector).
 c = cfg;
 c.mode = 2;  c.r2 = r2;  c.N = N;
+if ~isnan(a1p), c.opts.inlet.alpha1p_bar_deg = a1p; end
 c.opts.export.writeCSV      = false;
 c.opts.export.writeBladeGen = false;
 c.opts.export.writeSurfaces = false;
@@ -403,6 +561,22 @@ if (isempty(d.diffuser) || d.diffuser.choked) && isempty(d.exitSys)
     error('stage PR undefined at N = %.0f RPM (diffuser missing or choked)', N);
 end
 PRs = d.stage.PR_stage;
+end
+
+% ======================================================================
+function c = stringsToChars(c)
+% Equivalent of MATLAB's convertStringsToChars for a cell of name/value
+% pairs, written out because Octave has no string class (isa(x,'string')
+% is simply false there). Non-scalar string arrays are rejected rather than
+% guessed at.
+for k = 1:numel(c)
+    if isa(c{k}, 'string')
+        if ~isscalar(c{k})
+            error('meanlineConfig: argument %d is a string ARRAY; pass a scalar string or char vector.', k);
+        end
+        c{k} = char(c{k});
+    end
+end
 end
 
 % ======================================================================
@@ -503,6 +677,72 @@ end
 if cfg.opts.geom.TaperRatio <= 0 || cfg.opts.geom.TaperRatio > 1
     error('meanlineConfig: opts.geom.TaperRatio must be in (0,1] (got %g).', ...
           cfg.opts.geom.TaperRatio);
+end
+chkC = cfg.opts.compat;
+if ~any(strcmpi(chkC.shroudSpline, {'corrected','legacy'}))
+    error('meanlineConfig: opts.compat.shroudSpline must be ''corrected'' or ''legacy''.');
+end
+if ~any(strcmpi(chkC.bladeCount, {'integer','legacy'}))
+    error('meanlineConfig: opts.compat.bladeCount must be ''integer'' or ''legacy''.');
+end
+if ~any(strcmpi(chkC.selector, {'consistent','legacy'}))
+    error('meanlineConfig: opts.compat.selector must be ''consistent'' or ''legacy''.');
+end
+if ~any(strcmpi(chkC.diffuserInlet, {'mixedOut','massAngMom','legacy'}))
+    error('meanlineConfig: opts.compat.diffuserInlet must be ''mixedOut'', ''massAngMom'' or ''legacy''.');
+end
+ex = cfg.opts.experiment;
+if ~any(strcmpi(ex.inletAngleLaw, {'linear','generated'})) || ...
+        ~any(strcmpi(ex.generatedTarget, {'off','prescribed','D7bound'})) || ~(ex.maxPass >= 1)
+    error(['meanlineConfig: opts.experiment.inletAngleLaw must be ''linear'' or ''generated'', ' ...
+           'generatedTarget ''off'', ''prescribed'' or ''D7bound'', maxPass >= 1.']);
+end
+if strcmpi(ex.generatedTarget, 'prescribed') ~= isfinite(ex.generatedIncidence_deg)
+    error('meanlineConfig: opts.experiment.generatedIncidence_deg belongs to generatedTarget = ''prescribed'', and only to it.');
+end
+if ~(strcmpi(ex.inletAngleLaw, 'linear') && strcmpi(ex.generatedTarget, 'off'))
+    if ~strcmpi(cfg.opts.source.camberLength, 'geometry')
+        error('meanlineConfig: opts.experiment needs opts.source.camberLength = ''geometry''.');
+    end
+    if ~strcmpi(cfg.opts.source.incidenceLimit, 'off')
+        error('meanlineConfig: opts.experiment and opts.source.incidenceLimit both set the incidence; use one.');
+    end
+end
+if ~ischar(cfg.opts.geom.thickness_basis)
+    error('meanlineConfig: opts.geom.thickness_basis must be text.');
+end
+if ~ischar(cfg.opts.inlet.i1_basis)
+    error('meanlineConfig: opts.inlet.i1_basis must be text.');
+end
+src = cfg.opts.source;
+allowed = {'shroudStations', {'rotatedX','arcLength'}; 'midArea', {'gross','net'}; ...
+           'exitW2', {'alongBlade','triangle'}; 'camberLength', {'fixedRatio','geometry'}; ...
+           'tipDistortion', {'area','work'}; 'incidenceLimit', {'off','meridionalHypothesis'}};
+for q = 1:size(allowed, 1)
+    if ~any(strcmpi(src.(allowed{q,1}), allowed{q,2}))
+        error('meanlineConfig: opts.source.%s must be ''%s'' or ''%s'' (got ''%s'').', ...
+              allowed{q,1}, allowed{q,2}{1}, allowed{q,2}{2}, src.(allowed{q,1}));
+    end
+end
+if strcmpi(src.camberLength, 'geometry') && strcmpi(chkC.bladeCount, 'legacy')
+    error('meanlineConfig: opts.source.camberLength = ''geometry'' needs opts.compat.bladeCount = ''integer''.');
+end
+if strcmpi(cfg.opts.geom.ShroudMethod, 'offset') && ...
+        ~(strcmpi(src.shroudStations, 'rotatedX') && strcmpi(src.midArea, 'gross'))
+    error('meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only.');
+end
+if ~(cfg.opts.outer.LBmaxPass >= 1) || ~(cfg.opts.outer.LBrelax > 0)
+    error('meanlineConfig: opts.outer.LBmaxPass must be >= 1 and opts.outer.LBrelax > 0.');
+end
+zf = cfg.opts.outer.Zforce;
+if ~(isscalar(zf) && (isnan(zf) || (zf == round(zf) && zf >= 2)))
+    error('meanlineConfig: opts.outer.Zforce must be NaN or an integer >= 2.');
+end
+if ~any(strcmpi(cfg.opts.accept.onFail, {'rejectedFolder','none'}))
+    error('meanlineConfig: opts.accept.onFail must be ''rejectedFolder'' or ''none''.');
+end
+if ~any(strcmpi(cfg.opts.accept.choke, {'geometric','aungier','off'}))
+    error('meanlineConfig: opts.accept.choke must be ''geometric'', ''aungier'' or ''off''.');
 end
 if mod(cfg.opts.inlet.Nslice, 2) ~= 0
     error('meanlineConfig: opts.inlet.Nslice must be EVEN (got %d).', cfg.opts.inlet.Nslice);

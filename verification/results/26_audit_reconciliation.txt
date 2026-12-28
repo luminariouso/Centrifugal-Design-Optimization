@@ -1,0 +1,21 @@
+# Python 3.13.18, run 2026-12-27, source_reference.json from package commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005
+JetCat mode 1, 80 000 rpm. i1 = requested / realized mean incidence
+
+Sources followed (D1 to D4), package thickness
+  audit                                                          Z 13  i1 +0.00 / -1.84 deg  L_B  77.02  BL 0.8964  margin -12.01 %
+  (a) local blockage, Schiff (3.61)                              Z 13  i1 +0.00 / -1.91 deg  L_B  77.66  BL 0.8891  margin -12.92 %
+  (d) L_B from App. C  = docs/11                                 Z 14  i1 +0.00 / -1.90 deg  L_B  75.06  BL 0.8517  margin -14.44 %
+
+Sources followed + tapered thickness (D6)
+  audit                                                          Z 13  i1 +0.00 / -1.91 deg  L_B  78.75  BL 0.8929  margin  -5.86 %
+  (a) local blockage and thickness, Schiff (3.61)                Z 13  i1 +0.00 / -1.96 deg  L_B  79.24  BL 0.8874  margin  -6.39 %
+  (b) inlet sized with the thickness of the blade                Z 13  i1 +0.00 / -1.91 deg  L_B  79.04  BL 0.8872  margin  -6.63 %
+  (c) elliptical ramp of the 'tapered' law                       Z 13  i1 +0.00 / -1.91 deg  L_B  79.04  BL 0.8872  margin  -8.29 %
+  (d) L_B from App. C  = docs/11                                 Z 14  i1 +0.00 / -1.90 deg  L_B  76.70  BL 0.8477  margin  -8.98 %
+
+Sources followed + tapered thickness and the D7 HYPOTHESIS
+  audit                                                          Z 14  i1 +5.66 / +2.92 deg  L_B  76.45  BL 0.8552  margin  +5.44 %
+  (a) local blockage and thickness, Schiff (3.61)                Z 14  i1 +5.65 / +2.86 deg  L_B  76.82  BL 0.8511  margin  +4.92 %
+  (b) inlet sized with the thickness of the blade                Z 14  i1 +5.82 / +3.06 deg  L_B  76.59  BL 0.8516  margin  +4.99 %
+  (c) elliptical ramp of the 'tapered' law                       Z 14  i1 +5.82 / +3.06 deg  L_B  76.59  BL 0.8516  margin  +3.13 %
+  (d) L_B from App. C  = docs/11                                 Z 14  i1 +5.82 / +3.06 deg  L_B  74.89  BL 0.8709  margin  +3.13 %

@@ -1,0 +1,61 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+solverVerification('transition')
+
+lambda in the exit area (default), transition mixedout: Z 14, beta2 -31.31 deg, b2 6.103 mm, lambda 1.0892
+  Cm2 used 210.20, mean over A2 192.99, core 210.20 m/s;  A2 2180.8 mm2 = 0.8957 of 2 pi r2 b2;  Q into the diffuser before the transition 1.2160
+  step                                       ds/R eta_p points   p0 after
+  inlet total                                                       94.60 kPa
+  parasitic work (6-8)                    0.04545        2.582     525.59 kPa
+  impeller internal, eta_I (6-9)          0.09312        5.290     478.86 kPa
+  size, Reynolds, clearance               0.02757        1.566     465.84 kPa
+  tip transition: mixedout                0.00736        0.418     462.42 kPa
+  vaneless wall friction                  0.11866        6.740     410.68 kPa
+  sum                                     0.29215       16.596   PR 4.3413, eta_p 0.8340, eta_s 0.7974, closure 1e-16
+  Johnston & Dean (26), incompressible: AR 0.8224 as mixed here -> 0.306 % of p02; charged 0.733 % (M 0.953, swirl 2.09)
+     metal wake only AR 0.8957 -> 0.089 %;  metal and distortion AR 0.8224 (wake fraction 0.178) -> 0.306 %
+
+lambda in the exit area (default), transition massangmom: Z 14, beta2 -31.31 deg, b2 6.103 mm, lambda 1.0892
+  Cm2 used 210.20, mean over A2 192.99, core 210.20 m/s;  A2 2180.8 mm2 = 0.8957 of 2 pi r2 b2;  Q into the diffuser before the transition 1.2160
+  step                                       ds/R eta_p points   p0 after
+  inlet total                                                       94.60 kPa
+  parasitic work (6-8)                    0.04545        2.582     525.59 kPa
+  impeller internal, eta_I (6-9)          0.09312        5.290     478.86 kPa
+  size, Reynolds, clearance               0.02757        1.566     465.84 kPa
+  tip transition: massangmom             -0.00000       -0.000     465.84 kPa
+  vaneless wall friction                  0.11874        6.745     413.68 kPa
+  sum                                     0.28488       16.183   PR 4.3730, eta_p 0.8382, eta_s 0.8022, closure 1e-16
+  Johnston & Dean (26), incompressible: AR 0.8224 as mixed here -> 0.303 % of p02; charged 0.000 % (M 0.951, swirl 2.11)
+     metal wake only AR 0.8957 -> 0.088 %;  metal and distortion AR 0.8224 (wake fraction 0.178) -> 0.303 %
+
+lambda in the work equation (Aungier 1995 eq 17), transition mixedout: Z 14, beta2 -29.05 deg, b2 5.588 mm, lambda 1.0885
+  Cm2 used 210.20, mean over A2 210.20, core 228.79 m/s;  A2 2002.2 mm2 = 0.8981 of 2 pi r2 b2;  Q into the diffuser before the transition 1.1135
+  step                                       ds/R eta_p points   p0 after
+  inlet total                                                       94.60 kPa
+  parasitic work (6-8)                    0.04545        2.582     525.59 kPa
+  impeller internal, eta_I (6-9)          0.09312        5.290     478.86 kPa
+  size, Reynolds, clearance               0.02752        1.563     465.86 kPa
+  tip transition: mixedout                0.00255        0.145     464.68 kPa
+  vaneless wall friction                  0.12720        7.226     409.17 kPa
+  sum                                     0.29583       16.805   PR 4.3254, eta_p 0.8319, eta_s 0.7949, closure 1e-16
+  Johnston & Dean (26), incompressible: AR 0.8981 as mixed here -> 0.102 % of p02; charged 0.255 % (M 0.976, swirl 1.89)
+     metal wake only AR 0.8981 -> 0.102 %;  metal and distortion AR 0.8251 (wake fraction 0.175) -> 0.356 %
+
+lambda in the work equation (Aungier 1995 eq 17), transition massangmom: Z 14, beta2 -29.05 deg, b2 5.588 mm, lambda 1.0885
+  Cm2 used 210.20, mean over A2 210.20, core 228.79 m/s;  A2 2002.2 mm2 = 0.8981 of 2 pi r2 b2;  Q into the diffuser before the transition 1.1135
+  step                                       ds/R eta_p points   p0 after
+  inlet total                                                       94.60 kPa
+  parasitic work (6-8)                    0.04545        2.582     525.59 kPa
+  impeller internal, eta_I (6-9)          0.09312        5.290     478.86 kPa
+  size, Reynolds, clearance               0.02752        1.563     465.86 kPa
+  tip transition: massangmom             -0.00000       -0.000     465.86 kPa
+  vaneless wall friction                  0.12719        7.226     410.22 kPa
+  sum                                     0.29328       16.660   PR 4.3365, eta_p 0.8334, eta_s 0.7966, closure 6e-17
+  Johnston & Dean (26), incompressible: AR 0.8981 as mixed here -> 0.102 % of p02; charged 0.000 % (M 0.975, swirl 1.89)
+     metal wake only AR 0.8981 -> 0.102 %;  metal and distortion AR 0.8251 (wake fraction 0.175) -> 0.355 %
+
+Low-Mach limit of the compressible balance against (26): same area ratio, tip state scaled down
+        M2    balance dp0       (26) dp0      ratio
+     0.976           1186            476     2.4923
+     0.493          153.2          121.9     1.2564
+     0.198           20.2          19.62     1.0295
+     0.049          1.219          1.227     0.9931

@@ -88,6 +88,24 @@ function dp = designPoint(m_dot, T0_1, P0_1, PR_target, impellerType, diffuserTy
 %   inletDesign, outer    the full sub-structs at the chosen point
 %   sweep                 table struct of every evaluated phi (for plotting)
 %   H_req                 isentropic head at PR_target [J/kg] (reported only)
+%
+% UNITS     SI; angles in degrees where the name ends in _deg.
+% EQUATIONS On the duty locus, for each phi: U2 from PR_target with the
+%   STAGE target efficiency (Aungier 6-1/6-2 or C&R 10.55) and I(phi);
+%   r2 = sqrt(m/(rho01 pi phi U2)); N = U2/r2.
+% NUMERICS
+%   scan        Nphi = 15 values of phi, best feasible eta_p kept. A scan
+%               first, because feasibility can switch on and off along phi.
+%   refinement  fminbnd on eta_p(phi), or fzero on r2(phi) = r2max when
+%               that limit binds (default tolerances)
+%   U2(phi)     fixed point, at most 30 passes (the C&R target depends on
+%               Mu2); direct when the Aungier target is used
+%   inlet angle fminbnd of M1s_rel over 45 to 72 deg at the selected point
+% LIMITS
+%   The objective is the target CORRELATION, a function of phi (and Mu2),
+%   not the analysed stage efficiency. It cannot see blade shape, throat or
+%   diffuser. It selects a starting point; it is not a design optimiser
+%   (docs/07). The stage PR is matched afterwards by trimStagePR.
 
 p = inputParser;
 p.addParameter('r2max',        Inf);
@@ -124,6 +142,14 @@ p.addParameter('StageTarget', 'aungier');
 % Specified blade work coefficient I_B (NaN = Aungier correlation). The
 % parasitic part I_par stays on Aungier's correlation.
 p.addParameter('WorkIB', NaN);
+% Candidate evaluator. When given (meanlineConfig does, unless
+% opts.compat.selector = 'legacy'), every candidate's inlet and outer loop
+% come from ChainFn(r2, N, alpha1p_bar_deg) = impellerChain on the caller's
+% full cfg -- the SAME calculation the final solve runs, with the same
+% prewhirl, blade thickness, taper, inlet and outer-loop options, size
+% correction and integer blade count (external review ER-04). Without it,
+% the fixed settings above are used, as before.
+p.addParameter('ChainFn', []);
 p.parse(varargin{:});
 impHead = p.Results.ImpellerHead;  headRel = p.Results.HeadRelation;
 stgTgt  = p.Results.StageTarget;   workIB  = p.Results.WorkIB;
@@ -137,6 +163,7 @@ phiRng  = p.Results.phiRange; Nphi    = p.Results.Nphi;
 gam     = p.Results.gamma;    Rgas    = p.Results.R;   cp = p.Results.cp;
 chatty  = p.Results.Verbose;
 chokeFn = p.Results.ChokeFn;
+chainFn = p.Results.ChainFn;
 chkMode = lower(p.Results.ChokeCheck);
 if ~any(strcmp(chkMode, {'off','geometric','aungier'}))
     error('designPoint: ChokeCheck must be ''off'', ''geometric'' or ''aungier''.');
@@ -329,16 +356,21 @@ end
         if doOpt
             a1p_used = fminbnd(@(a) m1sOf(a, r2, N, phi), 45, 72);
         end
-        d = impellerDesign(m_dot, T0_1, P0_1, 0, N, r2, r1h, ...
-                'tB1', tB1, 'alpha1p_bar_deg', a1p_used, 'Verbose', false);
-        o = impellerOuterLoop(m_dot, T0_1, P0_1, phi, U2, r2, ...
-                I, I_B, mu_p, dh_a, d, diffuserType, impellerType, ...
-                'N_rpm', N, 'alpha1_deg', 0, ...
-                'ImpellerHead', impHead, 'HeadRelation', headRel, ...
-                'gamma', gam, 'R', Rgas, 'cp', cp);
-        % second inlet pass at converged ZI (as Meanline_V4 does)
-        d = impellerDesign(m_dot, T0_1, P0_1, 0, N, r2, r1h, ...
-                'tB1', tB1, 'alpha1p_bar_deg', a1p_used, 'ZI', o.ZI_round, 'Verbose', false);
+        if isempty(chainFn)
+            d = impellerDesign(m_dot, T0_1, P0_1, 0, N, r2, r1h, ...
+                    'tB1', tB1, 'alpha1p_bar_deg', a1p_used, 'Verbose', false);
+            o = impellerOuterLoop(m_dot, T0_1, P0_1, phi, U2, r2, ...
+                    I, I_B, mu_p, dh_a, d, diffuserType, impellerType, ...
+                    'N_rpm', N, 'alpha1_deg', 0, ...
+                    'ImpellerHead', impHead, 'HeadRelation', headRel, ...
+                    'gamma', gam, 'R', Rgas, 'cp', cp);
+            % second inlet pass at converged ZI (as Meanline_V4 does)
+            d = impellerDesign(m_dot, T0_1, P0_1, 0, N, r2, r1h, ...
+                    'tB1', tB1, 'alpha1p_bar_deg', a1p_used, 'ZI', o.ZI_round, 'Verbose', false);
+        else
+            cc = chainFn(r2, N, a1p_used);
+            d = cc.inlet;  o = cc.outer;
+        end
 
         % stage PR the CORRELATION predicts here (== PR_target on the locus)
         PRdel = polytropic('PR', 1 + I*U2^2/(cp*T0_1), eta_p, gasL, headRel);
@@ -354,7 +386,11 @@ end
         out.margin_geo = NaN;  out.CrRatio = NaN;  out.CrValid = false;
         chokeOK = true;  chokeWhy = '';
         if ~strcmp(chkMode, 'off')
-            ch = chokeFn(r2, N);
+            if nargin(chokeFn) >= 3
+                ch = chokeFn(r2, N, a1p_used);    % same inlet angle as the candidate
+            else
+                ch = chokeFn(r2, N);
+            end
             out.margin_geo = ch.margin_geo;
             out.CrRatio    = ch.CrRatio;
             out.CrValid    = ch.CrValid;
@@ -382,8 +418,13 @@ end
     end
 
     function m = m1sOf(a1p_deg, r2, N, phi)
-        d = impellerDesign(m_dot, T0_1, P0_1, 0, N, r2, r1h, ...
-                'tB1', tB1, 'alpha1p_bar_deg', a1p_deg, 'Verbose', false);
+        if isempty(chainFn)
+            d = impellerDesign(m_dot, T0_1, P0_1, 0, N, r2, r1h, ...
+                    'tB1', tB1, 'alpha1p_bar_deg', a1p_deg, 'Verbose', false);
+        else
+            cc = chainFn(r2, N, a1p_deg);
+            d = cc.inlet;
+        end
         m = d.state.M1s_rel;
     end
 end

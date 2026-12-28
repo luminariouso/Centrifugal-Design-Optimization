@@ -1,0 +1,19 @@
+# commit 2e936955fed01590087a0f667f405a37c20fd67f, GNU Octave 8.4.0, run 2026-12-28, 60 s, exit 0
+# octave-cli --eval "addpath('verification'); inletStudy('reproduce')"
+inletStudy('reproduce')
+Aungier (1995) eq (12): sin(beta1 from tangent) = cos(beta1 from meridional) >= right side
+station: inlet mean radius; flow state of the converged inlet; D1-D4 + D6, 14 blades
+
+case             reading                            right |     i req      left     residual   met |     i gen      left     residual   met |   margin
+mode 1, D7 on    printed (W1)                     1.17063 |   +5.8253   0.58532   -5.853e-01    no |   +3.0643   0.54558     -0.62505    no |  +3.176%  right side above 1: unattainable
+mode 1, D7 on    meridional (Cm1), HYPOTHESIS     0.58532 |   +5.8253   0.58532   -6.295e-14   yes |   +3.0643   0.54558     -0.03973    no |  +3.176%
+   leading edge at the mean radius, area normal to the blade / sonic area: requested angle 1.1715, generated angle 1.0919; the criterion asks for 1.2 rho*/rho1 = 1.1715
+   throat of the generated blade: A_th/A* = 1.0318 (margin +3.18 %), with the contraction C_r A_th/A* = 1.0188
+mode 1, D7 off   printed (W1)                     1.17686 |   +0.0000   0.50000   -6.769e-01    no |   -1.9005   0.47100     -0.70586    no |  -9.020%  right side above 1: unattainable
+mode 1, D7 off   meridional (Cm1), HYPOTHESIS     0.58843 |   +0.0000   0.50000   -8.843e-02    no |   -1.9005   0.47100     -0.11743    no |  -9.020%
+mode 3, D7 on    printed (W1)                     1.12297 |   +5.1711   0.64979   -4.732e-01    no |   +3.2938   0.62454     -0.49843    no |  +3.007%  right side above 1: unattainable
+mode 3, D7 on    meridional (Cm1), HYPOTHESIS     0.64979 |   +5.1711   0.64979   -4.496e-14   yes |   +3.2938   0.62454     -0.02525    no |  +3.007%
+   leading edge at the mean radius, area normal to the blade / sonic area: requested angle 1.1286, generated angle 1.0847; the criterion asks for 1.2 rho*/rho1 = 1.1286
+   throat of the generated blade: A_th/A* = 1.0301 (margin +3.01 %), with the contraction C_r A_th/A* = 1.0230
+mode 3, D7 off   printed (W1)                     1.12654 |   +0.0000   0.57663   -5.499e-01    no |   -1.3110   0.55779     -0.56876    no |  -5.741%  right side above 1: unattainable
+mode 3, D7 off   meridional (Cm1), HYPOTHESIS     0.64960 |   +0.0000   0.57663   -7.297e-02    no |   -1.3110   0.55779     -0.09181    no |  -5.741%

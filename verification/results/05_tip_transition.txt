@@ -1,0 +1,21 @@
+jetcat_m1 reading=code   Q = 1.2514 = distortion 1.0897 x blade metal 1.1483; lambda 1.0897; b2 6.286 mm; beta2 -33.09
+     mixedOut   dP0/P02 0.924 %   alpha into diffuser 65.14 deg   PR 4.3401   eta_p 0.8339   eta_s 0.7972   (target eta_p 0.8387)
+     massAngMom dP0/P02 0.000 %   alpha into diffuser 65.38 deg   PR 4.3799   eta_p 0.8391   eta_s 0.8033   (target eta_p 0.8387)
+jetcat_m1 reading=source Q = 1.1441 = distortion 1.0000 x blade metal 1.1441; lambda 1.0882; b2 5.749 mm; beta2 -30.78
+     mixedOut   dP0/P02 0.382 %   alpha into diffuser 62.83 deg   PR 4.3274   eta_p 0.8322   eta_s 0.7953   (target eta_p 0.8387)
+     massAngMom dP0/P02 0.000 %   alpha into diffuser 62.94 deg   PR 4.3440   eta_p 0.8344   eta_s 0.7978   (target eta_p 0.8387)
+     Aungier (5-36) distortion loss already inside his impeller analysis: omega_lambda = 0.00297 of the inlet velocity pressure
+nasa_m1 reading=code   Q = 1.2646 = distortion 1.0902 x blade metal 1.1600; lambda 1.0902; b2 5.111 mm; beta2 -33.81
+     mixedOut   dP0/P02 1.069 %   alpha into diffuser 66.77 deg   PR 5.7424   eta_p 0.8186   eta_s 0.7706   (target eta_p 0.8413)
+     massAngMom dP0/P02 0.000 %   alpha into diffuser 67.03 deg   PR 5.8028   eta_p 0.8235   eta_s 0.7765   (target eta_p 0.8413)
+nasa_m1 reading=source Q = 1.1552 = distortion 1.0000 x blade metal 1.1552; lambda 1.0893; b2 4.671 mm; beta2 -31.44
+     mixedOut   dP0/P02 0.465 %   alpha into diffuser 64.55 deg   PR 5.7145   eta_p 0.8163   eta_s 0.7679   (target eta_p 0.8413)
+     massAngMom dP0/P02 0.000 %   alpha into diffuser 64.68 deg   PR 5.7409   eta_p 0.8185   eta_s 0.7705   (target eta_p 0.8413)
+     Aungier (5-36) distortion loss already inside his impeller analysis: omega_lambda = 0.00287 of the inlet velocity pressure
+jetcat_m3 reading=code   Q = 1.2404 = distortion 1.0902 x blade metal 1.1377; lambda 1.0902; b2 7.215 mm; beta2 -32.71
+     mixedOut   dP0/P02 0.816 %   alpha into diffuser 63.76 deg   PR 3.6001   eta_p 0.8438   eta_s 0.8138   (target eta_p 0.8353)
+     massAngMom dP0/P02 0.000 %   alpha into diffuser 63.98 deg   PR 3.6295   eta_p 0.8491   eta_s 0.8200   (target eta_p 0.8353)
+jetcat_m3 reading=source Q = 1.1339 = distortion 1.0000 x blade metal 1.1339; lambda 1.0880; b2 6.597 mm; beta2 -30.42
+     mixedOut   dP0/P02 0.318 %   alpha into diffuser 61.36 deg   PR 3.5931   eta_p 0.8425   eta_s 0.8123   (target eta_p 0.8353)
+     massAngMom dP0/P02 0.000 %   alpha into diffuser 61.46 deg   PR 3.6045   eta_p 0.8446   eta_s 0.8148   (target eta_p 0.8353)
+     Aungier (5-36) distortion loss already inside his impeller analysis: omega_lambda = 0.00306 of the inlet velocity pressure

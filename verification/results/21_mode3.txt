@@ -1,0 +1,31 @@
+# commit f0912b5e0879a0ccb118d6260d5ebfe8ad52b005, GNU Octave 8.4.0, run 2026-12-27
+solverVerification('mode3')
+complete search: designPoint scans phi with r2 <= 63.5 mm, minimises the inducer tip Mach number over the inlet
+angle, then N is trimmed at fixed r2 until the stage total-to-total PR is 3.600.
+fixed angle: the same duty and trim with the inlet angle kept at 60 deg (speed adjustment only).
+case                              N rpm      dPR   Z      BL    L_B    a1'  i req  i gen  beta2      b2  margin CrA/A*  (gen)      PR   eta_p   eta_s warn / status
+default search                    73496   -8e-07  16  0.8835  63.50  54.14  -0.00  -1.83 -32.71   7.215  -23.12  0.710  0.729  3.6000  0.8437  0.8138 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+default fixed 60                  73494   -8e-07  16  0.8863  63.50  60.00  +0.00  -2.31 -32.71   7.218  -29.36  0.609  0.648  3.6000  0.8438  0.8139 5w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4 search                73576   -6e-07  13  0.8951  74.00  54.23  -0.00  -1.18 -28.51   6.405   -8.91  0.904  0.908  3.6000  0.8421  0.8119 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4 fixed 60              73571   -6e-07  13  0.8785  75.64  60.00  +0.00  -1.92 -28.51   6.405  -11.57  0.874  0.881  3.6000  0.8422  0.8120 5w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6 search             73697   -2e-07  13  0.8913  75.47  54.78  +0.00  -1.32 -28.49   6.072   -5.14  0.946  0.948  3.6000  0.8396  0.8089 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6 fixed 60           73692   -3e-07  13  0.8754  77.10  60.00  +0.00  -1.93 -28.48   6.072   -6.96  0.926  0.930  3.6000  0.8397  0.8090 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6+D7 search          73687   -3e-07  14  0.8400  74.40  54.65  +5.17  +3.29 -29.27   6.100   +3.01  1.023  1.027  3.6000  0.8398  0.8092 3w accepted | HYPOTHESIS D7
+D1+D2+D3+D4+D6+D7 fixed 60        73694   -2e-07  13  0.8903  75.95  60.00  +3.62  +1.14 -28.52   6.072   +0.86  1.001  1.007  3.6000  0.8397  0.8090 3w accepted | HYPOTHESIS D7
+D1+D2+D3+D4 Z=13                  73576   -6e-07  13  0.8951  74.00  54.23  +0.00  -1.18 -28.51   6.405   -8.91  0.904  0.908  3.6000  0.8421  0.8119 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4 Z=14                  73560   -6e-07  14  0.8287  74.01  54.20  +0.00  -1.16 -29.25   6.464  -10.29  0.888  0.892  3.6000  0.8424  0.8122 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6 Z=13               73697   -2e-07  13  0.8913  75.47  54.78  -0.00  -1.32 -28.49   6.072   -5.14  0.946  0.948  3.6000  0.8396  0.8089 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6 Z=14               73684   -3e-07  14  0.8246  75.64  54.79  +0.00  -1.31 -29.23   6.100   -5.74  0.940  0.942  3.6000  0.8399  0.8092 4w converged, physically infeasible | fails: impeller geometric throat passes the design flow
+D1+D2+D3+D4+D6+D7 Z=13            73699   -2e-07  13  0.9075  74.27  54.65  +5.07  +3.19 -28.53   6.073   +3.43  1.028  1.032  3.6000  0.8396  0.8089 3w feasible, rejected by constraints | fails: blade loading at the integer count | HYPOTHESIS D7
+D1+D2+D3+D4+D6+D7 Z=14            73687   -3e-07  14  0.8400  74.40  54.65  +5.17  +3.29 -29.27   6.100   +3.01  1.023  1.027  3.6000  0.8398  0.8092 3w accepted | HYPOTHESIS D7
+
+What the search decided and what the trim changed
+case                               phi*  r2 [mm]  N search N trimmed solves   PR/3.6 - 1  binding limit
+default search                   0.1259   63.500   73896.8   73496.2      3    -7.68e-07  r2 = r2max (largest allowed rotor)
+default fixed 60                 0.1259   63.500   73896.8   73493.9      3    -7.76e-07  r2 = r2max (largest allowed rotor)
+D1+D2+D3+D4 search               0.1259   63.500   73896.8   73576.2      3    -5.69e-07  r2 = r2max (largest allowed rotor)
+D1+D2+D3+D4 fixed 60             0.1259   63.500   73896.8   73570.8      3    -5.87e-07  r2 = r2max (largest allowed rotor)
+D1+D2+D3+D4+D6 search            0.1259   63.500   73896.8   73696.8      3    -2.40e-07  r2 = r2max (largest allowed rotor)
+D1+D2+D3+D4+D6 fixed 60          0.1259   63.500   73896.8   73691.9      3    -2.51e-07  r2 = r2max (largest allowed rotor)
+D1+D2+D3+D4+D6+D7 search         0.1259   63.500   73896.8   73686.7      3    -2.64e-07  r2 = r2max (largest allowed rotor)
+D1+D2+D3+D4+D6+D7 fixed 60       0.1259   63.500   73896.8   73694.4      3    -2.46e-07  r2 = r2max (largest allowed rotor)

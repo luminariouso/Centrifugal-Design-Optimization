@@ -1,0 +1,14 @@
+GNU Octave 8.4.0, x86_64-pc-linux-gnu
+commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, uncommitted files 0
+2026-12-28 13:50:36
+
+runTests           pass  154   FAIL  2   skip  1   MISS  0 (design findings)   54 s  
+testSourceForms    pass   39   FAIL  0   skip  0   MISS  1 (design findings)   44 s  
+testInletChecks    pass   87   FAIL  0   skip  0   MISS  3 (design findings)   273 s  
+
+ER-18 string keys    : NOT executed (needs MATLAB string class)
+known failures       : 2 of 2
+   jetcat: DESIGN: flow passes geometric throat (margin > 0)
+   nasa: DESIGN: flow passes geometric throat (margin > 0)
+NEW failures         : 0
+baseline files       : 5, byte for byte unchanged
