@@ -1,8 +1,10 @@
 # 08 Engineering decision log
 
-> **Update, solver verification ([11](11_Solver_Verification.md)).** D1 to D4 and D7 now exist as switches, all off by default. Margins of corrected designs in Part B are superseded. Open decisions with current numbers: [12 §9](12_Inlet_Verification.md).
+> **Update, solver verification ([11](11_Solver_Verification.md)).** D1 to D4 and D7 exist as switches; all were off by default at that time. Margins of corrected designs in Part B are superseded. Open decisions with current numbers: [12 §9](12_Inlet_Verification.md).
 >
-> **Update, 28 December 2026.** Decided by you: D1 to D4 together are the candidate formulation of the thesis; zero incidence means zero *requested* mean incidence; D5 mixed out, D7 off and $k=0.010$ stay; D6 is a sensitivity case; no efficiency ranking across incidence settings. The defaults are unchanged. Plan: [13](13_Default_Migration_Plan.md).
+> **Update, 28 December 2026.** Decided by you: D1 to D4 together are the candidate formulation of the thesis; zero incidence means zero *requested* mean incidence; D5 mixed out, D7 off and $k=0.010$ stay; D6 is a sensitivity case; no efficiency ranking across incidence settings. The defaults were unchanged then.
+>
+> **Update, default migration ([13](13_Default_Migration_Plan.md)).** On your instruction D1 to D4 became the package defaults together, on a development branch with a pull request for your review. D5, D6, D7, $k$, zero requested incidence, the acceptance rule and the ranking restrictions are unchanged. No tuning constant was introduced. The former defaults stay available and tested as `sourceOptions('legacy')`.
 
 Part A lists what was changed on the review branch. Part B lists corrections I propose and have **not** made. Part C records earlier decisions.
 

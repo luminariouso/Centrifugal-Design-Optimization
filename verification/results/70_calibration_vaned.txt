@@ -1,0 +1,92 @@
+# commit d73666889cc2891e8b1591bf5d6a8568143e917a, clean checkout, GNU Octave 8.4.0, 2026-12-28
+# calibrationStudy('Source', ...) and vanedValidation('Source', ...) with both named formulations; solver notes removed
+
+######## formulation legacy
+
+=== A. Uncalibrated: physical corrections OFF -> ON ===
+case     Mu2  PRdata |  PR off   PR on  err on | eta off  eta on    data |   deta
+
+P500   1.563   3.600 |   4.449   4.334  +20.4% |   0.809   0.792   0.831 | -0.016
+GT60   1.117   2.249 |   2.388   2.298   +2.2% |   0.844   0.802   0.760 | -0.040
+TK50   1.000   1.849 |   2.037   1.960   +6.0% |   0.841   0.792      -- | -0.048
+
+MW54   1.122   2.258 |   2.343   2.256   -0.1% |   0.860   0.817      -- | -0.040
+
+KJ66   0.965   1.945 |   1.937   1.889   -2.9% |   0.863   0.827      -- | -0.034
+
+=== B. Work check where efficiency is data: I_required vs Aungier I(phi) ===
+
+P500  I_required = 0.5442  Aungier I = 0.6728  ratio 0.809
+GT60  I_required = 0.6871  Aungier I = 0.6708  ratio 1.024
+
+=== C. Offset fitted on GT60 (map eta_s 0.76): opts.corr.dEta = -0.0407 ===
+GT60 with offset: eta_s 0.7600, PR 2.211 (data 2.249, -1.7%)
+(fitted to the CFD value 0.738 instead: dEta = -0.0622)
+
+=== D. P500 at 80,000 RPM with the GT60 offset ===
+Aungier work     : I_B 0.6544, beta2 -33.2 deg -> PR 4.062, eta_s 0.7491
+PR 3.6 requires  : I_B 0.5703 (87% of Aungier), beta2 -46.1 deg -> eta_s 0.7682 (cycle-derived 0.831)
+
+=== E. TK50 / MW54 / KJ66 with the GT60 offset (PR is the only datum) ===
+TK50  PR 1.898 vs 1.849 (+2.7%), eta_s 0.750
+
+MW54  PR 2.172 vs 2.258 (-3.8%), eta_s 0.775
+
+KJ66  PR 1.834 vs 1.945 (-5.7%), eta_s 0.785
+
+=== Vaned diffuser vs Czarnecki & Olsen (2018) hardware ===
+eng    r3/r2   Z_VD |  alpha3  beta3*   beta3 |    real      M3 | CrRat*  CrRat   PRvd
+GT60   1.075     11 |   18.00   17.50   18.25 |    20.5   0.632 |  1.058  1.104  2.342
+TK50   1.110     11 |   18.08   17.58   17.58 |    17.5   0.554 |  1.149  1.149  2.004
+
+MW54   1.018     11 |   22.61   22.11   23.61 |    19.5   0.674 |  1.039  1.109  2.310
+
+KJ66   1.080     15 |   20.84   20.34   20.34 |    24.0   0.553 |  1.139  1.139  1.916
+beta3* = Aungier preliminary incidence (-0.5 deg); beta3 = with choke-margin incidence
+
+vane angle, mean absolute difference from the hardware: 2.52 deg (2.25 0.08 4.11 3.66 )
+
+######## formulation thesis
+
+=== A. Uncalibrated: physical corrections OFF -> ON ===
+case     Mu2  PRdata |  PR off   PR on  err on | eta off  eta on    data |   deta
+
+P500   1.563   3.600 |   4.426   4.317  +19.9% |   0.806   0.789   0.831 | -0.016
+GT60   1.117   2.249 |   2.386   2.299   +2.2% |   0.843   0.802   0.760 | -0.039
+TK50   1.000   1.849 |   2.034   1.960   +6.0% |   0.840   0.791      -- | -0.047
+
+MW54   1.122   2.258 |   2.343   2.259   +0.0% |   0.860   0.819      -- | -0.039
+
+KJ66   0.965   1.945 |   1.937   1.891   -2.8% |   0.862   0.828      -- | -0.033
+
+=== B. Work check where efficiency is data: I_required vs Aungier I(phi) ===
+
+P500  I_required = 0.5442  Aungier I = 0.6728  ratio 0.809
+GT60  I_required = 0.6871  Aungier I = 0.6708  ratio 1.024
+
+=== C. Offset fitted on GT60 (map eta_s 0.76): opts.corr.dEta = -0.0412 ===
+GT60 with offset: eta_s 0.7600, PR 2.211 (data 2.249, -1.7%)
+(fitted to the CFD value 0.738 instead: dEta = -0.0627)
+
+=== D. P500 at 80,000 RPM with the GT60 offset ===
+Aungier work     : I_B 0.6544, beta2 -29.0 deg -> PR 4.045, eta_s 0.7465
+PR 3.6 requires  : I_B 0.5719 (87% of Aungier), beta2 -41.6 deg -> eta_s 0.7661 (cycle-derived 0.831)
+
+=== E. TK50 / MW54 / KJ66 with the GT60 offset (PR is the only datum) ===
+TK50  PR 1.897 vs 1.849 (+2.6%), eta_s 0.750
+
+MW54  PR 2.174 vs 2.258 (-3.7%), eta_s 0.776
+
+KJ66  PR 1.835 vs 1.945 (-5.7%), eta_s 0.785
+
+=== Vaned diffuser vs Czarnecki & Olsen (2018) hardware ===
+eng    r3/r2   Z_VD |  alpha3  beta3*   beta3 |    real      M3 | CrRat*  CrRat   PRvd
+GT60   1.075     11 |   20.84   20.34   21.34 |    20.5   0.644 |  1.060  1.113  2.369
+TK50   1.110     11 |   21.06   20.56   20.56 |    17.5   0.564 |  1.150  1.150  2.023
+
+MW54   1.018     11 |   25.80   25.30   27.05 |    19.5   0.692 |  1.035  1.104  2.323
+
+KJ66   1.080     15 |   24.33   23.83   23.83 |    24.0   0.568 |  1.136  1.136  1.932
+beta3* = Aungier preliminary incidence (-0.5 deg); beta3 = with choke-margin incidence
+
+vane angle, mean absolute difference from the hardware: 2.90 deg (0.84 3.06 7.55 0.17 )

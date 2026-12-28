@@ -1,6 +1,8 @@
 # 11 Solver verification: Schiff example and JetCat cases
 
 > **Update, 27 December 2026 ([12](12_Inlet_Verification.md)).** The two designs called "accepted, HYPOTHESIS" below met the D7 bound with the *requested* incidence only. Their generated blades do not meet it. They are now labelled *exploratory* and kept out of the ordinary ranking. Their own list, `rank_exploratory`, is sorted by efficiency only when all points share one incidence setting. All numbers below stand and are reproduced bit for bit; they belong to `f0912b5`.
+>
+> **Update, default migration ([13](13_Default_Migration_Plan.md)).** In this document "default" means the forms before that change, now `sourceOptions('legacy')`. D1 to D4 are the defaults since.
 
 | | |
 |---|---|
@@ -21,7 +23,7 @@ Labels: **[P]** published relation, **[D]** my derivation, **[H]** provisional i
 4. **The incidence gap is explained.** A blade made of straight lines averages the *tangents* of the hub and shroud angles; the inlet sizing averages the *angles*. No coding error.
 5. **D5 cannot be proven either way.** Aungier does not say what his impeller efficiency contains. Schiff's wording leans towards the present default. With D4 the question is worth 0.15 points of efficiency.
 6. **Among these cases only the D7 hypothesis opens the throat** (mode 1 +3.2 %, mode 3 +3.0 %). It is not published, and the generated blades miss its own bound ([12](12_Inlet_Verification.md)). It stays off.
-7. **Nothing changes by default.** Every item below is a switch in `cfg.opts.source`.
+7. **Nothing changed by default in this phase.** Every item below is a switch in `cfg.opts.source`. D1 to D4 became the defaults later ([13](13_Default_Migration_Plan.md)).
 
 ## 2. D1: shroud stations and mid-passage area
 
@@ -448,7 +450,7 @@ The largest shift is 0.2 points. Loading changes by at most 0.0004, PR, efficien
 
 ## 15. New regression baseline
 
-`testReference_sourceForms.mat` is a **new** file, committed separately. The four existing files are unchanged and still protect the defaults. It holds JetCat mode 1 with D1 to D4 and with D6, and Schiff's example. It is regression, not validation.
+`testReference_sourceForms.mat` is a **new** file, committed separately. The four existing files were unchanged and protected the defaults of that time. It holds JetCat mode 1 with D1 to D4 and with D6, and Schiff's example. It is regression, not validation.
 
 | Quantity, JetCat mode 1 | default baseline | D1 to D4 | + D6 | Why it changed |
 |---|---|---|---|---|

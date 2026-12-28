@@ -8,8 +8,8 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 > impeller throat, mostly because the blade passage is built narrower than the cited method prescribes.
 > The presets are not validated against experiment ([docs/06](docs/06_Verification_and_Validation.md)).
 >
-> **Solver verification.** The published forms now exist as switches (`cfg.opts.source`), **off by default**.
-> With them the package reproduces Schiff's printed example. JetCat still chokes. Read
+> **Solver verification.** With the published forms D1 to D4 (`cfg.opts.source`) the package reproduces
+> Schiff's printed example. JetCat still chokes. Read
 > [docs/11](docs/11_Solver_Verification.md) first: it corrects several statements of the audit.
 >
 > **Inlet checks.** The blade that is built has 1 to 3 deg less incidence at the mean radius than the
@@ -17,9 +17,9 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 > ranking. The model has no incidence loss, so efficiencies are **not ranked across incidence settings**
 > ([docs/12](docs/12_Inlet_Verification.md)).
 >
-> **Thesis baseline.** D1 to D4 together are the candidate: `sourceOptions('thesis')`. The defaults are
-> unchanged; the plan for changing them is in [docs/13](docs/13_Default_Migration_Plan.md).
-> Native MATLAB R2026b gives the expected test results; repeat with `verification/matlabEvidence.m`.
+> **Defaults.** D1 to D4 together are the package defaults ([docs/13](docs/13_Default_Migration_Plan.md):
+> before and after, evidence, back out). The former defaults have a name, `sourceOptions('legacy')`.
+> **The numbers in this README and in docs 01 and 03 to 07 were made with the legacy forms**, unless a table says otherwise.
 
 ## Documentation
 
@@ -37,22 +37,25 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | [10 Flowchart](docs/10_Code_Flowchart.md) | |
 | **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
 | **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
-| **[13 Default migration plan](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: steps, effects, dry run. Not applied |
+| **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
 
-Published formulations (docs/11), all at once:
+The defaults are the published forms D1 to D4. Name the formulation when a result must not depend on the defaults,
+for example in the thesis:
 
 ```matlab
 addpath('verification')
-s = sourceOptions('D1', 'D2', 'D3', 'D4');
+s = sourceOptions('thesis');               % or 'legacy', the defaults before docs/13
 design = meanlineSolve(meanlineConfig(1, 'model', 'jetcat', s{:}));
+formulationOf(design.cfg)                  % read back what was really used
 meanlineReport(design, 'Sections', {'checks', 'accept'})
 ```
 
-Tests: `runTests` protects the defaults, `testSourceForms` the switched-on forms, `testInletChecks` the inlet checks,
-the status rules and the baseline comparison itself. A comparison run never writes a baseline.
+Tests: `runTests` protects the defaults and the four frozen older baselines, `testSourceForms` the formulations by name,
+`testInletChecks` the inlet checks, the status rules and the baseline comparison itself. A comparison run never writes a
+baseline, and no command replaces one.
 
 ```matlab
 design = runMeanline;              % interactive, all three modes
@@ -68,7 +71,7 @@ meanlineReport(design);
 
 ```matlab
 runTests                           % regression suite, both cases
-S = sweep('opts.outer.LBratio', 0.7:0.05:1.3);   % geometry sweep
+S = sweep('opts.outer.BLmax', 0.7:0.05:1.0);     % geometry sweep
 R = sensitivityStudy('N', 70000, 90000, 2500);   % efficiency/PR sensitivity
 ```
 
@@ -496,7 +499,9 @@ Mode 3 with `'vaned'` trims N so the PR target is met at station 6.
 | MW54 | 23.5 | 19.5 (suction-side datum) |
 | KJ66 | 20.4 | 24.0 |
 
-Mean absolute difference 2.5°. The impellers are the package's own designs,
+Mean absolute difference 2.5°. This table was made with the legacy forms; with
+the defaults since docs/13 it is 2.9° (21.3, 20.6, 27.1, 23.8°,
+`verification/results/70`). The impellers are the package's own designs,
 not those engines' wheels, and the paper's measuring plane differs between
 engines, so a few degrees is the resolution of this check.
 
@@ -548,6 +553,10 @@ correlation. Needed for calibration (below) and the first step towards a
 specified-backsweep retrofit mode.
 
 ### Calibration result (`calibrationStudy.m`)
+
+This section dates from 25 November 2026, before Sprint 1 and D1 to D4. Current
+values for both formulations are in `verification/results/70`: the GT60 offset is
+−0.041 with either.
 
 Data: JetCat P500 (PR 3.6 at 80,000 RPM, 0.9 kg/s; η_s = 0.831 is derived
 by the thesis cycle fit, not measured) and the four engines of Czarnecki &
@@ -704,8 +713,9 @@ anything:
 
 After the run it notes two further cases:
 - The impeller efficiency stays flat. The correlations are functions of
-  φ (and Mu2), so geometry knobs that leave φ unchanged (BLmax, LBratio,
-  thickness law) only act through the diffuser.
+  φ (and Mu2), so geometry knobs that leave φ unchanged (BLmax,
+  thickness law) only act through the diffuser. LBratio acts with the
+  legacy forms only; otherwise it is a starting value.
 - The vaned sizing scan re-selects 2θc and AR at every point, so the
   response can be stepwise. Freeze the geometry with single-value
   `opts.vaned.twoThetaGrid` / `ARgrid` in `'Base'`.

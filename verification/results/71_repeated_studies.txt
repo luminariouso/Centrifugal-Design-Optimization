@@ -1,0 +1,37 @@
+# commit d73666889cc2891e8b1591bf5d6a8568143e917a, clean checkout, GNU Octave 8.4.0, 2026-12-28
+# Stored studies repeated with the formulation named in every call, compared line by line with the stored files.
+# Before the comparison only these words were made equal: 'default' and 'package form' = 'legacy form'; runs of blanks = one blank.
+
+results/13_effects.txt   solverVerification('effects')   lines that differ: 0
+
+results/15_incidence.txt   solverVerification('incidence')   lines that differ: 6
+  old:   metal hub 1.2700/1.2700, casing 1.2700/1.2700 mm (sizing/blade), equal: 1; net annulus need 5245.6, requested angle 5231.4, generated 5159.6 mm2 (-1.64 %)
+  new:   blade thickness at the hub 1.2700/1.2700, at the shroud 1.2700/1.2700 mm (sizing/blade), equal: 1; net annulus need 5245.6, requested angle 5231.4, generated 5159.6 mm2 (-1.64 %)
+  old:   metal hub 1.2700/1.2700, casing 1.2700/1.2700 mm (sizing/blade), equal: 1; net annulus need 5309.0, requested angle 5297.6, generated 5250.9 mm2 (-1.09 %)
+  new:   blade thickness at the hub 1.2700/1.2700, at the shroud 1.2700/1.2700 mm (sizing/blade), equal: 1; net annulus need 5309.0, requested angle 5297.6, generated 5250.9 mm2 (-1.09 %)
+  old:   metal hub 0.9525/0.9525, casing 0.3175/0.3175 mm (sizing/blade), equal: 1; net annulus need 5431.9, requested angle 5434.4, generated 5414.0 mm2 (-0.33 %)
+  new:   blade thickness at the hub 0.9525/0.9525, at the shroud 0.3175/0.3175 mm (sizing/blade), equal: 1; net annulus need 5431.9, requested angle 5434.4, generated 5414.0 mm2 (-0.33 %)
+  old:   metal hub 1.2700/1.2700, casing 1.2700/1.2700 mm (sizing/blade), equal: 1; net annulus need 5357.2, requested angle 5347.7, generated 5304.0 mm2 (-0.99 %)
+  new:   blade thickness at the hub 1.2700/1.2700, at the shroud 1.2700/1.2700 mm (sizing/blade), equal: 1; net annulus need 5357.2, requested angle 5347.7, generated 5304.0 mm2 (-0.99 %)
+  old:   metal hub 0.9525/0.9525, casing 0.3175/0.3175 mm (sizing/blade), equal: 1; net annulus need 5456.9, requested angle 5459.0, generated 5439.3 mm2 (-0.32 %)
+  new:   blade thickness at the hub 0.9525/0.9525, at the shroud 0.3175/0.3175 mm (sizing/blade), equal: 1; net annulus need 5456.9, requested angle 5459.0, generated 5439.3 mm2 (-0.32 %)
+  old:  requested = target 80000 - 14 0.8712 74.86 60.00 +5.83 +3.06 -29.07 5.289 +3.18 1.019 1.028 4.3049 0.8292 0.7918 3w accepted | HYPOTHESIS D7
+  new:  requested = target 80000 - 14 0.8712 74.86 60.00 +5.83 +3.06 -29.07 5.289 +3.18 1.019 1.028 4.3049 0.8292 0.7918 3w exploratory, rests on a HYPOTHESIS | HYPOTHESIS D7
+
+results/37_transition.txt   solverVerification('transition')   lines that differ: 0
+
+results/18_incidence_limit.txt   solverVerification('limit')   lines that differ: 1
+  old:  D1+D2+D3+D4+D6+D7 80000 - 14 0.8712 74.86 60.00 +5.83 +3.06 -29.07 5.289 +3.18 1.019 1.028 4.3049 0.8292 0.7918 3w accepted | HYPOTHESIS D7
+  new:  D1+D2+D3+D4+D6+D7 80000 - 14 0.8712 74.86 60.00 +5.83 +3.06 -29.07 5.289 +3.18 1.019 1.028 4.3049 0.8292 0.7918 3w exploratory, rests on a HYPOTHESIS | HYPOTHESIS D7
+
+results/35_schiff.txt   schiffExample()   lines that differ: 0
+
+results/01_independent_chain.txt   dumpMatlabReference+independent_chain.py   lines that differ: 0
+
+results/23_independent_sources.txt   dumpSourceCases+independent_sources.py   lines that differ: 0
+
+results/07_sprint1_effects.txt   sprint1Effects()   lines that differ: 0
+
+results/06_throat_numerics.txt   verifyThroatNumerics()   lines that differ: 1
+  old:  PART B convergence of the full MATLAB design
+  new:  PART B convergence of the full MATLAB design, formulation legacy

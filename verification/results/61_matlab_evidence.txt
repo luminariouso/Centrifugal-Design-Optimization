@@ -1,6 +1,6 @@
 # Native MATLAB run of verification/matlabEvidence.m, made by the user on 28 December 2026.
 # Copied from the console output the user sent. The three suite logs of that run are not stored here yet.
-# The commit was not recorded, because MATLAB did not find git. See docs/12, section 11.
+# USER-REPORTED. The commit that ran is UNKNOWN: MATLAB did not find git. Test counts do not identify it. See docs/13, section 9.
 
 MATLAB 26.2.0.3433840 (R2026b) Update 1, PCWIN64
 commit unknown: git not available, uncommitted files NaN

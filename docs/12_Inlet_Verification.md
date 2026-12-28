@@ -6,7 +6,7 @@
 | Second round (28 December 2026) | started at `32388a8cde354462867003d3c94a63f8f66b84f9` (nothing had advanced on it), tested **`ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71`**, branch `dev/sprint1-thesis-baseline`. Outputs `45` to `60` |
 | Results of the first round | still valid: 0 differing fields between `32388a8` and `ffab1c5` in seven cases [R 52] |
 | Added after the tested revision | only `verification/inletStudy.m`, section `refine3fixed` [R 60], and documents |
-| Five baseline files, package defaults | unchanged |
+| Five baseline files, package defaults | unchanged by this work. The defaults changed afterwards, see [13](13_Default_Migration_Plan.md): "default" below means the forms before that, now `sourceOptions('legacy')` |
 | `main` | not touched by this work. It received one commit meanwhile: `75c366a`, `verifySprint1Native.m`. Not merged here. That script checks `c85c6a1` with two suites; for this branch use `verification/matlabEvidence.m` |
 
 Scope: Schiff's example and the two JetCat modes. Angles are from **meridional**, incidence $i=\beta-\alpha'$, positive when the blade is less tangential than the flow.
@@ -37,7 +37,7 @@ Sources: **S** Schiff (2013), **A95** Aungier (1995) 95-GT-78, **CR** Casey & Ro
 
 | Topic | Decision | Status |
 |---|---|---|
-| D1 to D4 | together, the **candidate formulation of the thesis**: `sourceOptions('thesis')` | defaults unchanged until the native MATLAB evidence is reviewed; plan in [13](13_Default_Migration_Plan.md) |
+| D1 to D4 | together, the **formulation of the thesis**: `sourceOptions('thesis')` | the package defaults since [13](13_Default_Migration_Plan.md), pull request under review |
 | Zero incidence | zero requested mean incidence. Built hub, mean and shroud values are reported beside it | in force |
 | Case C, built 0° | a labelled derivation, exploratory | kept; its remaining continuity error is in section 5 |
 | D5 / $k$ | mixed out / 0.010, both uncertain (section 6) | kept |
@@ -385,12 +385,12 @@ Both reproduction columns share the thesis pressure relation and have the size c
 
 ## 9. Decision on D1 to D4
 
-**D1 to D4 together are the candidate formulation of the thesis. The package defaults stay as they are until the native MATLAB evidence has been reviewed.** Steps, effects and a dry run are in [13](13_Default_Migration_Plan.md); nothing of it has been applied.
+**D1 to D4 together are the formulation of the thesis.** They became the package defaults in a later step, with its own evidence and pull request: [13](13_Default_Migration_Plan.md).
 
 | For | Against, or open |
 |---|---|
 | They are the published equations ([11](11_Solver_Verification.md)) | |
-| All suites give the expected result in native MATLAB R2026b [R 61] | MATLAB did not record the commit (section 11) |
+| All suites gave the expected result in native MATLAB R2026b, as reported by the user [R 61] | the commit that ran is unknown (section 11) |
 | They reproduce Schiff's example; the package forms miss the tip width by 16.5 % | It is one example, and program output |
 | The incidence gap does not depend on them: -2.30° with the defaults, -1.89° with D1 to D4 | |
 | Independent Python agrees within 0.15 points of margin [R 43] | It shares my reading of the sources |
@@ -434,8 +434,8 @@ Environment: GNU Octave 8.4.0, Linux x86-64. Python 3.13.18, NumPy 2.5.3, SciPy 
 | SciPy warnings, kept and printed | one, in case U: "not making good progress" from the inner `fsolve` (asked for 1e-13). Its final residual is 1.1e-16 |
 | `check_terms.py`, plain Python | 11 of 11 within 1e-8° [R 50] |
 | `python3 -I checkPackage.py .` | no problems |
-| **native MATLAB** R2026b Update 1, Windows, run by the user on 28 December 2026 [R 61] | `runTests` 155 pass, 2 fail, 0 skip; `testSourceForms` 39 pass, 1 `MISS`; `testInletChecks` 87 pass, 3 `MISS`. **ER-18 executed and passed.** The two failures are the known ones, no new one. Baseline files unchanged |
-| revision of the MATLAB run | not recorded: MATLAB did not find git. 87 passes in `testInletChecks` exist only from `ffab1c5` on. To be confirmed with the package fingerprint: `main` at `fba37e2` has 69 files, 388288988; `47b1bb6` has 68 files, 1295863229 |
+| **native MATLAB** R2026b Update 1, Windows, **user-reported** console output of 28 December 2026 [R 61] | `runTests` 155 pass, 2 fail, 0 skip; `testSourceForms` 39 pass, 1 `MISS`; `testInletChecks` 87 pass, 3 `MISS`. **ER-18 executed and passed.** The two failures are the known ones, no new one. Baseline files unchanged |
+| revision of the MATLAB run | **unknown.** MATLAB did not find git, and test counts do not identify a revision. For a later comparison of that folder: `main` at `fba37e2` has 69 files, fingerprint 388288988. Such a comparison will be recorded separately |
 
 **Failures.** The two failures of `runTests` are the known ones, in both columns: `DESIGN: flow passes geometric throat (margin > 0)` for the **JetCat** preset and the same for the **NASA** preset. Both choke with the package defaults. **No new failure.**
 
@@ -482,6 +482,6 @@ cd verification
 matlabEvidence
 ```
 
-It writes the logs, the version, the commit, the four counts, the failures by name, the state of ER-18 and a fingerprint of the package files to `verification/results/matlab/`.
+It writes the logs, the version, the commit, the four counts, the failures by name, the state of ER-18 and a list of all package files with SHA-256 to a fresh folder `verification/results/matlab_<time>`.
 
 **Limits.** No measurement enters anywhere. The independent code shares my reading of the sources. In Python, mode 3 designs were solved at the speed the package found; the search for that speed was not repeated. The mean radius as the station of Eq. (12) is my assumption.

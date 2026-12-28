@@ -1,0 +1,31 @@
+# summary.txt of matlabEvidence, run in GNU Octave. The two conditions that need MATLAB cannot be met here.
+GNU Octave 8.4.0, x86_64-pc-linux-gnu
+2026-12-28 16:05:06
+commit d73666889cc2891e8b1591bf5d6a8568143e917a
+tracked files changed 0, untracked files 0
+76 package files, fingerprint 1779953834 (packageFingerprint.m)
+recorded candidate   : every package file is the same (SHA-256)
+
+runTests           pass  160   FAIL  2   skip  1   MISS  0 (design findings)   272 s  
+testSourceForms    pass   49   FAIL  0   skip  0   MISS  1 (design findings)   52 s  
+testInletChecks    pass   92   FAIL  0   skip  0   MISS  3 (design findings)   323 s  
+
+ER-18 string keys    : NOT executed (needs MATLAB string class)
+known failures       : 2 of 2
+   jetcat: DESIGN: flow passes geometric throat (margin > 0)
+   nasa: DESIGN: flow passes geometric throat (margin > 0)
+NEW failures         : 0
+MISS, design findings: 4
+   testSourceForms: D7 on the generated blade: left 0.55826, right 0.59796, residual -0.03970 (a finding, not a code test)
+   testInletChecks: control, mode 1, D7 off, generated blade: 0.47100 against 0.58843, residual -0.11743, geometric margin -9.020 %
+   testInletChecks: D7, mode 1, generated blade: 0.54558 against 0.58532, residual -0.03973, geometric margin +3.176 %
+   testInletChecks: D7, mode 3, PR 3.600, generated blade: 0.62454 against 0.64979, residual -0.02525, geometric margin +3.007 %
+baseline files       : 6, the expected six, unchanged before and after
+
+conditions of the default migration (docs/13); the merge stays a human decision
+   NOT MET  native MATLAB
+   met      package files are those of the recorded candidate
+   met      all three suites ran to their end
+   NOT MET  ER-18 executed and passed
+   met      six baselines present and unchanged, no other, before and after
+   met      failures are exactly the two known throat failures

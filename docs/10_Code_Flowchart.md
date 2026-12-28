@@ -1,6 +1,6 @@
 # 10 Computational flowchart
 
-Equation numbers in brackets refer to the row numbers of [02](02_Equation_Traceability.md). F-numbers mark where an audit finding acts.
+Equation numbers in brackets refer to the row numbers of [02](02_Equation_Traceability.md). F-numbers mark where an audit finding acts. F1 to F4 and F6 act in the legacy forms only; the defaults are the published forms ([13](13_Default_Migration_Plan.md)).
 
 ## 1. Whole program
 

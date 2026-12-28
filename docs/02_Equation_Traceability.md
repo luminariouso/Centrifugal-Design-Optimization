@@ -27,15 +27,15 @@ second source or by a limit check, and this is stated.
 | 11 | $\alpha_2=18°+0.5\ln\phi+585\phi^2$, vaned | A | A 6-13, p. 116; S 3.23, p. 22 | Yes | `impellerOuterLoop` | first estimate. A95 (11), p. 4 prints $200\phi^2$, see §7 |
 | 12 | $\Delta W=4\pi r_2U_2I_B/(ZL_B)$ | A | A 4-42, p. 67; S 3.33, p. 24 | Yes | `impellerOuterLoop` | irrotational, triangular loading |
 | 13 | $BL=2\Delta W/(W_1+W_2)\le0.9$ | A | A 6-22, p. 121; S 3.32, p. 24; CR 7.38, p. 245 | Yes | `impellerOuterLoop` | design rule |
-| 14 | $L_B=r_2$ (default; App. C with `camberLength='geometry'`, `meanStreamline`) | **D** (F2) | sources use the generated camber length: A p. 53, 67; S p. 29, 35. CR p. 245: "typically close to" $0.5D_2$ | Yes | `opts.outer.LBratio` | generated blades are 77 to 82 mm, not 63.5 |
-| 15 | $W_2=C_{m2}/\cos\beta_2$ (default; triangle with `exitW2='triangle'`) | **D** (F3) | S fig 3.5, p. 29 takes $W_2$ from the triangle | Yes | `impellerOuterLoop` | equals the source only without slip |
+| 14 | $L_B$ of the generated blade, App. C, `meanStreamline` (default). Legacy: $L_B=r_2$ | A; legacy **D** (F2) | sources use the generated camber length: A p. 53, 67; S p. 29, 35. CR p. 245: "typically close to" $0.5D_2$ | Yes | `opts.outer.LBratio` | generated blades are 77 to 82 mm, not 63.5 |
+| 15 | $W_2$ from the tip velocity triangle (default). Legacy: $W_2=C_{m2}/\cos\beta_2$ | A; legacy **D** (F3) | S fig 3.5, p. 29 takes $W_2$ from the triangle | Yes | `impellerOuterLoop` | the legacy form equals the source only without slip |
 | 16 | round $Z$ up | A | S p. 106: blades are added until the loading is at or below the limit | Yes | `impellerChain` | keeps 13 satisfied. *Corrected: the audit listed no source* |
 | 17 | $\sigma=1-\sqrt{\sin\beta_{2t}\sin\alpha_{C2}}/Z^{0.7}$ | A | Wiesner (1967), via A 4-7, p. 55; S 3.25, p. 23 | via A, S | `impellerOuterLoop` | radial exit assumed ($\sin\alpha_{C2}=1$) |
 | 18 | $\varepsilon_{lim}$, corrected $\sigma$ | A | A 4-9, 4-10, p. 56 | Yes | `impellerOuterLoop` | acts when $\bar r_1/r_2>\varepsilon_{lim}$ |
 | 19 | $\lambda$ with $0.022\ln\phi$; factor 1.02 | A | A 6-5 and text, p. 114. S 3.20, p. 22 prints 0.22 | Yes | `impellerOuterLoop` | as 2 |
 | 20 | $K_\lambda$ | A | S 3.21, p. 22; A 6-4, p. 114 | Yes: A95 (4), p. 3 prints it legibly and agrees with S | `impellerOuterLoop` | |
-| 21 | $A_2=\lambda\dot m/(\rho_2C_{m2})$ (default; $\dot m/(\rho_2C_{m2})$ with `tipDistortion='work'`) | **D** (F4) | S 3.28, p. 23 supports it. S 3.53, p. 31 and A 4-3, 4-5, 6-20 (p. 52, 121) use $\dot m/(\rho_2C_{m2})$; A95 (17), p. 5 confirms A | Yes | `impellerOuterLoop` | |
-| 22 | $I_B=\sigma(1+C_{m2}\tan\beta_2/U_2)$ | **D** (F4) | A 6-20, p. 121 and A95 (17), p. 5 have $\lambda C_{m2}$ | Yes | `impellerOuterLoop` | follows from 21; $\lambda C_{m2}$ with `tipDistortion='work'` |
+| 21 | $A_2=\dot m/(\rho_2C_{m2})$ (default). Legacy: $\lambda\dot m/(\rho_2C_{m2})$ | A; legacy **D** (F4) | S 3.28, p. 23 supports the legacy form. S 3.53, p. 31 and A 4-3, 4-5, 6-20 (p. 52, 121) use $\dot m/(\rho_2C_{m2})$; A95 (17), p. 5 confirms A | Yes | `impellerOuterLoop` | |
+| 22 | $I_B=\sigma(1+\lambda C_{m2}\tan\beta_2/U_2)$ (default). Legacy: without $\lambda$ | A; legacy **D** (F4) | A 6-20, p. 121 and A95 (17), p. 5 have $\lambda C_{m2}$ | Yes | `impellerOuterLoop` | follows from 21 |
 | 23 | sign of $\tan\beta_2$ | B | A 4-5 (tangent angles) converted; S 3.29 prints the opposite sign | Yes | `impellerOuterLoop` | see header |
 
 ## 2. Inlet
@@ -72,9 +72,9 @@ second source or by a limit check, and this is stated.
 | 41 | axial length | A | A 6-3, p. 113; S 3.40, p. 25 | Yes | `impellerGeometry` | |
 | 42 | hub arc and straight piece | A | S 3.41-3.45, p. 26 | Yes | `impellerGeometry` | |
 | 43 | three-point spline; divisor $X_3-X_1$ | A | A 7-15 to 7-20, p. 137. S 3.48, p. 27 prints $X_3-X_2$ | Yes, re-derived | `clampedSpline3` | |
-| 44 | station spacing uniform in rotated $X$ (default; equal arc length with `shroudStations='arcLength'`) | **D** (F1) | S p. 28, 33-34, App. B p. 131-133; A p. 131 need equal meridional fractions | Yes | `clampedSpline3` | hub is correct |
+| 44 | stations at equal arc length (default). Legacy: uniform in rotated $X$ | A; legacy **D** (F1) | S p. 28, 33-34, App. B p. 131-133; A p. 131 need equal meridional fractions | Yes | `clampedSpline3` | hub is correct |
 | 45 | quasi-normal obliquity | A | A 7-34, p. 142 | Yes | `impellerGeometry` | |
-| 46 | mid area $=\tfrac12(A_{1,gross}+A_{2,net})$, gross passage (default; S 3.61 with `midArea='net'`) | **D** (F6) | S 3.61, p. 34: net areas | Yes | `impellerGeometry` | |
+| 46 | mid area: mean of the net end areas, net passage by S 3.61 (default). Legacy: $\tfrac12(A_{1,gross}+A_{2,net})$, gross passage | A; legacy **D** (F6) | S 3.61, p. 34: net areas | Yes | `impellerGeometry` | |
 | 47 | exit width | A | S 3.60, p. 34 | Yes | `impellerGeometry` | |
 | 48 | blade angle laws; $A=-4(\beta_2-2\bar\beta_h+\beta_{1h})$ | A | A 6-17, p. 119. S 3.36, p. 24 omits the 2 | Yes, re-derived | `impellerGeometry` | |
 | 49 | rake balance through $K\le1$, 15° guide | A | A p. 119 | Yes | `impellerGeometry` | |

@@ -1,0 +1,19 @@
+# commit d73666889cc2891e8b1591bf5d6a8568143e917a, clean checkout, GNU Octave 8.4.0, 2026-12-28
+# Planted faults: does each check find them? Done on temporary copies.
+
+compareRevisions: one bit of the exit width in 'mode 1, D1-D4' and opts.diffuser.k in 'mode 3, legacy' changed in the saved results of b274614
+1 THE SAME NAMED CONFIGURATION IN BOTH REVISIONS
+mode 3, legacy                                                   273 fields compared, 0 differ; options: 1 differ
+  opts.diffuser.k: 0.01 -> 0.011
+mode 1, D1-D4                                                    273 fields compared, 1 differ; options: 0 differ
+  design.geom.b2geo differs
+
+2 ORDINARY DEFAULTS AGAINST THE NAMED CONFIGURATION WITH THE SAME OPTIONS
+mode 3, ordinary defaults (old): no named configuration of the new revision has these options
+total of parts 1 and 2: 3 differing fields
+
+packageManifest: one number in vanelessDiffuser.m changed, sweep.m removed, a file extra.m added
+89 files in the list, 89 in the folder, 3 differ
+  MISSING sweep.m
+  CHANGED vanelessDiffuser.m
+  ADDED extra.m
