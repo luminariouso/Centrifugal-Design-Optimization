@@ -1,0 +1,58 @@
+# New baseline of the package defaults, written on 2026-12-28 with GNU Octave 8.4.0 from a clean tree at commit 1c2182b7a44203f980f79f4219f938e14a21a2e3
+# command: runTests('Update', true)      It cannot replace a file (writeReference.m).
+# testReference_thesis.mat, SHA-256 8176bd38694558a7db0e2fc38e41633d223bcc93211d24edef5468e433bbb02c
+# A stored calculation, for regression. It is not a measurement and validates nothing.
+
+testReference.mat (defaults up to dab6c51, legacy) -> testReference_thesis.mat (defaults, D1 to D4)
+case    value                       old                new     change
+jetcat  phi                0.1162879447       0.1162879447  identical
+jetcat  I_B                0.6489544819       0.6489544819  identical
+jetcat  mismatch           -22.28202896       -22.28202896  identical
+jetcat  r1s               0.04766241581      0.04695192355    -1.491%
+jetcat  beta1h            -0.7324048215      -0.7368984555    -0.614%
+jetcat  beta1s             -1.218130572       -1.217898447    +0.019%
+jetcat  ZI                           17                 14   -17.647%
+jetcat  beta2              -0.577597703       -0.506943394   +12.232%
+jetcat  sigma              0.8740349662        0.852591057    -2.453%
+jetcat  lambda              1.089774304        1.088458302    -0.121%
+jetcat  deHaller           0.7386699398       0.8413214023   +13.897%
+jetcat  b2geo            0.006286171684     0.005587915459   -11.108%
+jetcat  K                  0.1381210457       0.1581616422   +14.509%
+jetcat  wrap_hub           -1.558651667       -1.374973549   +11.784%
+jetcat  thick_TE                0.00254            0.00254  identical
+jetcat  thick_LE                0.00127            0.00127  identical
+jetcat  Cp                 0.5308256619       0.5217464707    -1.710%
+jetcat  PR_stage            4.339902696        4.325398912    -0.334%
+jetcat  P02                 465405.0689        465862.0527    +0.098%
+jetcat  eta_p_imp          0.9050944628        0.905651983    +0.062%
+jetcat  eta_p_stage        0.8338468333       0.8319451768    -0.228%
+jetcat  A_th             0.001852057837     0.002382430711   +28.637%
+jetcat  margin_geo        -0.3359868075      -0.1453328933   +56.744%
+jetcat  CrRatio            0.5323153219       0.8385070429   +57.521%
+nasa    phi                0.1041939985       0.1041939985  identical
+nasa    I_B                0.6576682406       0.6576682406  identical
+nasa    mismatch            10.96817147        10.96817147  identical
+nasa    r1s               0.04673840467      0.04576819555    -2.076%
+nasa    beta1h            -0.7360829184      -0.7423481174    -0.851%
+nasa    beta1s             -1.216387548       -1.216008613    +0.031%
+nasa    ZI                           18                 14   -22.222%
+nasa    beta2              -0.590128408      -0.5084329172   +13.844%
+nasa    sigma              0.8794753946       0.8526521216    -3.050%
+nasa    lambda               1.09020167        1.089659479    -0.050%
+nasa    deHaller           0.7223986313        0.829642817   +14.846%
+nasa    b2geo            0.005111576486     0.004496037851   -12.042%
+nasa    K                  0.1332946593       0.1515692958   +13.710%
+nasa    wrap_hub           -1.575433245       -1.397438542   +11.298%
+nasa    thick_TE                0.00254            0.00254  identical
+nasa    thick_LE                0.00127            0.00127  identical
+nasa    Cp                 0.4926141052         0.48063179    -2.432%
+nasa    PR_stage            5.742154405        5.704440044    -0.657%
+nasa    P02                 648317.4137        649073.9112    +0.117%
+nasa    eta_p_imp          0.9014567233       0.9020029066    +0.061%
+nasa    eta_p_stage        0.8186008487       0.8155145787    -0.377%
+nasa    A_th             0.001642673435     0.002206540355   +34.326%
+nasa    margin_geo        -0.3712054608      -0.1598740623   +56.931%
+nasa    CrRatio            0.4525226958        0.819495536   +81.095%
+38 of 48 values changed by more than 1e-6
+
+11 shared values with the older D14 baseline, largest relative difference 0.0e+00: A_th CrRatio K PR_stage ZI b2geo beta2 eta_p_stage lambda margin_geo r1s

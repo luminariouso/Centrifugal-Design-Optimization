@@ -20,7 +20,7 @@ E = {'testReference.mat',             '3c9ca77026be5909506c2312ae553153b581bafe8
      'testReference_2026-12-05.mat',  '651abdcfab8e40694ed7b2fdad803bd70a7c7b0c27eb883c49062fd660eaeaa0'
      'testReference_legacy.mat',      '7c0955f2ffee83c9ddad6fd07eb26f1b30cdda6d2e6891ee83f332a5db899733'
      'testReference_sourceForms.mat', '283b34e43b7e1706a3c41f2d65772f5d7c0109b705da87c9c0b3fccfe47cd19f'
-     'testReference_thesis.mat',      'not written yet'};
+     'testReference_thesis.mat',      '8176bd38694558a7db0e2fc38e41633d223bcc93211d24edef5468e433bbb02c'};
 d = dir(fullfile(folder, 'testReference*'));  have = {d(~[d.isdir]).name};
 S = struct('name', {}, 'sha256', {});  msg = {};
 for k = 1:numel(have), S(k) = struct('name', have{k}, 'sha256', sha256File(fullfile(folder, have{k}))); end
