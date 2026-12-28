@@ -36,7 +36,9 @@ suites = {'runTests', 'testSourceForms', 'testInletChecks'};  other = {};  seen 
 for k = 1:numel(suites)
     t0 = clock();  txt = ''; %#ok<CLOCK,NASGU>
     fprintf('%s ...\n', suites{k});
-    try, txt = evalc([suites{k} '();']);  err = ''; catch e, err = e.message; txt = ''; end
+    txt = evalc(['try, ' suites{k} '(); catch stop_, fprintf(''\n  STOPPED %s\n'', stop_.message); end']);    % keeps the text up to a stop
+    err = regexp(txt, '^  STOPPED (.*)$', 'tokens', 'once', 'lineanchors', 'dotexceptnewline');
+    if isempty(err), err = ''; else, err = err{1}; end
     r = struct('name', suites{k}, 'seconds', etime(clock(), t0), 'error', err, ...
                'pass', tally(txt, 'pass'), 'fail', tally(txt, 'FAIL'), 'skip', tally(txt, 'skip'), 'miss', tally(txt, 'MISS')); %#ok<CLOCK,DETIM>
     S.suite(k) = r;

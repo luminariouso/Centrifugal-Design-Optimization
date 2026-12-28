@@ -249,6 +249,9 @@ dF = run_(1, [E0(1:end-1), {26}]);  sF = designStatus(dF);
 pass = check(pass, 'target out of reach: stopped at the +-25 deg guard, reported', ~sF.converged && ~isempty(strfind(dF.bladeCount.candidates.reason, 'left +-25 deg')));
 dF = run_(1, [S, {'opts.experiment.generatedTarget', 'D7bound', 'opts.inlet.alpha1p_bar_deg', 40, 'opts.outer.Zforce', 14}]);  sF = designStatus(dF);
 pass = check(pass, 'hypothetical bound above 1: reported unattainable, not clipped', ~sF.converged && ~isempty(strfind(dF.bladeCount.candidates.reason, 'not attainable')));
+dF = run_(1, [sourceOptions('thesis'), {'opts.inlet.Relax', 1e-4, 'opts.throat.enabled', false}]);  sF = designStatus(dF);     % the case of runTests, ER-03, with D1-D4
+pass = check(pass, 'D1-D4, inlet that cannot converge: reported as not converged, no stop with an index error', ...
+             ~dF.converged.inlet && ~dF.converged.all && ~dF.accept.ok && strcmp(sF.label, 'not converged'));
 bad = 0;  wrong = {{'opts.experiment.generatedTarget', 'prescribed'}, {'opts.experiment.generatedIncidence_deg', 0}, {'opts.experiment.inletAngleLaw', 'typo'}, ...
                    {'opts.experiment.generatedTarget', 'D7bound', 'opts.source.incidenceLimit', 'meridionalHypothesis'}};
 for q = 1:numel(wrong), try, meanlineConfig(1, 'model', 'jetcat', S{:}, wrong{q}{:}); catch, bad = bad + 1; end, end
