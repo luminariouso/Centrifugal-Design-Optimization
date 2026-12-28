@@ -49,6 +49,10 @@ function ms = meanStreamline(geo, Z, varargin)
 %   A_metal   annulus area taken by blade metal [m^2]
 %   width     l cos(eps) [m]                         (C.12);  eps [rad]
 % No iteration, no tolerance.
+% FAILURE  Where the blade metal takes the whole passage (a blade angle near
+%   90 deg after an inlet that did not converge), no point halves the area.
+%   The streamline and LB are then NaN, and impellerChain reports the count
+%   as not converged. Before 2026-12-28 this stopped with an index error.
 
 p = inputParser;
 p.addParameter('Nchi', 40);
@@ -78,6 +82,7 @@ fm = zeros(numel(hz), 1);
 for i = 1:numel(hz)
     half = 0.5*cum(i,end);
     j = find(cum(i,:) <= half, 1, 'last');
+    if isempty(j) || j > n, fm(i) = NaN; continue; end      % no half-area point: the metal fills the passage
     fm(i) = (j - 1 + (half - cum(i,j))/(cum(i,j+1) - cum(i,j)))/n;
 end
 z  = hz + fm.*(sz - hz);  rm = hr + fm.*(sr - hr);

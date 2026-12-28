@@ -1,6 +1,6 @@
 # 11 Solver verification: Schiff example and JetCat cases
 
-> **Update, 27 December 2026 ([12](12_Inlet_Verification.md)).** The two designs called "accepted, HYPOTHESIS" below met the D7 bound with the *requested* incidence only. Their generated blades do not meet it. They are now labelled *exploratory* and are never ranked. All numbers below stand and are reproduced bit for bit; they belong to `f0912b5`.
+> **Update, 27 December 2026 ([12](12_Inlet_Verification.md)).** The two designs called "accepted, HYPOTHESIS" below met the D7 bound with the *requested* incidence only. Their generated blades do not meet it. They are now labelled *exploratory* and kept out of the ordinary ranking. Their own list, `rank_exploratory`, is sorted by efficiency only when all points share one incidence setting. All numbers below stand and are reproduced bit for bit; they belong to `f0912b5`.
 
 | | |
 |---|---|

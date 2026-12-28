@@ -1,0 +1,71 @@
+# commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, GNU Octave  8.4.0, run 2026-12-28, 121 s, exit 0
+# cd verification && octave-cli --eval "inletStudy('refine')"
+inletStudy('refine')
+grids (inlet slices / contour points / quasi-normal steps / span layers / diffuser steps): base 40/101/40/21/400, fine 160/201/80/41/800, finest 640/401/160/81/1600
+C = generated mean incidence 0 (EXPERIMENT). V = generated incidence on the D7 bound (HYPOTHESIS). Both sized with generated angles. Continuity = rho1 Cm1 A(generated)/m - 1.
+
+m1 D1-D4 C base:  Z 14, 80000.0000 rpm, status "converged, physically infeasible"
+   requested +2.22448564, generated -0.00000001 deg;  D7 bound (HYPOTHESIS) 0.60329958, generated blade minus bound -1.033e-01
+   geometric 0.90328795 | contracted, sizing 0.89480949 (x 1.09688250, C_r 0.99061378, 1-(x-1)^2) | contracted, generated 0.89480817 (x 1.09689004, C_r 0.99061232, 1-(x-1)^2) | valid yes
+   continuity -0.216564 % = discretisation -0.217748 % + angle law +0.001185 %;  mean radius 34.482244, halves the generated area at 34.490680 mm
+   BL 0.86110218, PR 4.32517437, eta_p 0.83191569 (raw, not for ranking)
+m1 D1-D4 C fine:  Z 14, 80000.0000 rpm, status "converged, physically infeasible"
+   requested +2.22516532, generated -0.00000001 deg;  D7 bound (HYPOTHESIS) 0.60364118, generated blade minus bound -1.036e-01
+   geometric 0.90499239 | contracted, sizing 0.89655631 (x 1.09654906, C_r 0.99067828, 1-(x-1)^2) | contracted, generated 0.89656086 (x 1.09652300, C_r 0.99068331, 1-(x-1)^2) | valid yes
+   continuity -0.054379 % = discretisation -0.054819 % + angle law +0.000440 %;  mean radius 34.504596, halves the generated area at 34.506741 mm
+   BL 0.86077077, PR 4.32518150, eta_p 0.83191662 (raw, not for ranking)
+m1 D1-D4 C finest:  Z 14, 80000.0000 rpm, status "converged, physically infeasible"
+   requested +2.22544866, generated -0.00000001 deg;  D7 bound (HYPOTHESIS) 0.60372729, generated blade minus bound -1.037e-01
+   geometric 0.90535356 | contracted, sizing 0.89691262 (x 1.09655755, C_r 0.99067664, 1-(x-1)^2) | contracted, generated 0.89692110 (x 1.09650903, C_r 0.99068601, 1-(x-1)^2) | valid yes
+   continuity -0.013592 % = discretisation -0.013724 % + angle law +0.000132 %;  mean radius 34.510231, halves the generated area at 34.510761 mm
+   BL 0.86068801, PR 4.32518329, eta_p 0.83191686 (raw, not for ranking)
+m1 D1-D4+D6 C base:  Z 14, 80000.0000 rpm, status "converged, physically infeasible"
+   requested +2.25242774, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.58780751, generated blade minus bound -8.781e-02
+   geometric 0.96088709 | contracted, sizing 0.95905144 (x 1.04370777, C_r 0.99808963, 1-(x-1)^2) | contracted, generated 0.95905933 (x 1.04361382, C_r 0.99809783, 1-(x-1)^2) | valid yes
+   continuity +0.034411 % = discretisation +0.033986 % + angle law +0.000425 %;  mean radius 33.474251, halves the generated area at 33.473699 mm
+   BL 0.85709482, PR 4.30518300, eta_p 0.82928391 (raw, not for ranking)
+m1 D1-D4+D6 C fine:  Z 14, 80000.0000 rpm, status "converged, physically infeasible"
+   requested +2.24800876, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.58776612, generated blade minus bound -8.777e-02
+   geometric 0.96151012 | contracted, sizing 0.95973531 (x 1.04296341, C_r 0.99815415, 1-(x-1)^2) | contracted, generated 0.95973957 (x 1.04291176, C_r 0.99815858, 1-(x-1)^2) | valid yes
+   continuity +0.008654 % = discretisation +0.008541 % + angle law +0.000113 %;  mean radius 33.471572, halves the generated area at 33.471421 mm
+   BL 0.85693867, PR 4.30518702, eta_p 0.82928444 (raw, not for ranking)
+m1 D1-D4+D6 C finest:  Z 14, 80000.0000 rpm, status "converged, physically infeasible"
+   requested +2.24688240, generated -0.00000000 deg;  D7 bound (HYPOTHESIS) 0.58775568, generated blade minus bound -8.776e-02
+   geometric 0.96165166 | contracted, sizing 0.95989263 (x 1.04276883, C_r 0.99817083, 1-(x-1)^2) | contracted, generated 0.95989656 (x 1.04272109, C_r 0.99817491, 1-(x-1)^2) | valid yes
+   continuity +0.002166 % = discretisation +0.002137 % + angle law +0.000029 %;  mean radius 33.470897, halves the generated area at 33.470846 mm
+   BL 0.85680515, PR 4.30519039, eta_p 0.82928489 (raw, not for ranking)
+m1 D1-D4 V base:  Z 14, 80000.0000 rpm, status "exploratory, rests on a HYPOTHESIS"
+   requested +9.80170045, generated +6.66691650 deg;  D7 bound (HYPOTHESIS) 0.59716209, generated blade minus bound -4.469e-12
+   geometric 1.02270821 | contracted, sizing 0.99608472 (x 1.16134541, C_r 0.97396766, 1-(x-1)^2) | contracted, generated 0.99613425 (x 1.16119525, C_r 0.97401609, 1-(x-1)^2) | valid yes
+   continuity -0.176109 % = discretisation -0.175183 % + angle law -0.000925 %;  mean radius 34.081584, halves the generated area at 34.086208 mm
+   BL 0.89004022, PR 4.32448978, eta_p 0.83182576 (raw, not for ranking)
+m1 D1-D4 V fine:  Z 14, 80000.0000 rpm, status "exploratory, rests on a HYPOTHESIS"
+   requested +9.81977820, generated +6.68442610 deg;  D7 bound (HYPOTHESIS) 0.59740719, generated blade minus bound -7.841e-11
+   geometric 1.02299953 | contracted, sizing 0.99596925 (x 1.16255021, C_r 0.97357743, 1-(x-1)^2) | contracted, generated 0.99599419 (x 1.16247523, C_r 0.97360180, 1-(x-1)^2) | valid yes
+   continuity -0.044289 % = discretisation -0.044113 % + angle law -0.000176 %;  mean radius 34.097551, halves the generated area at 34.098727 mm
+   BL 0.88984117, PR 4.32449389, eta_p 0.83182630 (raw, not for ranking)
+m1 D1-D4 V finest:  Z 14, 80000.0000 rpm, status "exploratory, rests on a HYPOTHESIS"
+   requested +9.82438465, generated +6.68885148 deg;  D7 bound (HYPOTHESIS) 0.59746913, generated blade minus bound -7.502e-11
+   geometric 1.02353576 | contracted, sizing 0.99653978 (x 1.16240448, C_r 0.97362479, 1-(x-1)^2) | contracted, generated 0.99656183 (x 1.16233814, C_r 0.97364633, 1-(x-1)^2) | valid yes
+   continuity -0.011080 % = discretisation -0.011044 % + angle law -0.000036 %;  mean radius 34.101586, halves the generated area at 34.101871 mm
+   BL 0.88979112, PR 4.32449492, eta_p 0.83182644 (raw, not for ranking)
+m1 D1-D4+D6 V base:  Z 14, 80000.0000 rpm, status "exploratory, rests on a HYPOTHESIS"
+   requested +8.94871643, generated +5.78815403 deg;  D7 bound (HYPOTHESIS) 0.58478997, generated blade minus bound -5.606e-11
+   geometric 1.09425080 | contracted, sizing 1.08882948 (x 1.07038723, C_r 0.99504564, 1-(x-1)^2) | contracted, generated 1.08885402 (x 1.07022774, C_r 0.99506807, 1-(x-1)^2) | valid yes
+   continuity +0.031622 % = discretisation +0.031875 % + angle law -0.000253 %;  mean radius 33.279187, halves the generated area at 33.278070 mm
+   BL 0.88113997, PR 4.30460793, eta_p 0.82920803 (raw, not for ranking)
+m1 D1-D4+D6 V fine:  Z 14, 80000.0000 rpm, status "exploratory, rests on a HYPOTHESIS"
+   requested +8.94000102, generated +5.78502037 deg;  D7 bound (HYPOTHESIS) 0.58474561, generated blade minus bound -5.509e-11
+   geometric 1.09454388 | contracted, sizing 1.08921008 (x 1.06980742, C_r 0.99512692, 1-(x-1)^2) | contracted, generated 1.08922092 (x 1.06973644, C_r 0.99513683, 1-(x-1)^2) | valid yes
+   continuity +0.007913 % = discretisation +0.007967 % + angle law -0.000054 %;  mean radius 33.276322, halves the generated area at 33.276034 mm
+   BL 0.88104597, PR 4.30461036, eta_p 0.82920835 (raw, not for ranking)
+m1 D1-D4+D6 V finest:  Z 14, 80000.0000 rpm, status "exploratory, rests on a HYPOTHESIS"
+   requested +8.93782914, generated +5.78424001 deg;  D7 bound (HYPOTHESIS) 0.58473456, generated blade minus bound -5.492e-11
+   geometric 1.09455442 | contracted, sizing 1.08923554 (x 1.06970946, C_r 0.99514059, 1-(x-1)^2) | contracted, generated 1.08924408 (x 1.06965346, C_r 0.99514840, 1-(x-1)^2) | valid yes
+   continuity +0.001979 % = discretisation +0.001990 % + angle law -0.000012 %;  mean radius 33.275609, halves the generated area at 33.275523 mm
+   BL 0.88096185, PR 4.30461245, eta_p 0.82920862 (raw, not for ranking)
+One grid parameter at a time, D1-D4, V:
+  640 inlet slices               geometric 1.023664  contracted, sizing 0.996641  contracted, generated 0.996678
+  401 contour points             geometric 1.021941  contracted, sizing 0.995205  contracted, generated 0.995240
+  160 quasi-normal steps         geometric 1.022709  contracted, sizing 0.996086  contracted, generated 0.996136
+  81 span layers in the throat   geometric 1.023156  contracted, sizing 0.996738  contracted, generated 0.996788

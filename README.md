@@ -13,8 +13,13 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 > [docs/11](docs/11_Solver_Verification.md) first: it corrects several statements of the audit.
 >
 > **Inlet checks.** The blade that is built has 1 to 3 deg less incidence at the mean radius than the
-> sizing requests. Designs that rest on the D7 hypothesis are *exploratory*, never accepted or ranked
+> sizing requests. Designs that rest on the D7 hypothesis are *exploratory* and kept out of the ordinary
+> ranking. The model has no incidence loss, so efficiencies are **not ranked across incidence settings**
 > ([docs/12](docs/12_Inlet_Verification.md)).
+>
+> **Thesis baseline.** D1 to D4 together are the candidate: `sourceOptions('thesis')`. The defaults are
+> unchanged; the plan for changing them is in [docs/13](docs/13_Default_Migration_Plan.md).
+> For native MATLAB evidence run `verification/matlabEvidence.m` once.
 
 ## Documentation
 
@@ -31,7 +36,8 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | [09 Model limitations](docs/09_Model_Limitations.md) | |
 | [10 Flowchart](docs/10_Code_Flowchart.md) | |
 | **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
-| **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, separated status, inlet experiment, baseline checks |
+| **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
+| **[13 Default migration plan](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: steps, effects, dry run. Not applied |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
@@ -670,7 +676,7 @@ section), so they are the same numbers `meanlineReport` prints:
 Context per point: N, U2, Mu2, phi, shaft power (m·I·U2²), envelope
 warnings, ZI, throat margin and status. `R.status` holds one of the
 labels of `designStatus.m` (accepted; exploratory, rests on a HYPOTHESIS or
-an EXPERIMENT; feasible, rejected by constraints;
+an EXPERIMENT, or the origin of its incidence is NOT DECLARED; feasible, rejected by constraints;
 converged, physically infeasible; converged, not fully evaluated; not
 converged; numerically failed) and `R.violations` the failed checks. Points
 that threw an error are NaN. Solver NOTE messages are in `R.solverNotes`.
@@ -679,7 +685,10 @@ that threw an error are NaN. Solver NOTE messages are in `R.solverNotes`.
 the converged point nearest the base value of the variable, or nearest the
 middle of the range if the base value lies outside it. Only accepted
 designs are ranked (`R.rank`). Exploratory designs have their own list,
-`R.rank_exploratory`. Changes are ΔPR_stage in % and Δη_p,stage in points from that
+`R.rank_exploratory`, also sorted by stage efficiency. **Both lists are empty
+if the incidence setting varies over the study** (`R.comparison`): the model
+has no incidence loss, so its efficiency cannot show a best incidence. The raw
+values stay. A study at one fixed incidence is ranked as before. Changes are ΔPR_stage in % and Δη_p,stage in points from that
 point. The elasticity is the local (x/y)(dy/dx) from a central difference
 over the neighbouring points (one-sided if one of them did not converge;
 `R.stencil.bladeJump` warns when the blade count differs between them): +2.3 for PR_stage against N means that 1 %

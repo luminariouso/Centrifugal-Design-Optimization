@@ -64,20 +64,36 @@ function R = sensitivityStudy(varName, a, b, c, varargin)
 %   elasticity        (x/y)(dy/dx) there; NaN at x = 0, where a relative
 %                     change of x has no meaning
 %   stencil           how the derivative was taken (see NUMERICS)
-%   rankable, exploratory   logical, see designStatus.m
-%   restsOn           cell: hypotheses and experiments of each point
-%   i1_requested, i1_generated   mean incidence [deg], asked for and of the
-%                     generated blade
-%   rank              indices of the RANKABLE points (accepted, resting on
-%                     no hypothesis or experiment), best eta_p_stage first.
-%                     Empty when there is none.
-%   rank_exploratory  the same for exploratory points: a separate list,
-%                     printed under its own heading
+%   comparison        struct from efficiencyComparison.m: allowed, reason.
+%                     Not allowed if the incidence setting varies over the
+%                     study: the model has no incidence loss, so efficiency
+%                     cannot show an optimum incidence. One fixed incidence,
+%                     zero or not, is comparable.
+%   rankable          accepted, and comparison.allowed
+%   exploratory       see designStatus.m
+%   rank              indices of the rankable points, highest eta_p_stage
+%                     first. Empty when there is none.
+%   rank_exploratory  exploratory points, ALSO sorted by eta_p_stage: a
+%                     separate list. Empty if comparison.allowed is false;
+%                     the points are then found through R.exploratory.
+%   restsOn           cell: hypotheses, experiments, open questions of origin
+%   provenance        cell: incidence setting of each point, in words
+%   thickness         cell: basis of the blade thickness (never a production
+%                     choice; D6 is a sensitivity assumption)
+%   i1_requested, i1_generated, i1h_*, i1s_*   mean, hub and shroud incidence
+%                     [deg], requested and of the generated blade
+%   BL                blade loading at the integer count
+%   throat_ratio      A_th/A* (geometric)
+%   capacity_sizing, capacity_generated   C_r A_th/A* with the blade angles
+%                     of the inlet sizing and of the generated surface;
+%                     capacity_valid 1/0 (throatRatios in meanlineSolve)
+%   warnNames         cell: names of the validity warnings
 %
 % WHICH POINTS COUNT. All solved points keep their numbers in R and in the
 % CSV for diagnosis. Only converged points enter the reference, the
 % changes, the derivatives and the plotted curves. Only rankable points
-% (accepted, and resting on no hypothesis or experiment) enter the ranking. Before 2026-12-27 any finite PR was used, so a solve
+% enter the ranking. The derivative of efficiency with respect to an
+% incidence input is printed, but it contains no incidence loss. Before 2026-12-27 any finite PR was used, so a solve
 % stopped at its iteration limit could set the reference.
 %
 % NUMERICS. The derivative uses the immediate neighbours of the reference
@@ -199,10 +215,14 @@ R = struct('variable', varName, 'path', path, 'unit', unit, 'x', values, 'x_SI',
            'eta_p_imp', nanv, 'eta_p_stage', nanv, 'eta_s_stage', nanv, 'eta_p_target', nanv, ...
            'N', nanv, 'U2', nanv, 'Mu2', nanv, 'phi', nanv, 'power_kW', nanv, ...
            'nWarn', nanv, 'ZI', nanv, 'throat_margin', nanv, ...
-           'i1_requested', nanv, 'i1_generated', nanv);
+           'i1_requested', nanv, 'i1_generated', nanv, 'i1h_requested', nanv, 'i1h_generated', nanv, ...
+           'i1s_requested', nanv, 'i1s_generated', nanv, 'BL', nanv, 'throat_ratio', nanv, ...
+           'capacity_sizing', nanv, 'capacity_generated', nanv, 'capacity_valid', nanv);
 flags = {'converged', 'evaluated', 'feasible', 'accepted', 'exploratory', 'rankable'};
 for q = 1:numel(flags), R.(flags{q}) = false(1, n); end
 R.status = cell(1, n);  R.violations = cell(1, n);  R.restsOn = cell(1, n);
+R.provenance = repmat({''}, 1, n);  R.thickness = repmat({''}, 1, n);  R.warnNames = repmat({{}}, 1, n);
+settings = cell(1, n);
 R.warnings = warnTxt;   R.solverNotes = cell(1, n);
 if ~o.Quiet
     fprintf('\nSensitivity of efficiency and PR to %s [%s]: %d points, mode %d, %s, %s diffuser\n', ...
@@ -227,7 +247,16 @@ for k = 1:n
         R.power_kW(k) = cfg.m_dot*d.coeff.I*d.duty.U2^2/1e3;
         R.nWarn(k) = d.envelope.nWarn;
         R.ZI(k) = d.outer.ZI;
-        if ~isempty(d.throat), R.throat_margin(k) = d.throat.margin_geo; end
+        R.BL(k) = d.bladeCount.BL;
+        R.warnNames{k} = {d.envelope.items(strcmp({d.envelope.items.status}, 'warn')).name};
+        le = d.checks.leadingEdge.station;
+        R.i1h_requested(k) = le(1).i_req*180/pi;  R.i1h_generated(k) = le(1).i_real*180/pi;
+        R.i1s_requested(k) = le(3).i_req*180/pi;  R.i1s_generated(k) = le(3).i_real*180/pi;
+        if ~isempty(d.throat)
+            t = d.checks.throatRatios;  R.throat_margin(k) = d.throat.margin_geo;  R.throat_ratio(k) = t.geometric;
+            R.capacity_sizing(k) = t.contractedSizing;  R.capacity_generated(k) = t.contractedGenerated;
+            R.capacity_valid(k) = t.validSizing && t.validGenerated;
+        end
         stat = designStatus(d);
     catch err
         warning(ws);
@@ -235,7 +264,9 @@ for k = 1:n
     end
     for q = 1:numel(flags), R.(flags{q})(k) = stat.(flags{q}); end
     R.status{k} = stat.label;  R.violations{k} = stat.violations;
-    R.restsOn{k} = [stat.hypotheses, stat.experiments];
+    R.restsOn{k} = [stat.hypotheses, stat.experiments, stat.undeclared];
+    R.thickness{k} = stat.thickness;  settings{k} = stat.incidenceSetting;
+    if ~isempty(settings{k}), R.provenance{k} = settings{k}.text; end
     R.i1_requested(k) = stat.i1_requested_deg;  R.i1_generated(k) = stat.i1_generated_deg;
     if ~o.Quiet
         fprintf('%10.4g | %8.4f %8.4f | %8.4f %8.4f %8.4f %8.4f | %s\n', values(k), ...
@@ -276,13 +307,17 @@ else
             derivative(values, R.(yNames{q}), R.ref, R.stencil);
     end
 end
-% Ranking: rankable designs only. Exploratory designs get their own list.
+% Ranking: accepted designs only, and only if the whole study has one
+% incidence setting. Exploratory designs get their own list, same rule.
+R.comparison = efficiencyComparison(settings, path);
+R.rankable   = R.accepted & R.comparison.allowed;
 accIdx = find(R.rankable);
 [~, j] = sort(R.eta_p_stage(accIdx), 'descend');
 R.rank = accIdx(j);
 expIdx = find(R.exploratory);
 [~, j] = sort(R.eta_p_stage(expIdx), 'descend');
 R.rank_exploratory = expIdx(j);
+if ~R.comparison.allowed, R.rank_exploratory = []; end
 
 R.notes = {};
 if any(R.stencil.bladeJump)
@@ -290,10 +325,12 @@ if any(R.stencil.bladeJump)
         'derivative: the slope is a step, not a derivative.'];
 end
 if ~isempty(expIdx)
-    R.notes{end+1} = sprintf(['%d point(s) rest on a hypothesis or an experiment. They are listed in ' ...
-        'R.rank_exploratory and are NOT part of the ranking.'], numel(expIdx));
+    R.notes{end+1} = sprintf(['%d point(s) are exploratory (hypothesis, experiment or undeclared origin of the ' ...
+        'incidence) and are NOT part of the ranking.'], numel(expIdx));
 end
-if isempty(R.rank)
+if ~R.comparison.allowed
+    R.notes{end+1} = [R.comparison.reason '. No best design is given, in either list. The raw values are kept.'];
+elseif isempty(R.rank)
     R.notes{end+1} = 'no accepted design in this sweep, so nothing is ranked. See R.violations.';
 elseif max(abs(R.PR_stage(accIdx)/R.PR_stage(accIdx(1)) - 1)) > 1e-3
     R.notes{end+1} = ['the accepted designs deliver different pressure ratios: their ' ...
@@ -327,6 +364,11 @@ if ~o.Quiet
                 R.elasticity.eta_p_imp);
         fprintf('Over the converged points: PR_stage %+.2f%% to %+.2f%%, eta_p_stage %+.2f to %+.2f points\n', ...
                 min(R.dPR_pct), max(R.dPR_pct), min(R.dEta_pts), max(R.dEta_pts));
+    end
+    if R.comparison.allowed
+        fprintf('Efficiency: %s.\n', R.comparison.reason);
+        if ~isempty(R.rank), fprintf('Ranking by eta_p_stage          : x = %s\n', sprintf('%.5g  ', R.x(R.rank))); end
+        if ~isempty(R.rank_exploratory), fprintf('Exploratory, separate list      : x = %s\n', sprintf('%.5g  ', R.x(R.rank_exploratory))); end
     end
     for k = 1:numel(R.notes), fprintf('NOTE: %s\n', R.notes{k}); end
 end
@@ -393,21 +435,28 @@ end
 function writeCSV(fn, R)
 fid = fopen(fn, 'w');
 if fid < 0, warning('sensitivityStudy: cannot write %s', fn); return; end
-fprintf(fid, '# sensitivity of efficiency and PR to %s (%s), mode %d, model %s, %s diffuser\n', ...
-        R.variable, R.path, R.mode, R.model, R.diffuser);
+fprintf(fid, '# sensitivity of efficiency and PR to %s (%s), mode %d, model %s, %s diffuser. Efficiency: %s\n', ...
+        R.variable, R.path, R.mode, R.model, R.diffuser, R.comparison.reason);
+q = @(c) strrep(strjoin(c, '; '), '"', '''');
 fprintf(fid, ['x_%s,x_SI,PR_imp,PR_stage,PR_target,PR_err,eta_p_imp,eta_p_stage,eta_s_stage,' ...
               'eta_p_target,dPR_pct,dEta_pts,N_rpm,U2,Mu2,phi,power_kW,nWarn,ZI,throat_margin,' ...
               'converged,evaluated,feasible,accepted,status,failed_checks,' ...
-              'rankable,exploratory,rests_on,i1_requested_deg,i1_generated_deg\n'], ...
+              'rankable,exploratory,rests_on,i1_requested_deg,i1_generated_deg,' ...
+              'i1h_requested_deg,i1h_generated_deg,i1s_requested_deg,i1s_generated_deg,BL,' ...
+              'throat_ratio_geometric,throat_ratio_contracted_sizing,throat_ratio_contracted_generated,contraction_valid,' ...
+              'incidence_setting,thickness_basis,warnings,efficiency_comparable,comparison\n'], ...
         regexprep(R.unit, '[^\w]', ''));
 for k = 1:numel(R.x)
-    fprintf(fid, '%.8g,%.8g,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.4f,%.4f,%.2f,%.3f,%.4f,%.5f,%.3f,%g,%g,%.5f,%d,%d,%d,%d,"%s","%s",%d,%d,"%s",%.4f,%.4f\n', ...
+    fprintf(fid, '%.8g,%.8g,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.4f,%.4f,%.2f,%.3f,%.4f,%.5f,%.3f,%g,%g,%.5f,%d,%d,%d,%d,"%s","%s",%d,%d,"%s",%.4f,%.4f,%.4f,%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f,%g,"%s","%s","%s",%d,"%s"\n', ...
         R.x(k), R.x_SI(k), R.PR_imp(k), R.PR_stage(k), R.PR_target(k), R.PR_err(k), ...
         R.eta_p_imp(k), R.eta_p_stage(k), R.eta_s_stage(k), R.eta_p_target(k), ...
         R.dPR_pct(k), R.dEta_pts(k), R.N(k), R.U2(k), R.Mu2(k), R.phi(k), R.power_kW(k), ...
         R.nWarn(k), R.ZI(k), R.throat_margin(k), R.converged(k), R.evaluated(k), ...
         R.feasible(k), R.accepted(k), R.status{k}, strrep(strjoin(R.violations{k}, '; '), '"', ''''), ...
-        R.rankable(k), R.exploratory(k), strrep(strjoin(R.restsOn{k}, '; '), '"', ''''), R.i1_requested(k), R.i1_generated(k));
+        R.rankable(k), R.exploratory(k), strrep(strjoin(R.restsOn{k}, '; '), '"', ''''), R.i1_requested(k), R.i1_generated(k), ...
+        R.i1h_requested(k), R.i1h_generated(k), R.i1s_requested(k), R.i1s_generated(k), R.BL(k), ...
+        R.throat_ratio(k), R.capacity_sizing(k), R.capacity_generated(k), R.capacity_valid(k), ...
+        q({R.provenance{k}}), q({R.thickness{k}}), q(R.warnNames{k}), R.comparison.allowed, q({R.comparison.reason}));
 end
 fclose(fid);
 end
@@ -437,7 +486,7 @@ plot(R.x, R.eta_p_imp, 's--', R.x, R.eta_p_stage, 'o-', R.x, R.eta_s_stage, '^-'
      R.x, R.eta_p_target, 'k:', 'LineWidth', 1.4);
 markRef(R);  grid on;  xlabel(xl, 'Interpreter', 'none');  ylabel('efficiency');
 legend('\eta_p impeller', '\eta_p stage', '\eta_s stage (t-t)', '\eta_p target', 'Location', 'southoutside');
-title('Efficiency');
+if R.comparison.allowed, title('Efficiency'); else, title('Efficiency: NOT comparable, incidence varies'); end
 subplot(1,3,3);
 plot(R.x, R.dPR_pct, 'o-', R.x, R.dEta_pts, 's-', 'LineWidth', 1.4);
 markRef(R);  grid on;  xlabel(xl, 'Interpreter', 'none');

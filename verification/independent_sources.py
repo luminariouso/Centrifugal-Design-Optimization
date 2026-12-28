@@ -57,7 +57,7 @@ def tip(c, inl, Z, LB, schiff):
             Kl = 1+(.3+(w/LB)**2)*w*A2**2*math.cos(b)**2/(LB*A1**2*math.cos(b1m)**2)
             return [sig*(1+L*Cm2*math.tan(b)/U2)-k['IB'], 1.02*(Kl+(.00175/phi)**2+.0015/phi-.022*math.log(phi))-L]
         b, L = optimize.fsolve(F, [-.5, 1.1], xtol=1e-13); assert max(map(abs, F([b, L]))) < 1e-10
-        return dict(P02=P02, P2=P2, rho2=rho2, A2=A2, beta2=b, lam=L, b2=A2/(2*math.pi*r2-Z*t2/math.cos(b)), sigma=1-math.sqrt(math.cos(b))/Z**.7)
+        return dict(resid=max(map(abs, F([b, L]))), P02=P02, P2=P2, rho2=rho2, A2=A2, beta2=b, lam=L, b2=A2/(2*math.pi*r2-Z*t2/math.cos(b)), sigma=1-math.sqrt(math.cos(b))/Z**.7)
     d = 0.0 if schiff else optimize.brentq(lambda d: sum(size_corr(phi, inl, LB, close(d)['b2'], 2*r2))-d, -.3, .1, xtol=1e-14)
     o = close(d); W2 = math.hypot(Cm2, U2-Cu2)
     o.update(k); o.update(phi=phi, U2=U2, Cu2=Cu2, Cm2=Cm2, T02=T02, T2=T2, dEta=d, W2=W2, BL=8*math.pi*r2*Cu2/(Z*LB)/(inl['W1m']+W2))

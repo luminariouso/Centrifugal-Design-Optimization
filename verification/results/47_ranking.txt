@@ -1,0 +1,46 @@
+# commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, GNU Octave  8.4.0, run 2026-12-28, 45 s, exit 0
+# cd verification && octave-cli --eval "inletStudy('ranking')"
+inletStudy('ranking')
+JetCat mode 1, D1-D4 + D6, 14 blades. accepted = passes the ordinary checks and rests on nothing unpublished or undeclared. That is not "better than".
+
+Single designs
+  input                                          i req   i gen | accept.ok accepted exploratory rankable | eta_p raw | incidence setting
+  0 deg, no label                                +0.00   -1.90 |        no       no          no       no |   0.82931 | requested mean incidence +0 deg, reference procedure
+  +6 deg, no label                               +6.00   +3.22 |       yes      yes          no       no |   0.82924 | requested mean incidence +6 deg, manual, origin not declared
+  +12 deg, no label                             +12.00   +8.53 |       yes      yes          no       no |   0.82918 | requested mean incidence +12 deg, manual, origin not declared
+  D7 angle copied, no label                      +5.83   +3.07 |       yes       no         yes       no |   0.82924 | requested mean incidence +5.83 deg, manual, origin not declared
+  D7 angle copied, named                         +5.83   +3.07 |       yes       no         yes       no |   0.82924 | requested mean incidence +5.83 deg, manual, basis: D7 bound, copied by hand
+  the same number, declared independent          +5.83   +3.07 |       yes      yes          no       no |   0.82924 | requested mean incidence +5.83 deg, manual, origin declared independent of D7
+  D7 switched on (HYPOTHESIS)                    +5.83   +3.06 |       yes       no         yes       no |   0.82924 | requested mean incidence +5.825 deg, set by the D7 bound (HYPOTHESIS)
+
+Studies (sensitivityStudy)
+  incidence 0, +6, +12 deg
+     x 0  6  12  
+     raw eta_p_stage 0.82931  0.82924  0.82918  
+     accepted [011], exploratory [000];  rank [ ], rank_exploratory [ ] (point numbers)
+     not ranked, the incidence setting varies (the swept input is an incidence setting (opts.inlet.i1_bar_deg); mean incidence from +0 to +12 deg) and the model has no incidence loss, so efficiency cannot show an optimum
+  the same with the copied D7 angle
+     x 0  5.83  6  12  
+     raw eta_p_stage 0.82931  0.82924  0.82924  0.82918  
+     accepted [0011], exploratory [0100];  rank [ ], rank_exploratory [ ] (point numbers)
+     not ranked, the incidence setting varies (the swept input is an incidence setting (opts.inlet.i1_bar_deg); mean incidence from +0 to +12 deg) and the model has no incidence loss, so efficiency cannot show an optimum
+  friction constant at zero requested incidence
+     x 0.009  0.01  0.011  
+     raw eta_p_stage 0.83578  0.82931  0.82303  
+     accepted [000], exploratory [000];  rank [ ], rank_exploratory [ ] (point numbers)
+     comparable at one incidence setting only: requested mean incidence +0 deg, reference procedure
+  friction constant at +6 deg, fixed
+     x 0.009  0.01  0.011  
+     raw eta_p_stage 0.83570  0.82924  0.82296  
+     accepted [111], exploratory [000];  rank [ 1 2 3], rank_exploratory [ ] (point numbers)
+     comparable at one incidence setting only: requested mean incidence +6 deg, manual, origin not declared
+  friction constant, D7 on (HYPOTHESIS)
+     x 0.009  0.01  0.011  
+     raw eta_p_stage 0.83570  0.82924  0.82296  
+     accepted [000], exploratory [111];  rank [ ], rank_exploratory [ 1 2 3] (point numbers)
+     comparable at one incidence setting only: requested mean incidence +5.825 deg, set by the D7 bound (HYPOTHESIS)
+  speed, D7 on (HYPOTHESIS)
+     x 78000  79000  80000  
+     raw eta_p_stage 0.83268  0.83096  0.82924  
+     accepted [000], exploratory [111];  rank [ ], rank_exploratory [ ] (point numbers)
+     not ranked, the incidence setting varies (mean incidence from +5.154 to +5.825 deg) and the model has no incidence loss, so efficiency cannot show an optimum

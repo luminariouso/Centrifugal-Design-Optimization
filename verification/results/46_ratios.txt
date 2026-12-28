@@ -1,0 +1,22 @@
+# commit ffab1c54d8c8e7731f56dfdaaa5c1f5df9173e71, GNU Octave  8.4.0, run 2026-12-28, 36 s, exit 0
+# cd verification && octave-cli --eval "inletStudy('ratios')"
+inletStudy('ratios')
+Mode 1, 14 blades. One flow-normal throat area A_th (3D) and one sonic area A* (rothalpy at the mean inlet radius, blade speed at the rms throat radius) in all columns.
+geometric = A_th/A* = 1 + margin (Casey & Robinson 11.30-11.34); contracted = C_r A_th/A* (Aungier 2000 eq 5-31, p. 83), x = A_LE/A_th, C_r = min(sqrt(x), 1-(x-1)^2).
+sizing: A_LE from the blade-angle law of the inlet sizing. generated: A_LE from the surface tangents. valid: 0 < x < 2, throat not at the end of the search window.
+
+case                     | geometric |        x      C_r limb          sizing |        x      C_r limb       generated | valid | status
+D1-D4    A               |   0.85467 |  1.13751  0.98109 1-(x-1)^2    0.83851 |  1.08219  0.99324 1-(x-1)^2    0.84889 |   yes | converged, physically infeasible
+D1-D4    B               |   0.89792 |  1.15338  0.97647 1-(x-1)^2    0.87679 |  1.09459  0.99105 1-(x-1)^2    0.88988 |   yes | converged, physically infeasible
+D1-D4    C               |   0.90329 |  1.09688  0.99061 1-(x-1)^2    0.89481 |  1.09689  0.99061 1-(x-1)^2    0.89481 |   yes | converged, physically infeasible
+D1-D4    H               |   0.97770 |  1.18660  0.96518 1-(x-1)^2    0.94366 |  1.12443  0.98452 1-(x-1)^2    0.96256 |   yes | converged, physically infeasible
+D1-D4    U               |   1.01744 |  1.21922  0.95194 1-(x-1)^2    0.96855 |  1.15677  0.97542 1-(x-1)^2    0.99244 |   yes | exploratory, rests on a HYPOTHESIS
+D1-D4    V               |   1.02271 |  1.16135  0.97397 1-(x-1)^2    0.99608 |  1.16120  0.97402 1-(x-1)^2    0.99613 |   yes | exploratory, rests on a HYPOTHESIS
+D1-D4+D6 A               |   0.90980 |  1.08164  0.99333 1-(x-1)^2    0.90373 |  1.03395  0.99885 1-(x-1)^2    0.90875 |   yes | converged, physically infeasible
+D1-D4+D6 B               |   0.95801 |  1.09464  0.99104 1-(x-1)^2    0.94943 |  1.04308  0.99814 1-(x-1)^2    0.95623 |   yes | converged, physically infeasible
+D1-D4+D6 C               |   0.96089 |  1.04371  0.99809 1-(x-1)^2    0.95905 |  1.04361  0.99810 1-(x-1)^2    0.95906 |   yes | converged, physically infeasible
+D1-D4+D6 H               |   1.03176 |  1.11194  0.98747 1-(x-1)^2    1.01883 |  1.05687  0.99677 1-(x-1)^2    1.02842 |   yes | exploratory, rests on a HYPOTHESIS
+D1-D4+D6 U               |   1.09049 |  1.12532  0.98430 1-(x-1)^2    1.07336 |  1.06952  0.99517 1-(x-1)^2    1.08522 |   yes | exploratory, rests on a HYPOTHESIS
+D1-D4+D6 V               |   1.09425 |  1.07039  0.99505 1-(x-1)^2    1.08883 |  1.07023  0.99507 1-(x-1)^2    1.08885 |   yes | exploratory, rests on a HYPOTHESIS
+
+Acceptance uses: geometric ratio > 1 (margin_geo > 0). 1 = sonic in the respective model. 1.1 = onset of Aungier's choking loss (eq 5-32), an option.

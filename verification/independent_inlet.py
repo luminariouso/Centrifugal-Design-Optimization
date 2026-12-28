@@ -8,8 +8,8 @@ Written from the equations, solved another way on purpose:
             and L_B, with the blade built by independent_sources.blade (scipy splines, 2001 points)
 Residuals: continuity, equal-area mean radius, target of the generated mean incidence (0, a fixed value or the
 hypothetical bound at the solution), slope ratio, blade length. Same limit as before: it checks the solution, and
-shares my reading of the sources. Usage: python3 independent_inlet.py inlet_reference.json"""
-import json, math, os, sys
+shares my reading of the sources. SciPy warnings are kept and printed with the final residuals, not suppressed. Usage: python3 independent_inlet.py inlet_reference.json"""
+import json, math, os, sys, warnings
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy import integrate, optimize
@@ -50,7 +50,12 @@ def solve(name, c):
         e3 = {'request': i1-(val or 0), 'fixed': gen-(val or 0), 'bound': gen-need, 'bound on request': i1-need}[kind]
         if full: return inl, t, b, i1, gen, bound, q
         return [e1, e2, e3/10, (slope(b)-q) if law == 'ruled' else q-1, (b['LB']-LB)/c['r2']]
-    s = optimize.root(F, [.71, .525, .4, .65 if law == 'ruled' else 1, 1.2], tol=1e-11); assert max(map(abs, F(s.x))) < 1e-8, (name, s.message)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter('always'); s = optimize.root(F, [.71, .525, .4, .65 if law == 'ruled' else 1, 1.2], tol=1e-11)
+    res = F(s.x); assert max(map(abs, res)) < 1e-8, (name, s.message)
+    text = sorted({' '.join(str(w.message).split()) for w in caught}); inner = F(s.x, True)[1]['resid']
+    LOG[name] = (f'{name:9s} {s.nfev:4d} evaluations, success {s.success}; continuity {res[0]:+.1e}, area halves {res[1]:+.1e}, incidence target {res[2]:+.1e}, slope ratio {res[3]:+.1e}, '
+                 f'L_B/r2 {res[4]:+.1e}; exit angle and distortion factor {inner:.1e}; SciPy warnings {len(caught)}', text)
     inl, t, b, i1, gen, bound, q = F(s.x, True); th = throat_3d(b, int(c['Z']), NL=21); t['alpha2'] = math.atan(1/(.26+3*t['phi']))
     st = stage(c, t, vaneless(c, t, mixed_out(c, t, b['b2geo']), b['b2geo'])['P05'])
     return dict(i_req=i1, i_gen=gen, r1s=1e3*inl['r1s'], r1m=1e3*inl['r1m'], LB=1e3*t.get('LB', s.x[4]*c['r2']), BL=t['BL'], bound=bound, residual=math.cos(math.radians(gen-c['alpha1p']))-bound,
@@ -58,10 +63,14 @@ def solve(name, c):
 
 
 print('JetCat; mode 1 with 14 blades, M3 = final mode 3 designs. python = simultaneous solution, package = inletStudy; angles in deg, lengths in mm, margin in %')
-worst = {}
+worst = {}; LOG = {}
 for name, c in ref.items():
     p = solve(name, c); k = dict(c); k['r1s'] *= 1e3; k['r1m'] *= 1e3; k['LB'] *= 1e3; k['margin'] *= 100
     print(f'\n{name}: {RULE[name][0]}, {RULE[name][2]} sizing law, {int(c["Z"])} blades, {c["N"]:.1f} rpm')
     for q in p:
         e = p[q]-k[q]; worst[q] = max(worst.get(q, 0), abs(e)); print(f'  {q:9s} python {p[q]:12.6f}  package {k[q]:12.6f}  difference {e:+.2e}')
+print('\nFinal residuals of the simultaneous root find (relative; incidence in 10 deg), and of the inner fsolve for the blade exit angle and the distortion factor (limit 1e-10):')
+for l, _ in LOG.values(): print('  '+l)
+print('SciPy warning texts, as given (fsolve is asked for xtol = 1e-13, near rounding; the residuals above show what was reached):')
+for t in sorted({t for _, x in LOG.values() for t in x}) or ['none']: print('  '+t)
 print('\nlargest absolute difference: '+', '.join(f'{q} {v:.1e}' for q, v in worst.items()))

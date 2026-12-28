@@ -15,7 +15,7 @@ function solverVerification(section, outFile)
 %
 % JetCat duty only (0.9 kg/s, r2 = 63.5 mm, 287 K, 94 598 Pa). Every value
 % is computed by the package; nothing is fitted. Cases that did not converge
-% or break a rule are printed with their status and never ranked.
+% or break a rule are printed with their status; no ranking is made here.
 here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
 fid = 1;  if nargin > 1 && ~isempty(outFile), fid = fopen(outFile, 'w'); end
 ws = warning('off', 'all');

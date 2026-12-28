@@ -38,15 +38,34 @@ function S = sweep(paramPath, values, varargin)
 %   Status (designStatus.m)
 %     converged, evaluated, feasible, accepted   logical columns
 %     status        text label;  violations   cell of failed checks
-%     rankable      accepted, and resting on no hypothesis or experiment
+%     rankable      accepted, AND the efficiencies of this sweep may be
+%                   compared (S.comparison)
 %     eta_p_rank, eta_s_rank   stage efficiencies, NaN unless rankable.
 %                   Use these, and only these, to rank or optimise.
-%     exploratory, eta_p_exploratory   designs that pass the ordinary checks
-%                   but rest on a hypothesis or experiment. A separate,
-%                   labelled list: never merge it with eta_p_rank.
-%     restsOn       cell: the hypotheses and experiments of each point
-%     i1_requested, i1_generated [deg]   mean incidence asked for, and of
-%                   the blade that was generated
+%     exploratory   passes the ordinary checks but rests on a hypothesis, an
+%                   experiment, or an incidence of undeclared origin
+%     eta_p_exploratory, eta_s_exploratory   the same for exploratory points,
+%                   NaN if the comparison is not allowed. A separate list:
+%                   never merge it with eta_p_rank.
+%     comparison    struct from efficiencyComparison.m: allowed, reason. If
+%                   the incidence setting varies over the sweep, NO point has
+%                   a ranking value in either list, because the model has no
+%                   incidence loss. The raw efficiencies stay in eta_p_stage
+%                   and eta_s_stage. A sweep at one fixed incidence, zero or
+%                   not, is not affected.
+%     restsOn       cell: hypotheses, experiments, open questions of origin
+%     provenance    cell: incidence setting of each point, in words
+%     thickness     cell: basis of the blade thickness (never a production
+%                   choice)
+%   Incidence, throat and warnings
+%     i1_requested, i1_generated, i1h_*, i1s_* [deg]   mean, hub and shroud
+%                   incidence, requested and of the generated blade
+%     throat_ratio  A_th/A* (geometric);  capacity  C_r A_th/A* with the
+%                   sizing law;  capacity_generated  the same with the angles
+%                   of the generated surface;  capacity_valid  (1/0) range of
+%                   Aungier's correlation respected (throatRatios)
+%     BL            blade loading at the integer count;  Z  that count
+%     nWarn, warnNames   validity warnings, number and names (cell)
 %   Geometry and flow
 %     phi, mismatch [%], ZI, beta2 [deg], sigma, lambda, deHaller,
 %     b2geo [mm], bRc, rakeTE [deg], Cp, M1s_rel, throat_margin
@@ -75,11 +94,15 @@ num = {'eta_p_corr', 'eta_p_imp', 'eta_p_stage', 'eta_s_stage', ...
        'PR_target', 'PR_stage', 'PR_residual', 'eta_p_rank', 'eta_s_rank', ...
        'phi', 'mismatch', 'ZI', 'beta2', 'sigma', 'lambda', 'deHaller', ...
        'b2geo', 'bRc', 'rakeTE', 'Cp', 'M1s_rel', 'throat_margin', ...
-       'capacity', 'eta_p_exploratory', 'eta_s_exploratory', 'i1_requested', 'i1_generated'};
+       'capacity', 'eta_p_exploratory', 'eta_s_exploratory', 'i1_requested', 'i1_generated', ...
+       'i1h_requested', 'i1h_generated', 'i1s_requested', 'i1s_generated', 'throat_ratio', ...
+       'capacity_generated', 'capacity_valid', 'BL', 'Z', 'nWarn'};
 for q = 1:numel(num), S.(num{q}) = nan(n,1); end
 flags = {'converged', 'evaluated', 'feasible', 'accepted', 'exploratory', 'rankable'};
 for q = 1:numel(flags), S.(flags{q}) = false(n,1); end
 S.status = cell(n,1);  S.violations = cell(n,1);  S.restsOn = cell(n,1);
+S.provenance = repmat({''}, n, 1);  S.thickness = repmat({''}, n, 1);  S.warnNames = cell(n,1);
+settings = cell(n,1);
 
 for k = 1:n
     args = [base, {paramPath, values(k), ...
@@ -113,6 +136,15 @@ for k = 1:n
         if ~isempty(d.diffuser) && isfield(d.diffuser, 'Cp')
             S.Cp(k) = d.diffuser.Cp;
         end
+        S.BL(k) = d.bladeCount.BL;  S.Z(k) = d.outer.ZI_round;  S.nWarn(k) = d.envelope.nWarn;
+        S.warnNames{k} = {d.envelope.items(strcmp({d.envelope.items.status}, 'warn')).name};
+        le = d.checks.leadingEdge.station;
+        S.i1h_requested(k) = le(1).i_req*180/pi;  S.i1h_generated(k) = le(1).i_real*180/pi;
+        S.i1s_requested(k) = le(3).i_req*180/pi;  S.i1s_generated(k) = le(3).i_real*180/pi;
+        if ~isempty(d.throat)
+            t = d.checks.throatRatios;  S.throat_ratio(k) = t.geometric;
+            S.capacity_generated(k) = t.contractedGenerated;  S.capacity_valid(k) = t.validSizing && t.validGenerated;
+        end
         stat = designStatus(d);
     catch ME
         stat = designStatus([], ME);
@@ -120,11 +152,9 @@ for k = 1:n
     for q = 1:numel(flags), S.(flags{q})(k) = stat.(flags{q}); end
     S.status{k}     = stat.label;
     S.violations{k} = stat.violations;
-    S.eta_p_rank(k) = stat.eta_p_rank;
-    S.eta_s_rank(k) = stat.eta_s_rank;
-    S.eta_p_exploratory(k) = stat.eta_p_exploratory;
-    S.eta_s_exploratory(k) = stat.eta_s_exploratory;
-    S.restsOn{k}      = [stat.hypotheses, stat.experiments];
+    S.restsOn{k}      = [stat.hypotheses, stat.experiments, stat.undeclared];
+    S.thickness{k}    = stat.thickness;  settings{k} = stat.incidenceSetting;
+    if ~isempty(settings{k}), S.provenance{k} = settings{k}.text; end
     S.capacity(k)     = stat.capacity;
     S.i1_requested(k) = stat.i1_requested_deg;
     S.i1_generated(k) = stat.i1_generated_deg;
@@ -134,9 +164,18 @@ for k = 1:n
     end
 end
 
+% Ranking values: only if the whole sweep has one incidence setting.
+S.comparison = efficiencyComparison(settings, paramPath);
+S.rankable   = S.accepted & S.comparison.allowed;
+if S.comparison.allowed
+    S.eta_p_rank(S.rankable) = S.eta_p_stage(S.rankable);  S.eta_p_exploratory(S.exploratory) = S.eta_p_stage(S.exploratory);
+    S.eta_s_rank(S.rankable) = S.eta_s_stage(S.rankable);  S.eta_s_exploratory(S.exploratory) = S.eta_s_stage(S.exploratory);
+end
+
 if p.Results.Verbose
-    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted, %d exploratory (not ranked).\n', ...
+    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted, %d exploratory (separate list).\n', ...
             n, sum(S.converged), sum(S.feasible), sum(S.accepted), sum(S.exploratory));
+    fprintf('Efficiency: %s.\n', S.comparison.reason);
 end
 if p.Results.Plot
     plotSweep(S);
@@ -145,8 +184,8 @@ end
 
 % ======================================================================
 function plotSweep(S)
-% Filled circles: accepted. Red diamonds: exploratory (hypothesis or
-% experiment). Open: converged but neither. Unconverged
+% Filled circles: accepted (passes the checks; not 'better'). Red diamonds:
+% exploratory (hypothesis, experiment or undeclared origin). Open: converged but neither. Unconverged
 % and failed points are not drawn; they stay in the struct S.
 panels = { 'eta_p_stage', '\eta_p stage (computed)' ; ...
            'eta_p_corr',  '\eta_p target correlation, f(\phi)' ; ...
@@ -168,5 +207,6 @@ for k = 1:size(panels,1)
     end
     xlabel(S.param, 'Interpreter', 'none');
     ylabel(panels{k,2});
+    if k == 1 && ~S.comparison.allowed, title('not comparable: incidence varies, no incidence loss'); end
 end
 end

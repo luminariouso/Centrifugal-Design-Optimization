@@ -1,0 +1,70 @@
+# DRY RUN of docs/13 in a scratch copy, GNU Octave 8.4.0, 2026-12-28. NOT applied to the repository. No baseline written.
+# Changed in the copy of f68ab52: the five defaults of cfg.opts.source (arcLength, net, triangle, geometry, work).
+
+1) runTests, nothing else changed: stopped after 118 pass
+error: meanlineConfig: opts.source.camberLength = 'geometry' needs opts.compat.bladeCount = 'integer'.
+
+2) runTests, old forms named explicitly in the three historic comparisons: stopped after 127 pass
+error: cum(_,42): out of bound 41 (dimensions are 101x41)
+
+3) the same with meanStreamline.m of ffab1c5: ran through. pass 154, FAIL 3, skip 1
+  FAIL  DESIGN: flow passes geometric throat (margin > 0)
+  FAIL  DESIGN: flow passes geometric throat (margin > 0)
+  pass  [jetcat] corrections off == 2026-11-24 baseline
+  pass  [nasa] corrections off == 2026-11-24 baseline
+  pass  [jetcat] all compat legacy == 2026-12-05 package (1e-12)
+  pass  [nasa] all compat legacy == 2026-12-05 package (1e-12)
+  pass  [jetcat] legacy switches reproduce pre-2026-11-24 baseline
+  pass  [nasa] legacy switches reproduce pre-2026-11-24 baseline
+  FAIL  reference comparison
+--- reference comparison ---
+  FAIL  reference comparison
+        [jetcat] r1s CHANGED  0.04766241581 -> 0.04695192355  (-1.49%)
+        [jetcat] beta1h CHANGED  -0.7324048215 -> -0.7368984555  (-0.614%)
+        [jetcat] beta1s CHANGED  -1.218130572 -> -1.217898447  (+0.0191%)
+        [jetcat] ZI CHANGED  17 -> 14  (-17.6%)
+        [jetcat] beta2 CHANGED  -0.577597703 -> -0.506943394  (+12.2%)
+        [jetcat] sigma CHANGED  0.8740349662 -> 0.852591057  (-2.45%)
+        [jetcat] lambda CHANGED  1.089774304 -> 1.088458302  (-0.121%)
+        [jetcat] deHaller CHANGED  0.7386699398 -> 0.8413214023  (+13.9%)
+        [jetcat] b2geo CHANGED  0.006286171684 -> 0.005587915459  (-11.1%)
+        [jetcat] K CHANGED  0.1381210457 -> 0.1581616422  (+14.5%)
+        [jetcat] wrap_hub CHANGED  -1.558651667 -> -1.374973549  (+11.8%)
+        [jetcat] Cp CHANGED  0.5308256619 -> 0.5217464707  (-1.71%)
+        [jetcat] PR_stage CHANGED  4.339902696 -> 4.325398912  (-0.334%)
+        [jetcat] P02 CHANGED  465405.0689 -> 465862.0527  (+0.0982%)
+        [jetcat] eta_p_imp CHANGED  0.9050944628 -> 0.905651983  (+0.0616%)
+        [jetcat] eta_p_stage CHANGED  0.8338468333 -> 0.8319451768  (-0.228%)
+        [jetcat] A_th CHANGED  0.001852057837 -> 0.002382430711  (+28.6%)
+        [jetcat] margin_geo CHANGED  -0.3359868075 -> -0.1453328933  (+56.7%)
+        [jetcat] CrRatio CHANGED  0.5323153219 -> 0.8385070429  (+57.5%)
+        [nasa] r1s CHANGED  0.04673840467 -> 0.04576819555  (-2.08%)
+        [nasa] beta1h CHANGED  -0.7360829184 -> -0.7423481174  (-0.851%)
+        [nasa] beta1s CHANGED  -1.216387548 -> -1.216008613  (+0.0312%)
+        [nasa] ZI CHANGED  18 -> 14  (-22.2%)
+        [nasa] beta2 CHANGED  -0.590128408 -> -0.5084329172  (+13.8%)
+        [nasa] sigma CHANGED  0.8794753946 -> 0.8526521216  (-3.05%)
+        [nasa] lambda CHANGED  1.09020167 -> 1.089659479  (-0.0497%)
+        [nasa] deHaller CHANGED  0.7223986313 -> 0.829642817  (+14.8%)
+        [nasa] b2geo CHANGED  0.005111576486 -> 0.004496037851  (-12%)
+        [nasa] K CHANGED  0.1332946593 -> 0.1515692958  (+13.7%)
+        [nasa] wrap_hub CHANGED  -1.575433245 -> -1.397438542  (+11.3%)
+        [nasa] Cp CHANGED  0.4926141052 -> 0.48063179  (-2.43%)
+        [nasa] PR_stage CHANGED  5.742154405 -> 5.704440044  (-0.657%)
+        [nasa] P02 CHANGED  648317.4137 -> 649073.9112  (+0.117%)
+        [nasa] eta_p_imp CHANGED  0.9014567233 -> 0.9020029066  (+0.0606%)
+        [nasa] eta_p_stage CHANGED  0.8186008487 -> 0.8155145787  (-0.377%)
+        [nasa] A_th CHANGED  0.001642673435 -> 0.002206540355  (+34.3%)
+        [nasa] margin_geo CHANGED  -0.3712054608 -> -0.1598740623  (+56.9%)
+        [nasa] CrRatio CHANGED  0.4525226958 -> 0.819495536  (+81.1%)
+
+=== FAILURES ABOVE ===
+
+4) testSourceForms: pass 38, FAIL 1
+  FAIL  every source option is off by default
+
+5) testInletChecks('Integration', false) of f68ab52: pass 81, FAIL 1
+=== INLET, STATUS AND BASELINE TESTS ===
+  FAIL  incomplete, misspelt or conflicting experiment settings are rejected
+  skip  runs of the other suites on damaged copies (Integration = false)
+=== FAILURES ABOVE ===

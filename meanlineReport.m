@@ -220,6 +220,13 @@ if has(sec,'throat') && isfield(design,'throat') && ~isempty(design.throat)
     fprintf('Choke, Aungier  : x = %.3f, Cr = %.4f, CrRatio = Cr*A_th/A* = %.3f  %s\n', ...
             th.x_contraction, th.Cr, th.CrRatio, ...
             ternary(th.aungierOK, '(>= 1.1, eqs 5-31/5-32)', '<- below 1.1: choking loss active (5-32)'));
+    if isfield(design.checks, 'throatRatios')
+        t = design.checks.throatRatios;
+        fprintf(['Throat ratios   : geometric A_th/A* %.4f | contracted, sizing angles %.4f%s | contracted, generated surface %.4f%s\n' ...
+                 '                  1 = sonic in that model, 1.1 = onset of Aungier''s choking loss. Acceptance uses: %s\n'], ...
+                t.geometric, t.contractedSizing, ternary(t.validSizing, '', ' (outside the valid range)'), ...
+                t.contractedGenerated, ternary(t.validGenerated, '', ' (outside the valid range)'), t.governs);
+    end
     if isfinite(th.Wth)
         fprintf('Inducer stall  : W1s/Wth = %.3f  %s (Aungier 5-29, limit 1.75)\n', th.W1s_Wth, ...
                 ternary(th.stall, '<- STALL INDICATED', 'ok'));
@@ -236,6 +243,11 @@ if has(sec,'checks') && isfield(design,'checks') && isfield(design.checks,'leadi
     fprintf('Formulation    : %s\n', strjoin(on, ', '));
     fprintf('Incidence      : requested / of the generated blade [deg]  hub %+.2f / %+.2f   mean %+.2f / %+.2f   shroud %+.2f / %+.2f\n', ...
             [[le.station.i_req]; [le.station.i_real]]*deg);
+    t = incidenceTerms(design.inlet, le.station(2).r);
+    fprintf('                 requested mean = endwall term %+.4f + flow-angle term %+.4f; generated = requested %+.4f (surface tangent)\n', ...
+            t.endwall*deg, t.flow*deg, le.gap_mean*deg);
+    fprintf('Incidence set  : %s\n', design.provenance.incidence.text);
+    fprintf('Thickness basis: %s\n', design.provenance.thickness);
     fprintf('LE thickness   : blade at the hub %.3f / %.3f, at the shroud %.3f / %.3f mm (inlet sizing / blade)  %s\n', 1e3*[le.metal.t_hub, le.metal.t_shr], ...
             ternary(le.metal.consistent, 'equal', '<- DIFFERENT'));
     fprintf('Blade length   : %.2f mm used in the blade loading, %.2f mm on the generated blade (Schiff App. C)%s\n', ...
@@ -256,7 +268,7 @@ if has(sec,'checks') && isfield(design,'checks') && isfield(design.checks,'leadi
                 ternary(ck.attainable, '', '   unattainable: a sine cannot exceed 1'));
     end
     fprintf('  The requested angle is an input%s; the generated one is the tangent of the built surface.\n', ...
-            ternary(strcmp(src.incidenceLimit, 'off'), '', ', here raised to the HYPOTHETICAL bound'));
+            ternary(strcmp(src.incidenceLimit, 'off'), '', ', here raised to the HYPOTHETICAL bound (D7)'));
     for q = 1:numel(design.notices), fprintf('  NOTICE: %s\n', design.notices{q}); end
     lt = design.lossTrace;
     if ~isempty(lt)
@@ -418,7 +430,10 @@ if has(sec,'accept') && isfield(design,'accept')
     fprintf('  mean incidence       requested %+.2f, generated blade %+.2f deg\n', sts.i1_requested_deg, sts.i1_generated_deg);
     for q = 1:numel(sts.hypotheses),  fprintf('  HYPOTHESIS           %s\n', sts.hypotheses{q});  end
     for q = 1:numel(sts.experiments), fprintf('  EXPERIMENT           %s\n', sts.experiments{q}); end
-    fprintf('  eligible for ranking %s\n', ternary(sts.rankable, 'yes', 'no'));
+    for q = 1:numel(sts.undeclared),  fprintf('  NOT DECLARED         %s\n', sts.undeclared{q});  end
+    fprintf('  incidence setting    %s\n', design.provenance.incidence.text);
+    fprintf('  blade thickness      %s\n', design.provenance.thickness);
+    fprintf('  eligible for ranking %s (%s)\n', ternary(sts.rankable, 'yes', 'no'), sts.rankNote);
     for k = 1:numel(A.items)
         it = A.items(k);
         fprintf('  %-4s %-56s %12.6g  %-22s %s\n', ternary(it.ok, ternary(strcmp(it.kind, 'hypothesis'), 'met', 'ok'), ...

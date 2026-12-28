@@ -10,11 +10,18 @@ function [i1h,i1s,beta1h,beta1s] = endwallIncidence(alpha1p_h,alpha1p_s,alpha1p_
 % ======================= TWO CORRECTIONS vs. THE PRIOR CODE ==============
 % (1) INCIDENCE RATIO.  The previous implementation used i1s = 4*i1h while
 %     keeping the denominator (1 - 0.75*f).  Those are mutually exclusive.
-%     With a linear blade-angle law the incidence is also linear in the
-%     span fraction f, i1(f) = i1h*[1 + f*(k-1)] with k = i1s/i1h, so the
-%     denominator is
+%     DERIVATION (corrected 2026-12-28; the calculation below was right
+%     and is unchanged). From i = beta - alpha', Schiff (2.20), and the
+%     linear blade-angle law (3.54), with k = i1s/i1h:
+%         i(f) = i1h*[1 + f*(k-1)]
+%                + (1-f)*alpha'_h + f*alpha'_s - alpha'(f)
+%     The incidence is NOT linear in f, because the relative flow angle is
+%     not: the second line is the flow-angle term, which the earlier text of
+%     this header left out. The numerator below contains it, evaluated at
+%     the mean radius. The coefficient of i1h is the denominator
 %         den = 1 + f*(k-1)
-%     which equals (1 - 0.75*f) if and only if k = 0.25.  Aungier states
+%     which equals (1 - 0.75*f) if and only if k = 0.25. incidenceTerms.m
+%     evaluates both terms at any radius.  Aungier states
 %     the shroud incidence is 25% of the hub incidence, so k = 0.25 is
 %     both the source-correct value AND the one consistent with the
 %     printed denominator.  Verified numerically: with k = 4 the

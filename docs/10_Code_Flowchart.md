@@ -131,7 +131,12 @@ flowchart TD
   D -->|no| I["converged, physically infeasible"]
   D -->|yes| G{"all gate items pass?"}
   G -->|no| J["feasible, rejected by constraints"]
-  G -->|yes| K["accepted: ranking values set"]
+  G -->|yes| H{"hypothesis, experiment or undeclared origin?"}
+  H -->|yes| X["exploratory: own list"]
+  H -->|no| K["accepted"]
+  K --> R{"same incidence setting as the others?"}
+  R -->|yes| V["rankable: ranking values set"]
+  R -->|no| W["not comparable: raw values only"]
 ```
 
 ## 7. Files
@@ -141,7 +146,7 @@ flowchart TD
 | Input | `runMeanline`, `meanlineConfig`, `gasProperties` |
 | Selection | `designPoint`, `stageTargetEta` |
 | Solve | `meanlineSolve`, `impellerChain`, `aungierHead`, `polytropic`, `thermoCalc`, `sizeCorrection` |
-| Inlet and tip | `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop` |
+| Inlet and tip | `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `incidenceTerms`, `incidenceSetting`, `efficiencyComparison`, `impellerOuterLoop` |
 | Geometry | `impellerGeometry`, `clampedSpline3`, `bladeThickness`, `bladeSurface` |
 | Throat | `impellerThroat`, `throatGeometry` |
 | Diffusers | `impellerTipTransition`, `vanelessDiffuser`, `exitSystem`, `vanedDiffuser`, `radialAxialBend`, `deswirlCascade`, `flowState` |
