@@ -61,6 +61,10 @@ cfg.opts.inlet.ZI_guess         = 15;
 cfg.opts.inlet.tB1              = NaN;      % NaN -> 0.02*r2, module default
 cfg.opts.inlet.alpha1p_bar_deg  = 60;
 cfg.opts.inlet.i1_bar_deg       = 0;
+cfg.opts.inlet.i1_basis         = '';       % where a manual incidence came from, in words. Text such
+                                            % as 'D7 bound, frozen target' makes the design
+                                            % exploratory (never ranked). 'independent' declares that
+                                            % it was not taken from the D7 hypothesis (meanlineSolve).
 cfg.opts.inlet.r1s0_r2          = 0.55;
 cfg.opts.inlet.Nslice           = 40;
 cfg.opts.inlet.Relax            = 0.7;
@@ -256,6 +260,24 @@ cfg.opts.source.exitW2          = 'alongBlade';
 cfg.opts.source.camberLength    = 'fixedRatio';
 cfg.opts.source.tipDistortion   = 'area';
 cfg.opts.source.incidenceLimit  = 'off';
+
+% ---------------- inlet experiment (docs/12, section 3) -----------------
+% Derivations of this project, NOT published methods, off by default. A
+% design that uses them is exploratory and is never ranked. They need
+% opts.source.camberLength = 'geometry' (the geometry is in the loop).
+%   inletAngleLaw   'linear' (Schiff 3.54) | 'generated': size the inlet with
+%                   the angles the straight-line blade really has, so that
+%                   continuity and the equal-area mean radius hold for it
+%   generatedTarget 'off' | 'prescribed' | 'D7bound': solve the requested
+%                   incidence so that the GENERATED mean incidence equals
+%                     prescribed  generatedIncidence_deg (a fixed number)
+%                     D7bound     the hypothetical bound, recomputed at the
+%                                 flow state of every pass (HYPOTHESIS)
+%   maxPass         passes of the coupled loop per blade count
+cfg.opts.experiment.inletAngleLaw          = 'linear';
+cfg.opts.experiment.generatedTarget        = 'off';
+cfg.opts.experiment.generatedIncidence_deg = NaN;
+cfg.opts.experiment.maxPass                = 40;
 
 % ---------------- acceptance gate (ER-06, ER-10, ER-19; REQ-034) --------
 % meanlineSolve evaluates every limit on the FINAL state and records the
@@ -666,6 +688,26 @@ if ~any(strcmpi(chkC.selector, {'consistent','legacy'}))
 end
 if ~any(strcmpi(chkC.diffuserInlet, {'mixedOut','massAngMom','legacy'}))
     error('meanlineConfig: opts.compat.diffuserInlet must be ''mixedOut'', ''massAngMom'' or ''legacy''.');
+end
+ex = cfg.opts.experiment;
+if ~any(strcmpi(ex.inletAngleLaw, {'linear','generated'})) || ...
+        ~any(strcmpi(ex.generatedTarget, {'off','prescribed','D7bound'})) || ~(ex.maxPass >= 1)
+    error(['meanlineConfig: opts.experiment.inletAngleLaw must be ''linear'' or ''generated'', ' ...
+           'generatedTarget ''off'', ''prescribed'' or ''D7bound'', maxPass >= 1.']);
+end
+if strcmpi(ex.generatedTarget, 'prescribed') ~= isfinite(ex.generatedIncidence_deg)
+    error('meanlineConfig: opts.experiment.generatedIncidence_deg belongs to generatedTarget = ''prescribed'', and only to it.');
+end
+if ~(strcmpi(ex.inletAngleLaw, 'linear') && strcmpi(ex.generatedTarget, 'off'))
+    if ~strcmpi(cfg.opts.source.camberLength, 'geometry')
+        error('meanlineConfig: opts.experiment needs opts.source.camberLength = ''geometry''.');
+    end
+    if ~strcmpi(cfg.opts.source.incidenceLimit, 'off')
+        error('meanlineConfig: opts.experiment and opts.source.incidenceLimit both set the incidence; use one.');
+    end
+end
+if ~ischar(cfg.opts.inlet.i1_basis)
+    error('meanlineConfig: opts.inlet.i1_basis must be text.');
 end
 src = cfg.opts.source;
 allowed = {'shroudStations', {'rotatedX','arcLength'}; 'midArea', {'gross','net'}; ...

@@ -38,8 +38,15 @@ function S = sweep(paramPath, values, varargin)
 %   Status (designStatus.m)
 %     converged, evaluated, feasible, accepted   logical columns
 %     status        text label;  violations   cell of failed checks
-%     eta_p_rank, eta_s_rank   stage efficiencies, NaN unless accepted.
+%     rankable      accepted, and resting on no hypothesis or experiment
+%     eta_p_rank, eta_s_rank   stage efficiencies, NaN unless rankable.
 %                   Use these, and only these, to rank or optimise.
+%     exploratory, eta_p_exploratory   designs that pass the ordinary checks
+%                   but rest on a hypothesis or experiment. A separate,
+%                   labelled list: never merge it with eta_p_rank.
+%     restsOn       cell: the hypotheses and experiments of each point
+%     i1_requested, i1_generated [deg]   mean incidence asked for, and of
+%                   the blade that was generated
 %   Geometry and flow
 %     phi, mismatch [%], ZI, beta2 [deg], sigma, lambda, deHaller,
 %     b2geo [mm], bRc, rakeTE [deg], Cp, M1s_rel, throat_margin
@@ -67,11 +74,12 @@ S.values = values(:);
 num = {'eta_p_corr', 'eta_p_imp', 'eta_p_stage', 'eta_s_stage', ...
        'PR_target', 'PR_stage', 'PR_residual', 'eta_p_rank', 'eta_s_rank', ...
        'phi', 'mismatch', 'ZI', 'beta2', 'sigma', 'lambda', 'deHaller', ...
-       'b2geo', 'bRc', 'rakeTE', 'Cp', 'M1s_rel', 'throat_margin'};
+       'b2geo', 'bRc', 'rakeTE', 'Cp', 'M1s_rel', 'throat_margin', ...
+       'capacity', 'eta_p_exploratory', 'eta_s_exploratory', 'i1_requested', 'i1_generated'};
 for q = 1:numel(num), S.(num{q}) = nan(n,1); end
-flags = {'converged', 'evaluated', 'feasible', 'accepted'};
+flags = {'converged', 'evaluated', 'feasible', 'accepted', 'exploratory', 'rankable'};
 for q = 1:numel(flags), S.(flags{q}) = false(n,1); end
-S.status = cell(n,1);  S.violations = cell(n,1);
+S.status = cell(n,1);  S.violations = cell(n,1);  S.restsOn = cell(n,1);
 
 for k = 1:n
     args = [base, {paramPath, values(k), ...
@@ -114,6 +122,12 @@ for k = 1:n
     S.violations{k} = stat.violations;
     S.eta_p_rank(k) = stat.eta_p_rank;
     S.eta_s_rank(k) = stat.eta_s_rank;
+    S.eta_p_exploratory(k) = stat.eta_p_exploratory;
+    S.eta_s_exploratory(k) = stat.eta_s_exploratory;
+    S.restsOn{k}      = [stat.hypotheses, stat.experiments];
+    S.capacity(k)     = stat.capacity;
+    S.i1_requested(k) = stat.i1_requested_deg;
+    S.i1_generated(k) = stat.i1_generated_deg;
 
     if p.Results.Verbose
         fprintf('%-28s = %-12.6g  %s\n', paramPath, values(k), S.status{k});
@@ -121,8 +135,8 @@ for k = 1:n
 end
 
 if p.Results.Verbose
-    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted.\n', ...
-            n, sum(S.converged), sum(S.feasible), sum(S.accepted));
+    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted, %d exploratory (not ranked).\n', ...
+            n, sum(S.converged), sum(S.feasible), sum(S.accepted), sum(S.exploratory));
 end
 if p.Results.Plot
     plotSweep(S);
@@ -131,7 +145,8 @@ end
 
 % ======================================================================
 function plotSweep(S)
-% Filled markers: accepted. Open: converged but not accepted. Unconverged
+% Filled circles: accepted. Red diamonds: exploratory (hypothesis or
+% experiment). Open: converged but neither. Unconverged
 % and failed points are not drawn; they stay in the struct S.
 panels = { 'eta_p_stage', '\eta_p stage (computed)' ; ...
            'eta_p_corr',  '\eta_p target correlation, f(\phi)' ; ...
@@ -147,6 +162,7 @@ for k = 1:size(panels,1)
     ya = y;  ya(~S.accepted) = NaN;
     plot(S.values, y, 'bo-', 'LineWidth', 1.3);  hold on;
     plot(S.values, ya, 'bo', 'MarkerFaceColor', 'b');  grid on;
+    ye = y;  ye(~S.exploratory) = NaN;  plot(S.values, ye, 'rd', 'MarkerSize', 8);
     if any(strcmp(panels{k,1}, {'throat_margin', 'PR_residual'}))
         plot([min(S.values) max(S.values)], [0 0], 'k--');
     end

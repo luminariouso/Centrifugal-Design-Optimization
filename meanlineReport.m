@@ -31,7 +31,8 @@ if p.Results.Compact
         fprintf('  Cp=%.3f  PR_imp=%.3f  PR_stage=%.3f  eta_p,stage=%.4f', design.diffuser.Cp, ...
                 design.stage.PR_imp, design.stage.PR_stage, design.stage.eta_p_stage);
     end
-    fprintf('  [%s]\n', ternary(design.converged.all, 'converged', 'NOT CONVERGED'));
+    sts = designStatus(design);
+    fprintf('  [%s]\n', sts.label);
     return;
 end
 
@@ -229,13 +230,13 @@ end
 
 if has(sec,'checks') && isfield(design,'checks') && isfield(design.checks,'leadingEdge')
     k = design.checks;  le = k.leadingEdge;  L = k.incidenceLimit;
-    fprintf('\n--- SOLVER CHECKS (docs/11) ---\n');
+    fprintf('\n--- SOLVER CHECKS (docs/11, docs/12) ---\n');
     src = cfg.opts.source;  fn = fieldnames(src);  on = {};
     for q = 1:numel(fn), on{end+1} = [fn{q} '=' src.(fn{q})]; end                  %#ok<AGROW>
     fprintf('Formulation    : %s\n', strjoin(on, ', '));
     fprintf('Incidence      : requested / of the generated blade [deg]  hub %+.2f / %+.2f   mean %+.2f / %+.2f   shroud %+.2f / %+.2f\n', ...
             [[le.station.i_req]; [le.station.i_real]]*deg);
-    fprintf('LE metal       : hub %.3f / %.3f, casing %.3f / %.3f mm (inlet sizing / blade)  %s\n', 1e3*[le.metal.t_hub, le.metal.t_shr], ...
+    fprintf('LE thickness   : blade at the hub %.3f / %.3f, at the shroud %.3f / %.3f mm (inlet sizing / blade)  %s\n', 1e3*[le.metal.t_hub, le.metal.t_shr], ...
             ternary(le.metal.consistent, 'equal', '<- DIFFERENT'));
     fprintf('Blade length   : %.2f mm used in the blade loading, %.2f mm on the generated blade (Schiff App. C)%s\n', ...
             1e3*o.LB, 1e3*k.camber.LB, ternary(abs(k.camber.LB/o.LB - 1) > 0.01, '  <- DIFFERENT', ''));
@@ -246,11 +247,17 @@ if has(sec,'checks') && isfield(design,'checks') && isfield(design.checks,'leadi
                     cd(q).BL, ternary(cd(q).BLok, '', '  above BLmax'), ternary(cd(q).selected, '  <- selected', ''));
         end
     end
-    fprintf('Incidence limit: Aungier (1995) eq (12) as printed needs sin(beta1) >= %.3f%s\n', L.printed.bound, ...
-            ternary(L.printed.attainable, '', '  <- UNATTAINABLE (above 1), not applied'));
-    if ~strcmp(src.incidenceLimit, 'off')
-        fprintf('                 HYPOTHESIS ACTIVE: meridional reading, i1 = %+.2f deg\n', L.meridional.i1_required*deg);
+    fprintf('Aungier (1995) eq (12), sin(beta1 from tangent) >= right side, inlet mean radius (r = %.3f mm), for information:\n', 1e3*le.station(2).r);
+    fprintf('  %-30s %10s %10s %10s %6s %10s %10s %6s\n', 'reading', 'right side', 'requested', 'residual', 'met', 'generated', 'residual', 'met');
+    for q = 1:numel(L.check)
+        ck = L.check(q);
+        fprintf('  %-30s %10.4f %10.4f %+10.1e %6s %10.4f %+10.1e %6s%s\n', ck.name, ck.rhs, ck.lhsRequested, ck.residualRequested, ...
+                ternary(ck.passRequested, 'yes', 'no'), ck.lhsGenerated, ck.residualGenerated, ternary(ck.passGenerated, 'yes', 'no'), ...
+                ternary(ck.attainable, '', '   unattainable: a sine cannot exceed 1'));
     end
+    fprintf('  The requested angle is an input%s; the generated one is the tangent of the built surface.\n', ...
+            ternary(strcmp(src.incidenceLimit, 'off'), '', ', here raised to the HYPOTHETICAL bound'));
+    for q = 1:numel(design.notices), fprintf('  NOTICE: %s\n', design.notices{q}); end
     lt = design.lossTrace;
     if ~isempty(lt)
         fprintf('Loss trace     : points of eta_p\n');
@@ -403,14 +410,25 @@ end
 
 if has(sec,'accept') && isfield(design,'accept')
     A = design.accept;
-    fprintf('\n--- ACCEPTANCE GATE (final state) : %s ---\n', ternary(A.ok, 'ACCEPTED', 'REJECTED'));
+    sts = designStatus(design);
+    fprintf('\n--- ACCEPTANCE GATE (final state) : %s ---\n', ternary(~A.ok, 'REJECTED', ternary(sts.exploratory, 'EXPLORATORY, NOT ACCEPTED', 'ACCEPTED')));
+    fprintf('  status               %s\n', sts.label);
+    fprintf('  converged            %s\n', ternary(sts.converged, 'yes', 'no'));
+    fprintf('  geometric margin     %+.2f %%   (with the contraction, C_r A_th/A* = %.3f)\n', 100*sts.margin_geo, sts.capacity);
+    fprintf('  mean incidence       requested %+.2f, generated blade %+.2f deg\n', sts.i1_requested_deg, sts.i1_generated_deg);
+    for q = 1:numel(sts.hypotheses),  fprintf('  HYPOTHESIS           %s\n', sts.hypotheses{q});  end
+    for q = 1:numel(sts.experiments), fprintf('  EXPERIMENT           %s\n', sts.experiments{q}); end
+    fprintf('  eligible for ranking %s\n', ternary(sts.rankable, 'yes', 'no'));
     for k = 1:numel(A.items)
         it = A.items(k);
-        fprintf('  %-4s %-56s %12.6g  %-22s %s\n', ternary(it.ok, 'ok', 'FAIL'), it.name, ...
+        fprintf('  %-4s %-56s %12.6g  %-22s %s\n', ternary(it.ok, ternary(strcmp(it.kind, 'hypothesis'), 'met', 'ok'), ...
+                ternary(strcmp(it.kind, 'hypothesis'), 'miss', 'FAIL')), it.name, ...
                 it.value, it.limit, it.source);
     end
     if isfield(design, 'exportRejected') && design.exportRejected
         fprintf('  -> files written to %s (REJECTED), not to the accepted export folder\n', design.exportDir);
+    elseif isfield(design, 'exportExploratory') && design.exportExploratory
+        fprintf('  -> files written to %s (EXPLORATORY), not to the accepted export folder\n', design.exportDir);
     elseif isfield(design, 'exportSuppressed') && design.exportSuppressed
         fprintf('  -> no files written (opts.accept.onFail = ''none'')\n');
     end

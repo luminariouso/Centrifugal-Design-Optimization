@@ -1,0 +1,220 @@
+function inletStudy(section, outFile)
+% INLETSTUDY  Studies behind docs/12: requested against generated incidence.
+%
+%   inletStudy('reproduce')   Aungier (1995) eq (12), both sides, both readings
+%   inletStudy('imposed')     D7 off, prescribed incidence: imposed and generated angles
+%   inletStudy('continuity')  discretisation error apart from the angle law
+%   inletStudy('target')      fixed against updated target, traces, failures
+%   inletStudy('blind')       margin and efficiency over the requested incidence
+%   inletStudy('mode1')       all cases, 80 000 rpm, selected count, 13 and 14
+%   inletStudy('mode3a'), inletStudy('mode3b')   the same, full search to PR 3.600
+%   inletStudy('fine1'), inletStudy('fine3')     finer grids, mode 1 and mode 3
+%   inletStudy('warnings')    validity warnings of the main cases, by name
+%   inletStudy(section, 'results/xx.txt')        write to a file
+%
+% JetCat duty: 0.9 kg/s, 287 K, 94 598 Pa, r2 = 63.5 mm. D1 to D4 on in every
+% case. D5 mixedOut and k = 0.010 throughout. Nothing is fitted.
+%
+% CASES (letters used in docs/12)
+%   A  D7 off, requested mean incidence 0, inlet sized by Schiff (3.54)
+%   B  generated mean incidence 0,  inlet sized by Schiff (3.54)     EXPERIMENT
+%   C  generated mean incidence 0,  inlet sized with generated angles EXPERIMENT
+%   H  D7 on the requested angle (docs/11)                           HYPOTHESIS
+%   F  generated incidence = the value H requested, held fixed       HYPOTHESIS
+%   U  generated incidence on the bound of the final state, (3.54)   HYPOTHESIS
+%   V  the same, inlet sized with the generated angles               HYPOTHESIS
+here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
+fid = 1;  if nargin > 1 && ~isempty(outFile), fid = fopen(outFile, 'w'); end
+ws = warning('off', 'all');  deg = pi/180;
+fprintf(fid, 'inletStudy(''%s'')\n', section);
+switch section
+case 'reproduce'
+    fprintf(fid, ['Aungier (1995) eq (12): sin(beta1 from tangent) = cos(beta1 from meridional) >= right side\n' ...
+                  'station: inlet mean radius; flow state of the converged inlet; D1-D4 + D6, 14 blades\n\n']);
+    L = {'mode 1, D7 on', 1, {'D6', 'D7'}; 'mode 1, D7 off', 1, {'D6'}; 'mode 3, D7 on', 3, {'D6', 'D7'}; 'mode 3, D7 off', 3, {'D6'}};
+    fprintf(fid, '%-16s %-30s %9s | %9s %9s %12s %5s | %9s %9s %12s %5s | %8s\n', 'case', 'reading', 'right', 'i req', 'left', 'residual', 'met', 'i gen', 'left', 'residual', 'met', 'margin');
+    for q = 1:size(L, 1)
+        d = solve(L{q,2}, L{q,3}, {'opts.outer.Zforce', 14});  le = d.checks.leadingEdge.station(2);
+        for ck = d.checks.incidenceLimit.check
+            fprintf(fid, '%-16s %-30s %9.5f | %+9.4f %9.5f %+12.3e %5s | %+9.4f %9.5f %+12.5f %5s | %+7.3f%%%s\n', L{q,1}, ck.name, ck.rhs, le.i_req/deg, ck.lhsRequested, ...
+                    ck.residualRequested, yn(ck.passRequested), le.i_real/deg, ck.lhsGenerated, ck.residualGenerated, yn(ck.passGenerated), 100*d.throat.margin_geo, ...
+                    pick(ck.attainable, '', '  right side above 1: unattainable'));
+        end
+        if q == 1 || q == 3, room(fid, d); end
+    end
+case 'imposed'
+    fprintf(fid, 'D7 off. Requested mean incidence prescribed; imposed = Schiff (3.54), generated = tangent of the built surface. Angles from meridional [deg].\n');
+    fprintf(fid, 'q = (ds/dzeta)shroud/(ds/dzeta)hub at the leading edge. 14 blades.\n\n');
+    for g = 1:2
+        x = pick(g == 1, {}, {'D6'});
+        for i = [0 2 4 6 8]
+            d = solve(1, x, {'opts.outer.Zforce', 14, 'opts.inlet.i1_bar_deg', i});  le = d.checks.leadingEdge;  in = d.inlet;
+            fprintf(fid, '%s, i = %+g\n', pick(g == 1, 'D1-D4', 'D1-D4 + D6'), i);
+            fprintf(fid, '  %-7s %8s %9s | %9s %9s | %9s %9s %9s\n', 'station', 'r [mm]', 'flow', 'imposed', 'generated', 'i imposed', 'i gener.', 'gap');
+            for k = 1:3
+                t = le.station(k);
+                fprintf(fid, '  %-7s %8.3f %9.3f | %9.3f %9.3f | %+9.3f %+9.3f %+9.3f\n', t.name, 1e3*t.r, t.alpha1p/deg, t.beta_req/deg, t.beta_real/deg, t.i_req/deg, t.i_real/deg, (t.i_real - t.i_req)/deg);
+            end
+            f = (in.r1m - in.r1h)/(in.r1s - in.r1h);  bl = in.beta1h + f*(in.beta1s - in.beta1h);
+            eq = atan((1-f)*tan(in.beta1h) + f*tan(in.beta1s));
+            fprintf(fid, '  gap at the mean: tangents instead of angles %+.3f, unequal length per station %+.3f, finite difference %+.3f deg;  ds/dzeta hub %.2f, shroud %.2f mm, q %.4f;  i1s/i1h %.4f\n', ...
+                    (eq - bl)/deg, (le.station(2).formula - eq)/deg, (le.station(2).beta_real - le.station(2).formula)/deg, 1e3*le.sPrime, le.sPrime(2)/le.sPrime(1), in.i1s/in.i1h);
+            cont(fid, d);  fprintf(fid, '\n');
+        end
+    end
+case 'continuity'
+    fprintf(fid, ['rho1 Cm1 A/m - 1 at the flow state of the inlet design, in percent, split into\n' ...
+                  '  discretisation: the angle law of the sizing integrated with 400 midpoints, against the slice march\n' ...
+                  '  angle law:      generated surface angles in place of that law\n\n']);
+    fprintf(fid, '%-34s %6s %6s | %10s %10s %10s | %10s %10s %10s | %9s\n', 'case, mode 1, 14 blades', 'slices', 'points', 'discret.', 'angle law', 'total', 'r1m', 'halves law', 'halves gen', 'margin');
+    G = {40, 101; 160, 101; 640, 101; 40, 401; 640, 401};
+    T = {'A  D7 off, i req 0', {'D6'}, {}; 'H  D7 on the requested angle', {'D6', 'D7'}, {}; 'C  gen. 0, gen. sizing', {'D6'}, exper('prescribed', 0, 'generated')};
+    for q = 1:size(T, 1)
+        for k = 1:size(G, 1)
+            d = solve(1, T{q,2}, [{'opts.outer.Zforce', 14, 'opts.inlet.Nslice', G{k,1}, 'opts.geom.Npts', G{k,2}}, T{q,3}]);
+            c = d.checks.leadingEdge.continuity;  m = d.checks.leadingEdge.metal;
+            fprintf(fid, '%-34s %6d %6d | %+10.4f %+10.4f %+10.4f | %10.4f %10.4f %10.4f | %+8.3f%%\n', T{q,1}, G{k,1}, G{k,2}, 100*[c.discretisation, c.angleLaw, c.total], ...
+                    1e3*[c.r1m, c.r1m_size, c.r1m_real], 100*d.throat.margin_geo);
+            if k == 1, fprintf(fid, '%-34s net area needed %.1f, by the sizing law %.1f, generated %.1f mm2\n', '', 1e6*[m.A_need, m.A_need*(1 + c.discretisation), m.A_real]); end
+        end
+    end
+case 'target'
+    h = solve(1, {'D6', 'D7'}, {'opts.outer.Zforce', 14});  i0 = h.inlet.i1_bar_deg;
+    fprintf(fid, 'Mode 1, D1-D4 + D6, 14 blades. H requests %.4f deg; that number is the FIXED target of F.\n', i0);
+    T = {'F  fixed target, (3.54)', [exper('prescribed', i0, 'linear'), basis()]; 'U  updated target, (3.54)', exper('D7bound', NaN, 'linear'); 'V  updated target, gen. sizing', exper('D7bound', NaN, 'generated')};
+    fprintf(fid, '%-32s %9s %9s %9s %9s %12s %9s\n', 'case', 'i req', 'i gen', 'target', 'bound', 'gen. resid.', 'margin');
+    ck = h.checks.incidenceLimit.check(2);  le = h.checks.leadingEdge.station(2);
+    fprintf(fid, '%-32s %+9.4f %+9.4f %9s %9.5f %+12.2e %+8.3f%%\n', 'H  D7 on the requested angle', le.i_req/deg, le.i_real/deg, '-', ck.rhs, ck.residualGenerated, 100*h.throat.margin_geo);
+    D = {};
+    for q = 1:3
+        d = solve(1, {'D6'}, [{'opts.outer.Zforce', 14}, T{q,2}]);  D{q} = d;                                    %#ok<AGROW>
+        ck = d.checks.incidenceLimit.check(2);  le = d.checks.leadingEdge.station(2);
+        fprintf(fid, '%-32s %+9.4f %+9.4f %+9.4f %9.5f %+12.2e %+8.3f%%\n', T{q,1}, le.i_req/deg, le.i_real/deg, d.inlet.experiment.target_deg, ck.rhs, ck.residualGenerated, 100*d.throat.margin_geo);
+    end
+    fprintf(fid, '\nConvergence of V (tolerances: 1e-9 m, 1e-10 rad, 1e-9)\n%5s %12s %10s %12s %12s %12s\n', 'pass', 'i req [deg]', 'q', 'res L_B [m]', 'res i [rad]', 'res q');
+    t = D{3}.inlet.experiment.trace;
+    for k = 1:size(t, 1), fprintf(fid, '%5d %12.6f %10.6f %+12.2e %+12.2e %+12.2e\n', k, t(k,:)); end
+    fprintf(fid, '\nFailures, on purpose\n');
+    T = {'3 passes only', [exper('D7bound', NaN, 'generated'), {'opts.experiment.maxPass', 3}]; 'generated incidence 26 deg', exper('prescribed', 26, 'linear'); ...
+         'inlet flow angle 40 deg', [exper('D7bound', NaN, 'linear'), {'opts.inlet.alpha1p_bar_deg', 40}]};
+    for q = 1:3
+        d = solve(1, {'D6'}, [{'opts.outer.Zforce', 14}, T{q,2}]);  s = designStatus(d);  e = d.inlet.experiment;
+        fprintf(fid, '  %-28s status "%s": %s;  last residuals %+.1e m, %+.1e rad, %+.1e;  ranking value %g\n', T{q,1}, s.label, d.bladeCount.candidates.reason, e.resLB, e.resInc, e.resQ, s.eta_p_rank);
+    end
+case 'blind'
+    fprintf(fid, 'Mode 1, D1-D4 + D6, 14 blades, D7 off: a plain manual incidence. The loss model has no incidence term.\n');
+    fprintf(fid, '%8s %8s | %8s %8s %8s | %9s %9s | %8s %8s %8s  %s\n', 'i req', 'i gen', 'i hub', 'i shroud', 'W2/W1', 'margin', 'capacity', 'PR', 'eta_p', 'eta_s', 'status');
+    for i = [0 2 4 6 8 10 12 14]
+        d = solve(1, {'D6'}, {'opts.outer.Zforce', 14, 'opts.inlet.i1_bar_deg', i});  s = designStatus(d);  le = d.checks.leadingEdge.station;
+        fprintf(fid, '%+8.2f %+8.2f | %+8.2f %+8.2f %8.3f | %+8.2f%% %9.3f | %8.4f %8.5f %8.5f  %s\n', i, le(2).i_real/deg, le(1).i_real/deg, le(3).i_real/deg, d.outer.W2/d.inlet.state.W1m, ...
+                100*s.margin_geo, s.capacity, d.stage.PR_stage, d.stage.eta_p_stage, d.stage.eta_s_stage, s.label);
+    end
+case 'mode1'
+    head(fid);
+    for g = {{}, {'D6'}}, block(fid, 1, g{1}, 'ABCHFUV', [NaN 13 14], {}); end
+case 'mode3a'
+    head(fid);  block(fid, 3, {}, 'ABC', [NaN 13 14], {});  block(fid, 3, {'D6'}, 'A', [NaN 13 14], {});
+case 'mode3b'
+    head(fid);  block(fid, 3, {'D6'}, 'CHFUV', [NaN 13 14], {});
+case 'fine1'
+    fprintf(fid, 'grids (inlet slices / contour points / quasi-normal steps / span layers / diffuser steps): base 40/101/40/21/400, fine 160/201/80/41/800, finest 640/401/160/81/1600\n');
+    G = {{}, res(160, 201, 80, 41, 800), res(640, 401, 160, 81, 1600)};  nm = {'base', 'fine', 'finest'};  head(fid);
+    for k = 1:3, block(fid, 1, {}, 'ABC', NaN, G{k}, nm{k});  block(fid, 1, {'D6'}, 'ACHUV', NaN, G{k}, nm{k}); end
+case 'fine3'
+    fprintf(fid, 'fine grid 160/201/80/41/800, to be compared with mode3a and mode3b\n');  head(fid);
+    g = res(160, 201, 80, 41, 800);
+    block(fid, 3, {}, 'AC', NaN, g, 'fine');  block(fid, 3, {'D6'}, 'AHV', NaN, g, 'fine');
+case 'warnings'
+    for m = [1 3]
+        for g = {{}, {'D6'}}
+            d = solve(m, g{1}, {});  it = d.envelope.items;  w = strcmp({it.status}, 'warn');  it = it(w);
+            fprintf(fid, 'mode %d, D1-D4%s, D7 off, Z %d: %d warnings\n', m, pick(isempty(g{1}), '', ' + D6'), d.outer.ZI_round, numel(it));
+            for k = 1:numel(it), fprintf(fid, '  %-24s %10.4g   limit %-28s %s\n', it(k).name, it(k).value, it(k).limit, it(k).source); end
+        end
+    end
+otherwise
+    error('inletStudy: unknown section %s', section);
+end
+warning(ws);
+if fid > 1, fclose(fid); end
+end
+
+% ======================================================================
+function d = solve(mode, extra, x)
+o = sourceOptions('D1', 'D2', 'D3', 'D4', extra{:});
+b = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false};
+if mode == 1, b = [b, {'model', 'jetcat'}]; else, b = [b, {'m_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635}]; end
+d = [];  evalc('d = meanlineSolve(meanlineConfig(mode, b{:}, o{:}, x{:}));');
+end
+
+function x = exper(target, value, law)
+x = {'opts.experiment.generatedTarget', target, 'opts.experiment.inletAngleLaw', law};
+if strcmp(target, 'prescribed'), x = [x, {'opts.experiment.generatedIncidence_deg', value}]; end
+end
+
+function b = basis(), b = {'opts.inlet.i1_basis', 'D7 bound of case H, held fixed'}; end
+
+function a = res(ns, np, nc, nl, nd)
+a = {'opts.inlet.Nslice', ns, 'opts.geom.Npts', np, 'opts.geom.Nchi', nc, 'opts.throat.Nlayers', nl, 'opts.diffuser.Nstep', nd};
+end
+
+function block(fid, mode, geo, letters, counts, grid, tag)
+% Every case at the selected count, then the fixed-count diagnostics that
+% differ from it. F takes its fixed target from H at the same count.
+if nargin < 7, tag = ''; end
+for L = letters
+    zsel = NaN;
+    for z = counts
+        if ~isnan(z) && z == zsel, continue; end                          % already printed as the selected count
+        x = grid;  if ~isnan(z), x = [x, {'opts.outer.Zforce', z}]; end                                          %#ok<AGROW>
+        g = geo;
+        switch L
+            case 'A'
+            case 'B', x = [x, exper('prescribed', 0, 'linear')];                                                 %#ok<AGROW>
+            case 'C', x = [x, exper('prescribed', 0, 'generated')];                                              %#ok<AGROW>
+            case 'H', g = [g, {'D7'}];                                                                           %#ok<AGROW>
+            case 'F', h = solve(mode, [g, {'D7'}], x);  x = [x, exper('prescribed', h.inlet.i1_bar_deg, 'linear'), basis()];   %#ok<AGROW>
+            case 'U', x = [x, exper('D7bound', NaN, 'linear')];                                                  %#ok<AGROW>
+            case 'V', x = [x, exper('D7bound', NaN, 'generated')];                                               %#ok<AGROW>
+        end
+        d = solve(mode, g, x);
+        if isnan(z), zsel = d.outer.ZI_round; end
+        row(fid, sprintf('m%d %s %s %s%s', mode, pick(isempty(geo), 'D1-4   ', 'D1-4+D6'), L, pick(isnan(z), 'selected', 'forced'), pick(isempty(tag), '', [' ' tag])), d);
+    end
+end
+end
+
+function head(fid)
+fprintf(fid, '%-28s %3s %7s %8s %9s %6s | %7s %7s | %8s %9s | %8s %8s | %8s %8s | %7s %7s %7s | %s\n', 'case', 'Z', 'BL', 'N rpm', 'PR/3.6-1', 'a1''', ...
+        'i req', 'i gen', 'bound', 'gen resid', 'cont [%]', 'dr1m[um]', 'margin', 'CrAth/A*', 'PR', 'eta_p', 'eta_s', 'warnings, status, failed checks');
+end
+
+function row(fid, tag, d)
+s = designStatus(d);  c = d.checks.leadingEdge.continuity;  ck = d.checks.incidenceLimit.check(2);
+v = '';  if ~isempty(s.violations), v = [': ' strjoin(s.violations, '; ')]; end
+fprintf(fid, '%-28s %3d %7.4f %8.0f %+9.1e %6.2f | %+7.3f %+7.3f | %8.5f %+9.5f | %+8.4f %+8.2f | %+7.2f%% %8.3f | %7.4f %7.4f %7.4f | %dw, %s%s\n', tag, d.outer.ZI_round, d.outer.BL, d.cfg.N, ...
+        d.stage.PR_stage/3.6 - 1, d.cfg.opts.inlet.alpha1p_bar_deg, s.i1_requested_deg, s.i1_generated_deg, ck.rhs, ck.residualGenerated, 100*c.total, 1e6*(c.r1m_real - c.r1m), ...
+        100*s.margin_geo, s.capacity, d.stage.PR_stage, d.stage.eta_p_stage, d.stage.eta_s_stage, d.envelope.nWarn, s.label, v);
+end
+
+function cont(fid, d)
+c = d.checks.leadingEdge.continuity;
+fprintf(fid, '  net inlet area with the generated angles: rho1 Cm1 A/m - 1 = %+.4f %% = discretisation %+.4f %% + angle law %+.4f %%;  mean radius %.4f, halves the generated area at %.4f mm\n', ...
+        100*[c.total, c.discretisation, c.angleLaw], 1e3*[c.r1m, c.r1m_real]);
+end
+
+function room(fid, d)
+% Why the throat can be open while the hypothetical criterion fails. All at
+% the mean radius, one stream tube, isentropic: the area normal to the blade
+% over the area that is just sonic, per unit of net annulus.
+st = d.inlet.state;  g = d.gas.gamma;  L = d.checks.incidenceLimit;  T0r = st.T1 + st.W1m^2/(2*d.gas.cp);
+rs = (2/(g+1)*T0r/st.T1)^(1/(g-1));                                       % rho*/rho1
+a  = @(lhs) rs*lhs*L.aStar/st.Cm1;
+th = d.throat;  ck = L.check(2);
+fprintf(fid, ['   leading edge at the mean radius, area normal to the blade / sonic area: requested angle %.4f, generated angle %.4f; the criterion asks for 1.2 rho*/rho1 = %.4f\n' ...
+              '   throat of the generated blade: A_th/A* = %.4f (margin %+.2f %%), with the contraction C_r A_th/A* = %.4f\n'], ...
+        a(ck.lhsRequested), a(ck.lhsGenerated), 1.2*rs, 1 + th.margin_geo, 100*th.margin_geo, th.CrRatio);
+end
+
+function t = yn(x), if x, t = 'yes'; else, t = 'no'; end, end
+function s = pick(c, a, b), if c, s = a; else, s = b; end, end

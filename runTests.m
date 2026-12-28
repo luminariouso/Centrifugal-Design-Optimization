@@ -4,6 +4,14 @@ function pass = runTests(varargin)
 %   runTests                 % run all checks against stored references
 %   runTests('Update',true)  % RE-BASELINE: overwrite the reference file
 %   runTests('Mode3',false)  % skip the (slower) mode-3 stage-PR trim test
+%   runTests('FixtureDir',d) % read the baselines from folder d (used by
+%                            % testInletChecks with damaged temporary copies)
+%
+% A comparison run never writes a baseline (since 2026-12-28). A missing
+% file, case or field, or a value that is not a finite real number on either
+% side, is a FAILURE (compareReference.m, loadReference.m). Before, a missing
+% file was created or skipped, a missing case was skipped, and a NaN passed
+% because NaN > tol is false.
 %
 % testReference_legacy.mat holds the pre-2026-11-24 baseline. It is never
 % overwritten: the legacy-reproduction check runs both cases with
@@ -46,11 +54,14 @@ p = inputParser;
 p.addParameter('Update', false);
 p.addParameter('Tol', 1e-6);      % relative
 p.addParameter('Mode3', true);
+p.addParameter('FixtureDir', '');
 p.parse(varargin{:});
 doUpdate = p.Results.Update;
 tol      = p.Results.Tol;
 
-refFile = 'testReference.mat';
+fx = p.Results.FixtureDir;
+if doUpdate && ~isempty(fx), error('runTests: Update writes the real baseline; do not combine it with FixtureDir.'); end
+refFile = fullfile(fx, 'testReference.mat');
 deg = 180/pi;
 cases = {'jetcat','nasa'};
 % every 2026-12-20 correction switched back to the 5 Dec behaviour
@@ -427,51 +438,44 @@ pass = check(pass, 'casing radius respected (gas path <= opts.casing.rmax)', ...
              dC.exitSys.rOuterMax <= 0.1016*(1 + 1e-9));
 
 % ---------------- corrections off reproduces the 2026-11-24 baseline ----------------
-prevFile = 'testReference_2026-11-24.mat';
-if exist(prevFile, 'file') == 2
-    fprintf('\n--- opts.corr.enabled = false reproduces the 2026-11-24 baseline ---\n');
-    Pv = load(prevFile);
-    for ci = 1:numel(cases)
-        name = cases{ci};
+prevFile = fullfile(fx, 'testReference_2026-11-24.mat');
+% Documented exception: only these five values were ever compared with this
+% frozen file (the ones the size correction moves). The other 19 stay in it.
+prevReq = {'P02', 'PR_stage', 'b2geo', 'eta_p_stage', 'margin_geo'};
+fprintf('\n--- opts.corr.enabled = false reproduces the 2026-11-24 baseline ---\n');
+[Pv, why] = loadReference(prevFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okP = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
         cfgP = meanlineConfig(1, 'model', name, 'opts.corr.enabled', false, ...
                    'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
                    legacyCompat{:});
         wsP = warning('off','all');  dPv = meanlineSolve(cfgP);  warning(wsP);
-        want = Pv.reference.(name);
         got = struct('P02', dPv.outer.P02, 'PR_stage', dPv.diffuser.PR_stage, ...
                      'b2geo', dPv.geom.b2geo, 'eta_p_stage', dPv.stage.eta_p_stage, ...
                      'margin_geo', dPv.throat.margin_geo);
-        f = fieldnames(got);  okP = true;
-        for q = 1:numel(f)
-            if abs(got.(f{q}) - want.(f{q}))/max(abs(want.(f{q})), eps) > tol
-                fprintf('  [%s] %-10s %.8g vs %.8g\n', name, f{q}, want.(f{q}), got.(f{q}));
-                okP = false;
-            end
-        end
-        pass = check(pass, sprintf('[%s] corrections off == 2026-11-24 baseline', name), okP);
+        okP = compareOne(name, got, Pv, prevReq, tol, setdiff(currentFields(), prevReq));
     end
+    pass = check(pass, sprintf('[%s] corrections off == 2026-11-24 baseline', name), okP);
 end
 
 % ---------------- 5 Dec package reproduced with every compat switch legacy ----------------
-decFile = 'testReference_2026-12-05.mat';
-if exist(decFile, 'file') == 2
-    fprintf('\n--- opts.compat.* = legacy reproduces the 2026-12-05 package ---\n');
-    Dz = load(decFile);
-    for ci = 1:numel(cases)
-        name = cases{ci};
+decFile = fullfile(fx, 'testReference_2026-12-05.mat');
+fprintf('\n--- opts.compat.* = legacy reproduces the 2026-12-05 package ---\n');
+[Dz, why] = loadReference(decFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okD = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
         cfgD = meanlineConfig(1, 'model', name, 'opts.export.writeCSV', false, ...
                    'opts.export.writeBladeGen', false, legacyCompat{:});
         wsD = warning('off','all');  dDz = meanlineSolve(cfgD);  warning(wsD);
-        got = refFields(dDz);  want = Dz.reference.(name);
-        f = fieldnames(want);  okD = true;
-        for q = 1:numel(f)
-            if abs(got.(f{q}) - want.(f{q}))/max(abs(want.(f{q})), eps) > 1e-12
-                fprintf('  [%s] %-12s %.10g vs %.10g\n', name, f{q}, want.(f{q}), got.(f{q}));
-                okD = false;
-            end
-        end
-        pass = check(pass, sprintf('[%s] all compat legacy == 2026-12-05 package (1e-12)', name), okD);
+        okD = compareOne(name, refFields(dDz), Dz, currentFields(), 1e-12, {});
     end
+    pass = check(pass, sprintf('[%s] all compat legacy == 2026-12-05 package (1e-12)', name), okD);
 end
 
 % ---------------- Sprint 1 corrections (2026-12-20) ----------------
@@ -621,12 +625,18 @@ end
 % The pre-change numbers must still come out of the legacy switches, to the
 % same tolerance as the baseline. If this fails, something other than the
 % loss bookkeeping moved.
-legFile = 'testReference_legacy.mat';
-if exist(legFile, 'file') == 2
-    fprintf('\n--- legacy reproduction (opts.loss = stage + thesis) ---\n');
-    L = load(legFile);
-    for ci = 1:numel(cases)
-        name = cases{ci};
+legFile = fullfile(fx, 'testReference_legacy.mat');
+% Documented exception: this file predates P02, eta_p_imp and eta_p_stage
+% (21 values), and twelve of its values are compared, as from the start.
+legReq = {'phi', 'b2geo', 'ZI', 'beta2', 'lambda', 'Cp', 'PR_stage', 'A_th', ...
+          'margin_geo', 'CrRatio', 'K', 'wrap_hub'};
+fprintf('\n--- legacy reproduction (opts.loss = stage + thesis) ---\n');
+[Lr, why] = loadReference(legFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okL = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
         cfgL = meanlineConfig(1, 'model', name, ...
                    'opts.loss.impellerHead', 'stage', ...
                    'opts.loss.headRelation', 'thesis', ...
@@ -634,23 +644,15 @@ if exist(legFile, 'file') == 2
                    'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
                    legacyCompat{:});
         wsL = warning('off', 'all');  dL = meanlineSolve(cfgL);  warning(wsL);
-        want = L.reference.(name);
         got  = struct('phi', dL.coeff.phi, 'b2geo', dL.geom.b2geo, 'ZI', dL.outer.ZI, ...
                       'beta2', dL.outer.beta2, 'lambda', dL.outer.lambda, ...
                       'Cp', dL.diffuser.Cp, 'PR_stage', dL.diffuser.PR_stage, ...
                       'A_th', dL.throat.A_th, 'margin_geo', dL.throat.margin_geo, ...
                       'CrRatio', dL.throat.CrRatio, 'K', dL.geom.K, ...
                       'wrap_hub', dL.geom.theta_h(end));
-        f = fieldnames(got);  okL = true;
-        for k = 1:numel(f)
-            a = got.(f{k});  b = want.(f{k});
-            if abs(a - b)/max(abs(b), eps) > tol
-                fprintf('  [%s] %-10s legacy %.8g vs reproduced %.8g\n', name, f{k}, b, a);
-                okL = false;
-            end
-        end
-        pass = check(pass, sprintf('[%s] legacy switches reproduce pre-2026-11-24 baseline', name), okL);
+        okL = compareOne(name, got, Lr, legReq, tol, setdiff(currentFields(), legReq));
     end
+    pass = check(pass, sprintf('[%s] legacy switches reproduce pre-2026-11-24 baseline', name), okL);
 end
 
 % ---------------- mode 3: PR target met at the STAGE exit ----------------
@@ -693,42 +695,52 @@ if p.Results.Mode3
 end
 
 % ---------------- compare or write baseline ----------------
-if doUpdate || exist(refFile, 'file') ~= 2
+req = struct();
+for ci = 1:numel(cases), req.(cases{ci}) = currentFields(); end
+if doUpdate
+    [okN, msgN] = compareReference(results, results, req, tol, {});   % complete and finite?
+    if ~okN
+        fprintf('  %s\n', msgN{:});
+        error('runTests: the new results are incomplete or not finite; no baseline was written.');
+    end
     reference = results;  %#ok<NASGU>
     saveFixture(refFile, 'reference');
     fprintf('\nBaseline written to %s (%d cases).\n', refFile, numel(cases));
-    if ~doUpdate
-        fprintf('No previous baseline existed, so nothing was compared.\n');
-    end
 else
-    S = load(refFile);
     fprintf('\n--- reference comparison ---\n');
-    refOK = true;   % independent of earlier failures (was: printed only if all passed)
-    for ci = 1:numel(cases)
-        name = cases{ci};
-        if ~isfield(S.reference, name)
-            fprintf('  [%s] no baseline entry -- skipped\n', name);
-            continue;
-        end
-        got = results.(name);  want = S.reference.(name);
-        f = fieldnames(want);
-        for k = 1:numel(f)
-            if ~isfield(got, f{k}), continue; end
-            a = got.(f{k});  b = want.(f{k});
-            den = max(abs(b), eps);
-            if abs(a-b)/den > tol
-                fprintf('  [%s] %-10s CHANGED  %.8g -> %.8g  (%+.3g%%)\n', ...
-                        name, f{k}, b, a, 100*(a-b)/den);
-                pass = false;  refOK = false;
-            end
-        end
+    [ref, why] = loadReference(refFile);
+    if isempty(why)
+        [refOK, msg] = compareReference(results, ref, req, tol, {});
+    else
+        refOK = false;  msg = {why};
     end
     if refOK
         fprintf('  all reference values unchanged.\n');
+    else
+        fprintf('  FAIL  reference comparison\n');  fprintf('        %s\n', msg{:});
+        pass = false;
     end
 end
 
 fprintf('\n=== %s ===\n\n', ternary(pass, 'ALL TESTS PASS', 'FAILURES ABOVE'));
+end
+
+% ======================================================================
+function ok = compareOne(name, got, ref, fields, tol, exceptions)
+% One case of a frozen baseline. The other case of the file is checked by its
+% own call, so only this one is handed over.
+G.(name) = got;  R.(name) = fields;  W = struct();
+if isfield(ref, name), W.(name) = ref.(name); end
+[ok, msg] = compareReference(G, W, R, tol, exceptions);
+if ~ok, fprintf('  %s\n', msg{:}); end
+end
+
+% ======================================================================
+function f = currentFields()
+% Every value a complete baseline case holds (refFields).
+f = {'phi', 'I_B', 'mismatch', 'r1s', 'beta1h', 'beta1s', 'ZI', 'beta2', 'sigma', 'lambda', 'deHaller', 'b2geo', ...
+     'K', 'wrap_hub', 'thick_TE', 'thick_LE', 'Cp', 'PR_stage', 'P02', 'eta_p_imp', 'eta_p_stage', 'A_th', ...
+     'margin_geo', 'CrRatio'};
 end
 
 % ======================================================================

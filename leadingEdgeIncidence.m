@@ -36,6 +36,16 @@ function le = leadingEdgeIncidence(geo, inlet, Z)
 %   i_req, i_real, formula [rad]; le.gap_mean = i_real - i_req at the mean
 %   radius; le.metal: t_hub, t_shr (sizing and blade) [m], consistent,
 %   A_need = m/(rho1 Cm1), A_req, A_real net annulus [m^2];
+%   le.continuity: rho1 Cm1 A/m - 1 at the flow state of the inlet design,
+%     separated into two causes (added 2026-12-28):
+%       discretisation  A_size/A_need - 1: the angle law of the sizing,
+%                       (3.54) by default, integrated finely (400 midpoints)
+%                       against the slice march
+%       angleLaw        (A_real - A_size)/A_need: that law replaced by the
+%                       angles of the generated surface
+%       total           A_real/A_need - 1
+%     and the equal-area radius: r1m of the sizing, r1m_size and r1m_real,
+%     the radii that halve A_size and A_real [m]
 %   ALE_req, ALE_real leading-edge area normal to the blade, Casey &
 %   Robinson (2021) eq (11.29), p. 355, with either blade angle [m^2]
 % No iteration.
@@ -84,6 +94,19 @@ m.A_real = sum(2*pi*rc - Z*t./cos(bR))*w;
 m.ALE_req  = sum(max(2*pi*rc.*cos(breq(rc)) - Z*t, 0))*w;      % C&R (11.29)
 m.ALE_real = sum(max(2*pi*rc.*cos(bR) - Z*t, 0))*w;
 le.metal = m;
+% continuity, with the two causes apart; bz is the law the inlet was sized with
+bz = breq(rc);
+if isfield(inlet, 'angleLaw') && strcmp(inlet.angleLaw, 'generated')
+    qq = sps/sph;  bz = atan(((1-fc)*tan(inlet.beta1h) + fc*qq*tan(inlet.beta1s))./((1-fc) + fc*qq));
+end
+cR = cumsum(2*pi*rc - Z*t./cos(bR))*w;  cZ = cumsum(2*pi*rc - Z*t./cos(bz))*w;
+co.discretisation = cZ(end)/m.A_need - 1;
+co.angleLaw       = (m.A_real - cZ(end))/m.A_need;
+co.total          = m.A_real/m.A_need - 1;
+co.r1m      = inlet.r1m;
+co.r1m_size = interp1([0 cZ], e, 0.5*cZ(end));
+co.r1m_real = interp1([0 cR], e, 0.5*cR(end));
+le.continuity = co;
 le.maxGap = max(abs(bR - breq(rc)))/deg;                 % [deg] over the span
 end
 

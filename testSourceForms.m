@@ -4,6 +4,7 @@ function pass = testSourceForms(varargin)
 %
 %   pass = testSourceForms()                 % about 1 minute in Octave
 %   pass = testSourceForms('Update', true)   % rewrite the source-form baseline
+%   A comparison run never writes; a missing file or value is a failure.
 %
 % Separate from runTests on purpose: runTests and its four fixtures protect
 % the DEFAULT behaviour, which this work does not change. The stored values
@@ -16,6 +17,7 @@ function pass = testSourceForms(varargin)
 p = inputParser;
 p.addParameter('Update', false);
 p.addParameter('Tol', 1e-6);
+p.addParameter('FixtureDir', '');      % read the baseline from another folder (testInletChecks)
 p.parse(varargin{:});
 here = fileparts(mfilename('fullpath'));
 addpath(here);  addpath(fullfile(here, 'verification'));
@@ -129,6 +131,14 @@ pass = check(pass, 'D7: printed bound is above 1 and flagged unattainable, input
 d7 = run_(quiet, [S, sourceOptions('D7')]);  L7 = d7.checks.incidenceLimit;  s7 = designStatus(d7);
 pass = check(pass, 'D7: hypothesis met exactly when switched on, and named in the status', ...
              abs(L7.sinBeta1/L7.meridional.bound - 1) < 1e-8 && numel(s7.hypotheses) == 1 && isempty(d.hypotheses));
+% The line above tests the REQUESTED angle. The built blade is another matter.
+b7 = d7.checks.leadingEdge.station(2).beta_real;  c7 = L7.check(2);
+pass = check(pass, 'D7: generated angle checked separately at the same station and state', ...
+             abs(c7.lhsGenerated - cos(b7)) < 1e-15 && c7.passRequested && ...
+             c7.passGenerated == (cos(b7) >= L7.meridional.bound*(1 - 1e-9)));
+fprintf('  %s  D7 on the generated blade: left %.5f, right %.5f, residual %+.5f (a finding, not a code test)\n', ...
+        pick(c7.passGenerated, 'MET ', 'MISS'), c7.lhsGenerated, c7.rhs, c7.residualGenerated);
+pass = check(pass, 'D7: never accepted or ranked', ~s7.accepted && ~s7.rankable && isnan(s7.eta_p_rank));
 
 % -------------------------------------------------- loss trace, J & D --
 for q5 = {'mixedOut', 'massAngMom'}
@@ -155,6 +165,9 @@ conv = {'Inlet absolute velocity', 'Inlet mean relative velocity', 'Inlet width 
         'Tip blade angle', 'Zero flow slip factor', 'Blade loading', 'Blade aspect ratio b2/L_B', 'Mean streamline length'};
 pass = check(pass, 'Schiff fig 8.9: iterated quantities within 0.5 %', all(cellfun(@(x) abs(e(x)), conv) < 5e-3));
 
+pass = check(pass, 'Schiff example: thesis relation and no size correction in the reproduction, both on in the ordinary run', ...
+             strcmp(R.design.cfg.opts.loss.headRelation, 'thesis') && ~R.design.cfg.opts.corr.enabled && ...
+             strcmp(R.ordinary_design.cfg.opts.loss.headRelation, 'polytropic') && R.ordinary_design.cfg.opts.corr.enabled);
 % ---------------------------------------------------- new baseline --
 cases = {'D14', S; 'D14_D6', [S, sourceOptions('D6')]};
 for q = 1:2
@@ -165,24 +178,24 @@ for q = 1:2
         'PR_stage', dq.stage.PR_stage, 'eta_p_stage', dq.stage.eta_p_stage, 'eta_s_stage', dq.stage.eta_s_stage);
 end
 got.schiff = struct('LB', R.design.outer.LB, 'beta2', R.design.outer.beta2, 'b2geo', R.design.geom.b2geo, 'BL', R.design.outer.BL);
-fn = fullfile(here, 'testReference_sourceForms.mat');
+fv = {'ZI', 'BL', 'LB', 'beta2', 'lambda', 'b2geo', 'K', 'r1s', 'A_th', 'margin_geo', 'CrRatio', 'i_real', ...
+      'PR_stage', 'eta_p_stage', 'eta_s_stage'};
+req = struct('D14', {fv}, 'D14_D6', {fv}, 'schiff', {{'LB', 'beta2', 'b2geo', 'BL'}});
+if isempty(p.Results.FixtureDir), fd = here; else, fd = p.Results.FixtureDir; end
+fn = fullfile(fd, 'testReference_sourceForms.mat');
 if p.Results.Update
+    [ok, msg] = compareReference(got, got, req, p.Results.Tol, {});       % complete and finite?
+    if ~ok || ~isempty(p.Results.FixtureDir)
+        fprintf('  %s\n', msg{:});
+        error('testSourceForms: results incomplete or not finite, or FixtureDir given; no baseline was written.');
+    end
     reference = got;                                                    %#ok<NASGU>
     if exist('OCTAVE_VERSION', 'builtin') ~= 0, save('-mat7-binary', fn, 'reference'); else, save(fn, 'reference', '-v7'); end
     fprintf('  source-form baseline written to %s\n', fn);
-elseif exist(fn, 'file') ~= 2
-    pass = check(pass, 'source-form baseline file present (write it with ''Update'', true)', false);
 else
-    W = load(fn);  ok = true;  cn = fieldnames(W.reference);
-    for q = 1:numel(cn)
-        fx = fieldnames(W.reference.(cn{q}));
-        for k = 1:numel(fx)
-            a = got.(cn{q}).(fx{k});  w = W.reference.(cn{q}).(fx{k});
-            if abs(a - w) > p.Results.Tol*max(abs(w), eps)
-                fprintf('  [%s] %-12s CHANGED %.8g -> %.8g\n', cn{q}, fx{k}, w, a);  ok = false;
-            end
-        end
-    end
+    [ref, why] = loadReference(fn);
+    if isempty(why), [ok, msg] = compareReference(got, ref, req, p.Results.Tol, {}); else, ok = false;  msg = {why}; end
+    if ~ok, fprintf('  %s\n', msg{:}); end
     pass = check(pass, 'source-form baseline unchanged (regression, not validation)', ok);
 end
 warning(ws);

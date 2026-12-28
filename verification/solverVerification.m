@@ -73,7 +73,7 @@ case 'incidence'
                     [t.alpha1p t.beta_req t.beta_real t.formula t.i_req t.i_real]*deg);
         end
         m = le.metal;
-        fprintf(fid, '%-22s metal hub %.4f/%.4f, casing %.4f/%.4f mm (sizing/blade), equal: %d;  net annulus need %.1f, requested angle %.1f, generated %.1f mm2 (%+.2f %%)\n', ...
+        fprintf(fid, '%-22s blade thickness at the hub %.4f/%.4f, at the shroud %.4f/%.4f mm (sizing/blade), equal: %d;  net annulus need %.1f, requested angle %.1f, generated %.1f mm2 (%+.2f %%)\n', ...
                 '', 1e3*[m.t_hub m.t_shr], m.consistent, 1e6*[m.A_need m.A_req m.A_real], 100*(m.A_real/m.A_need - 1));
         fprintf(fid, '%-22s ds/dzeta at the leading edge: hub %.2f, shroud %.2f mm;  C_r A_th/A*: requested angle %.3f, generated %.3f\n', ...
                 '', 1e3*le.sPrime, d.throat.CrRatio, d.checks.CrRatio_real);
@@ -127,8 +127,8 @@ case 'transition'
     end
 case 'thickness'
     S = {'D1','D2','D3','D4'};  r2 = 0.0635;
-    fprintf(fid, ['Published: passage thickness 0.03 r2 hub, 0.01 r2 casing (Casey & Robinson 2021, p. 649, stress example).\n' ...
-                  'Assumed: leading-edge thickness as a fraction of it, blend over 10 %% of length (elliptical, ''tapered'' law).\n']);
+    fprintf(fid, ['Published: blade thickness in the passage 0.03 r2 at the hub, 0.01 r2 at the shroud (Casey & Robinson 2021, p. 649, stress example).\n' ...
+                  'Assumed, not published: leading-edge thickness as a fraction of it (0.5 in case D6), blend over 10 %% of length (elliptical, ''tapered'' law).\n']);
     head(fid);
     row(fid, 'package 0.04/0.04, LE 0.02', solve(1, S{:}));
     tp = {'opts.geom.ThicknessLaw', 'tapered', 'opts.geom.TaperRatio', 1/3, 'opts.geom.tB2', 0.03*r2};
@@ -146,7 +146,7 @@ case 'thickness'
         fprintf(fid, '  %-30s uniform %.0f MPa, tapered 1:3 %.0f MPa (Ft/Fu = %.3f); proof stress at room temperature %d MPa\n', mats{k,1}, mats{k,2}*om^2*[Ft_h(1) Ft_h(1/3)]/1e6, th.FtFu, mats{k,3});
     end
     fprintf(fid, '  impeller exit total temperature %.0f K\n', d.outer.T02);
-    fprintf(fid, '  thickness at the casing: passage %.2f mm, leading edge %.2f mm\n', 1e3*[d.geom.thick_shr(51) d.geom.thick_shr(1)]);
+    fprintf(fid, '  blade thickness at the shroud (not a casing wall): passage %.3f mm, leading edge %.4f mm\n', 1e3*[d.geom.thick_shr(51) d.geom.thick_shr(1)]);
 case 'limit'
     S = {'D1','D2','D3','D4'};  deg = 180/pi;
     sets = {{}, S, [S {'D6'}], [S {'D6','D7'}]};

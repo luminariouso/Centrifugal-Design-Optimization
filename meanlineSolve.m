@@ -113,7 +113,8 @@ Zb = outer.ZI_round;
 design.checks.camber = meanStreamline(geo, Zb, 'Nchi', cfg.opts.geom.Nchi);
 design.checks.camber.LBused = outer.LB;
 design.checks.leadingEdge    = leadingEdgeIncidence(geo, inlet, Zb);
-design.checks.incidenceLimit = incidenceLimit(inlet, inlet.i1_bar_deg*pi/180, gas);
+design.checks.incidenceLimit = incidenceLimit(inlet, inlet.i1_bar_deg*pi/180, gas, ...
+                                              design.checks.leadingEdge.station(2).beta_real);
 
 % -------------------------------------------------------------- throat --
 % Geometric throat from the 3D blade surfaces, choke mass flow (Casey &
@@ -212,9 +213,40 @@ cv.all = cv.inletPass1 && cv.inlet && cv.outerFree && cv.outer && cv.corr && cv.
 design.converged = cv;
 
 % Results that rest on an unpublished reading of a source carry its name.
-design.hypotheses = {};
+% So does an incidence that was copied by hand from such a result:
+%   opts.inlet.i1_basis = text            the user names the origin
+%   opts.inlet.i1_basis = ''              a manual incidence that sits on
+%        the hypothetical bound (left side within 2e-4 of it, about 0.01 deg,
+%        requested or generated) is treated as taken from it
+%   opts.inlet.i1_basis = 'independent'   the user declares it is not
+% A coincidence test cannot catch every copy: the frozen-target value of
+% docs/11 (+8.98 deg) no longer sits on the bound of its own flow state.
+% Naming the basis is the only complete record.
+design.hypotheses = {};  design.experiments = {};  design.notices = {};
 if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
-    design.hypotheses = {'incidence set by the meridional reading of Aungier (1995) eq (12)'};
+    design.hypotheses{end+1} = 'incidence set by the meridional reading of Aungier (1995) eq (12)';
+end
+if isfield(inlet, 'experiment')
+    x = inlet.experiment;
+    if strcmp(x.target, 'd7bound')
+        design.hypotheses{end+1} = 'generated incidence solved for the meridional reading of Aungier (1995) eq (12), bound updated at the final state';
+    elseif strcmp(x.target, 'prescribed')
+        design.experiments{end+1} = sprintf('requested incidence solved for a generated mean incidence of %.4g deg', x.target_deg);
+    end
+    if strcmp(x.law, 'generated')
+        design.experiments{end+1} = 'inlet sized with the angles of the generated straight-line blade (derivation, docs/12)';
+    end
+end
+basis = strtrim(cfg.opts.inlet.i1_basis);
+ck    = design.checks.incidenceLimit.check(2);
+onBound = cfg.opts.inlet.i1_bar_deg ~= 0 && ck.attainable && ...
+          min(abs([ck.residualRequested, ck.residualGenerated])) < 2e-4*ck.rhs;
+if strcmpi(basis, 'independent')
+    if onBound, design.notices{end+1} = 'the manual incidence sits on the hypothetical bound; declared independent of it'; end
+elseif ~isempty(basis)
+    design.hypotheses{end+1} = ['manual incidence, basis: ' basis];
+elseif onBound && isempty(design.hypotheses)
+    design.hypotheses{end+1} = 'manual incidence that sits on the hypothetical bound, origin not declared (opts.inlet.i1_basis)';
 end
 
 % ---------------------------------------------------------- acceptance --
@@ -232,10 +264,28 @@ wantFiles = cfg.opts.export.writeCSV || cfg.opts.export.writeBladeGen;
 %                    inspected in BladeGen/CAD but cannot be mistaken for
 %                    an accepted design
 %   'none'           nothing is written
-% opts.accept.requireForExport = false bypasses the gate entirely.
+% An EXPLORATORY design (it rests on a hypothesis or an experiment,
+% designStatus.m) is not an accepted one either. It passes the ordinary
+% checks, so its files go to <dir>/EXPLORATORY_<name>/ with an
+% EXPLORATORY_reasons.txt; onFail = 'none' writes nothing.
+% opts.accept.requireForExport = false bypasses the gate entirely, but the
+% note that names the hypothesis is still written.
 eDir = cfg.opts.export.dir;
-design.exportRejected   = false;
-design.exportSuppressed = false;
+design.exportRejected    = false;
+design.exportSuppressed  = false;
+design.exportExploratory = false;
+restsOn = [design.hypotheses, design.experiments];
+if wantFiles && cfg.opts.accept.requireForExport && design.accept.ok && ~isempty(restsOn)
+    if strcmpi(cfg.opts.accept.onFail, 'none')
+        design.exportSuppressed = true;
+    else
+        design.exportExploratory = true;
+        eDir = fullfile(cfg.opts.export.dir, ['EXPLORATORY_' cfg.opts.export.name]);
+    end
+    warning('meanlineSolve:exploratory', 'meanlineSolve: EXPLORATORY design (%s). %s', strjoin(restsOn, '; '), ...
+            ternary(design.exportSuppressed, 'No CAD/BladeGen files written.', ...
+                    sprintf('Files written to %s, NOT to the accepted export folder.', eDir)));
+end
 if wantFiles && cfg.opts.accept.requireForExport && ~design.accept.ok
     if strcmpi(cfg.opts.accept.onFail, 'none')
         design.exportSuppressed = true;
@@ -257,7 +307,7 @@ if design.exportSuppressed
                                      'Verbose', false);
     end
 else
-    if design.exportRejected
+    if design.exportRejected || (wantFiles && ~isempty(restsOn))
         design.files = [design.files, {writeRejectionNote(eDir, design, cfg)}];
     end
     if cfg.opts.export.writeCSV
@@ -297,15 +347,30 @@ end
 
 % ======================================================================
 function fn = writeRejectionNote(eDir, design, cfg)
-% Plain-text record of why the exported geometry was rejected, written
-% next to the files so it travels with them.
+% Plain-text record of why the exported geometry was rejected, or of the
+% hypothesis or experiment it rests on, written next to the files so it
+% travels with them.
 if ~exist(eDir, 'dir'), mkdir(eDir); end
-fn = fullfile(eDir, 'REJECTED_reasons.txt');
+kind = ternary(design.exportRejected || ~design.accept.ok, 'REJECTED', 'EXPLORATORY');
+fn = fullfile(eDir, [kind '_reasons.txt']);
 fid = fopen(fn, 'w');
 if fid < 0
     error('meanlineSolve: cannot write %s.', fn);
 end
-fprintf(fid, 'REJECTED DESIGN -- this geometry FAILED the acceptance gate.\n');
+if strcmp(kind, 'REJECTED')
+    fprintf(fid, 'REJECTED DESIGN -- this geometry FAILED the acceptance gate.\n');
+else
+    fprintf(fid, ['EXPLORATORY DESIGN -- it passes the ordinary checks but rests on the unpublished\n' ...
+                  'assumptions below. It is not an accepted design and is not ranked with them.\n']);
+end
+for k = 1:numel(design.hypotheses),  fprintf(fid, 'HYPOTHESIS: %s\n', design.hypotheses{k});  end
+for k = 1:numel(design.experiments), fprintf(fid, 'EXPERIMENT: %s\n', design.experiments{k}); end
+le = design.checks.leadingEdge.station(2);  ck = design.checks.incidenceLimit.check;
+fprintf(fid, 'Mean incidence: requested %+.3f deg, of the generated blade %+.3f deg\n', le.i_req*180/pi, le.i_real*180/pi);
+for k = 1:numel(ck)
+    fprintf(fid, 'Aungier (1995) eq (12), %s: needs %.4f; requested %.4f (%s), generated %.4f (%s)\n', ck(k).name, ck(k).rhs, ...
+            ck(k).lhsRequested, ternary(ck(k).passRequested, 'met', 'NOT met'), ck(k).lhsGenerated, ternary(ck(k).passGenerated, 'met', 'NOT met'));
+end
 fprintf(fid, 'Case: %s   mode %d   r2 = %.4f mm   N = %.0f rpm   m_dot = %.4f kg/s\n', ...
         cfg.caseName, cfg.mode, cfg.r2*1000, cfg.N, cfg.m_dot);
 fprintf(fid, 'Diffuser: %s   choke criterion: %s\n\n', cfg.diffuserType, cfg.opts.accept.choke);
@@ -336,6 +401,10 @@ function A = acceptanceGate(design, cfg)
 %   'evaluation'  a check the physics needs was actually run
 %   'physical'    the flow can exist (choke, continuity)
 %   'constraint'  a design rule or a limit set by the user
+%   'hypothesis'  a criterion that rests on an unpublished reading. Shown
+%                 only when the user switched it on, and NOT part of A.ok or
+%                 A.failed: such a design is exploratory whatever it says
+%                 (designStatus.m). A.hypothesisOK and .hypothesisFailed.
 items = struct('kind', {}, 'name', {}, 'value', {}, 'limit', {}, 'ok', {}, 'source', {});
 add = @(items, kind, n, v, l, ok, src) [items, struct('kind', kind, 'name', n, ...
           'value', v, 'limit', l, 'ok', logical(ok), 'source', src)];
@@ -354,12 +423,14 @@ if strcmpi(cfg.opts.source.camberLength, 'geometry')
                 cv.bladeCount && abs(design.checks.camber.LB - design.outer.LB) < 1e-8, ...
                 'impellerChain/convergeCount; Schiff figs 3.5, 3.6');
 end
-if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
-    items = add(items, 'constraint', 'incidence bound met (HYPOTHESIS, meridional form)', ...
-                design.checks.incidenceLimit.sinBeta1, ...
-                sprintf('>= %.4f', design.checks.incidenceLimit.meridional.bound), ...
-                design.checks.incidenceLimit.meridional.met && cv.incidence, ...
-                'hypothesis on Aungier (1995) eq (12), not published');
+if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis') || strcmpi(cfg.opts.experiment.generatedTarget, 'D7bound')
+    ck = design.checks.incidenceLimit.check(2);
+    items = add(items, 'numerical', 'requested incidence converged on the hypothetical bound', ...
+                double(cv.incidence), '1', cv.incidence, 'impellerChain/runInlet');
+    items = add(items, 'hypothesis', 'requested incidence meets the hypothetical bound', ck.lhsRequested, ...
+                sprintf('>= %.4f', ck.rhs), ck.passRequested, 'HYPOTHESIS on Aungier (1995) eq (12), not published');
+    items = add(items, 'hypothesis', 'generated blade meets the hypothetical bound', ck.lhsGenerated, ...
+                sprintf('>= %.4f', ck.rhs), ck.passGenerated, 'the same, with the surface tangent at the mean radius');
 end
 mt = design.checks.leadingEdge.metal;
 items = add(items, 'constraint', 'leading-edge metal: inlet sizing = generated blade', ...
@@ -455,9 +526,12 @@ elseif ~isempty(design.exitSys)
 end
 
 A.items  = items;
-A.ok     = all([items.ok]);
-A.failed = {items(~[items.ok]).name};
+hyp      = strcmp({items.kind}, 'hypothesis');
+A.ok     = all([items(~hyp).ok]);
+A.failed = {items(~[items.ok] & ~hyp).name};
 A.reasons = A.failed;
+A.hypothesisOK     = all([items(hyp).ok]);        % true when none applies
+A.hypothesisFailed = {items(~[items.ok] & hyp).name};
 end
 
 % ======================================================================

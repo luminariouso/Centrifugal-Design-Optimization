@@ -64,13 +64,20 @@ function R = sensitivityStudy(varName, a, b, c, varargin)
 %   elasticity        (x/y)(dy/dx) there; NaN at x = 0, where a relative
 %                     change of x has no meaning
 %   stencil           how the derivative was taken (see NUMERICS)
-%   rank              indices of the ACCEPTED points, best eta_p_stage
-%                     first. Empty when no design was accepted.
+%   rankable, exploratory   logical, see designStatus.m
+%   restsOn           cell: hypotheses and experiments of each point
+%   i1_requested, i1_generated   mean incidence [deg], asked for and of the
+%                     generated blade
+%   rank              indices of the RANKABLE points (accepted, resting on
+%                     no hypothesis or experiment), best eta_p_stage first.
+%                     Empty when there is none.
+%   rank_exploratory  the same for exploratory points: a separate list,
+%                     printed under its own heading
 %
 % WHICH POINTS COUNT. All solved points keep their numbers in R and in the
 % CSV for diagnosis. Only converged points enter the reference, the
-% changes, the derivatives and the plotted curves. Only accepted points
-% enter the ranking. Before 2026-12-27 any finite PR was used, so a solve
+% changes, the derivatives and the plotted curves. Only rankable points
+% (accepted, and resting on no hypothesis or experiment) enter the ranking. Before 2026-12-27 any finite PR was used, so a solve
 % stopped at its iteration limit could set the reference.
 %
 % NUMERICS. The derivative uses the immediate neighbours of the reference
@@ -191,10 +198,11 @@ R = struct('variable', varName, 'path', path, 'unit', unit, 'x', values, 'x_SI',
            'PR_imp', nanv, 'PR_stage', nanv, 'PR_target', nanv, 'PR_err', nanv, ...
            'eta_p_imp', nanv, 'eta_p_stage', nanv, 'eta_s_stage', nanv, 'eta_p_target', nanv, ...
            'N', nanv, 'U2', nanv, 'Mu2', nanv, 'phi', nanv, 'power_kW', nanv, ...
-           'nWarn', nanv, 'ZI', nanv, 'throat_margin', nanv);
-flags = {'converged', 'evaluated', 'feasible', 'accepted'};
+           'nWarn', nanv, 'ZI', nanv, 'throat_margin', nanv, ...
+           'i1_requested', nanv, 'i1_generated', nanv);
+flags = {'converged', 'evaluated', 'feasible', 'accepted', 'exploratory', 'rankable'};
 for q = 1:numel(flags), R.(flags{q}) = false(1, n); end
-R.status = cell(1, n);  R.violations = cell(1, n);
+R.status = cell(1, n);  R.violations = cell(1, n);  R.restsOn = cell(1, n);
 R.warnings = warnTxt;   R.solverNotes = cell(1, n);
 if ~o.Quiet
     fprintf('\nSensitivity of efficiency and PR to %s [%s]: %d points, mode %d, %s, %s diffuser\n', ...
@@ -227,6 +235,8 @@ for k = 1:n
     end
     for q = 1:numel(flags), R.(flags{q})(k) = stat.(flags{q}); end
     R.status{k} = stat.label;  R.violations{k} = stat.violations;
+    R.restsOn{k} = [stat.hypotheses, stat.experiments];
+    R.i1_requested(k) = stat.i1_requested_deg;  R.i1_generated(k) = stat.i1_generated_deg;
     if ~o.Quiet
         fprintf('%10.4g | %8.4f %8.4f | %8.4f %8.4f %8.4f %8.4f | %s\n', values(k), ...
                 R.PR_imp(k), R.PR_stage(k), R.eta_p_imp(k), R.eta_p_stage(k), ...
@@ -266,15 +276,22 @@ else
             derivative(values, R.(yNames{q}), R.ref, R.stencil);
     end
 end
-% Ranking: accepted designs only
-accIdx = find(R.accepted);
+% Ranking: rankable designs only. Exploratory designs get their own list.
+accIdx = find(R.rankable);
 [~, j] = sort(R.eta_p_stage(accIdx), 'descend');
 R.rank = accIdx(j);
+expIdx = find(R.exploratory);
+[~, j] = sort(R.eta_p_stage(expIdx), 'descend');
+R.rank_exploratory = expIdx(j);
 
 R.notes = {};
 if any(R.stencil.bladeJump)
     R.notes{end+1} = ['the blade count changes between the points used for the ' ...
         'derivative: the slope is a step, not a derivative.'];
+end
+if ~isempty(expIdx)
+    R.notes{end+1} = sprintf(['%d point(s) rest on a hypothesis or an experiment. They are listed in ' ...
+        'R.rank_exploratory and are NOT part of the ranking.'], numel(expIdx));
 end
 if isempty(R.rank)
     R.notes{end+1} = 'no accepted design in this sweep, so nothing is ranked. See R.violations.';
@@ -298,8 +315,8 @@ if ~o.Quiet
         fprintf('\nSolver notes raised in the sweep (per point in R.solverNotes):\n');
         fprintf('  %s\n', allNotes{:});
     end
-    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted.\n', ...
-            n, sum(R.converged), sum(R.feasible), sum(R.accepted));
+    fprintf('\n%d points: %d converged, %d physically feasible, %d accepted, %d exploratory.\n', ...
+            n, sum(R.converged), sum(R.feasible), sum(R.accepted), sum(R.exploratory));
     if isempty(R.ref)
         fprintf('%s.\n', R.refNote);
     else
@@ -380,15 +397,17 @@ fprintf(fid, '# sensitivity of efficiency and PR to %s (%s), mode %d, model %s, 
         R.variable, R.path, R.mode, R.model, R.diffuser);
 fprintf(fid, ['x_%s,x_SI,PR_imp,PR_stage,PR_target,PR_err,eta_p_imp,eta_p_stage,eta_s_stage,' ...
               'eta_p_target,dPR_pct,dEta_pts,N_rpm,U2,Mu2,phi,power_kW,nWarn,ZI,throat_margin,' ...
-              'converged,evaluated,feasible,accepted,status,failed_checks\n'], ...
+              'converged,evaluated,feasible,accepted,status,failed_checks,' ...
+              'rankable,exploratory,rests_on,i1_requested_deg,i1_generated_deg\n'], ...
         regexprep(R.unit, '[^\w]', ''));
 for k = 1:numel(R.x)
-    fprintf(fid, '%.8g,%.8g,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.4f,%.4f,%.2f,%.3f,%.4f,%.5f,%.3f,%g,%g,%.5f,%d,%d,%d,%d,"%s","%s"\n', ...
+    fprintf(fid, '%.8g,%.8g,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.4f,%.4f,%.2f,%.3f,%.4f,%.5f,%.3f,%g,%g,%.5f,%d,%d,%d,%d,"%s","%s",%d,%d,"%s",%.4f,%.4f\n', ...
         R.x(k), R.x_SI(k), R.PR_imp(k), R.PR_stage(k), R.PR_target(k), R.PR_err(k), ...
         R.eta_p_imp(k), R.eta_p_stage(k), R.eta_s_stage(k), R.eta_p_target(k), ...
         R.dPR_pct(k), R.dEta_pts(k), R.N(k), R.U2(k), R.Mu2(k), R.phi(k), R.power_kW(k), ...
         R.nWarn(k), R.ZI(k), R.throat_margin(k), R.converged(k), R.evaluated(k), ...
-        R.feasible(k), R.accepted(k), R.status{k}, strrep(strjoin(R.violations{k}, '; '), '"', ''''));
+        R.feasible(k), R.accepted(k), R.status{k}, strrep(strjoin(R.violations{k}, '; '), '"', ''''), ...
+        R.rankable(k), R.exploratory(k), strrep(strjoin(R.restsOn{k}, '; '), '"', ''''), R.i1_requested(k), R.i1_generated(k));
 end
 fclose(fid);
 end

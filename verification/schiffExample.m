@@ -12,9 +12,19 @@ function R = schiffExample(outFile, varargin)
 %   r2 = 0.13 m;  r1h/r2 = 0.35;  alpha1 = 0;  mean alpha1' = -60 deg
 %   mean incidence 0;  tB1/r2 = 0.0055, tB/r2 = 0.011 (made dimensionless
 %   with r2: p. 29-30);  BLmax = 0.9
-% FORMULATION switched to the source (docs/11): D1, D2, D3, D4; no size
-%   correction (Schiff has none); tip total pressure from eq (3.17) as
-%   printed, p02 = p01 (1 + eta_I I_B U2^2/(cp T01))^(gamma/(gamma-1)).
+% SETTINGS SHARED BY BOTH COLUMNS OF THE FIRST TABLE, which make this a
+%   REPRODUCTION OF A PRINTED EXAMPLE and not an ordinary package run:
+%     opts.loss.headRelation = 'thesis'   tip total pressure from Schiff eq
+%         (3.17), p02 = p01 (1 + eta_I I_B U2^2/(cp T01))^(gamma/(gamma-1))
+%     opts.corr.enabled = false           no size, Reynolds or clearance
+%         correction (Schiff has none)
+%   The columns differ only in the formulation: published forms D1 to D4, or
+%   the package forms.
+% SECOND TABLE: the same physical inputs with the ORDINARY package settings
+%   (true polytropic relation, size correction on, with the package's own
+%   clearance 0.2 mm and roughness 1.6 um, which are not Schiff's inputs).
+%   It shows what the package gives by itself, not how well it reproduces.
+% NEITHER IS PHYSICAL VALIDATION: fig 8.9 is program output, not a test.
 % NOT PUBLISHED, so not reproducible (p. 34): the straight shroud segment at
 %   the tip ("the same relative length" as on the hub "until too lengthy
 %   line segments are encountered"), and the shroud end slopes, which are
@@ -36,9 +46,12 @@ base = {'caseName', 'Schiff fig 8.8', 'm_dot', 1.0, 'PR', 1.5, 'r2', r2, 'r1h', 
         'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
         'opts.export.writeSurfaces', false};
 src = sourceOptions('D1', 'D2', 'D3', 'D4');
-ws = warning('off', 'all');  d0 = [];  d = [];
+own = {'opts.corr.enabled', true, 'opts.loss.headRelation', 'polytropic'};     % ordinary settings
+ws = warning('off', 'all');  d0 = [];  d = [];  p0 = [];  p1 = [];
 evalc('d0 = meanlineSolve(meanlineConfig(2, base{:}, varargin{:}));');
 evalc('d  = meanlineSolve(meanlineConfig(2, base{:}, src{:}, varargin{:}));');
+evalc('p0 = meanlineSolve(meanlineConfig(2, base{:}, own{:}, varargin{:}));');
+evalc('p1 = meanlineSolve(meanlineConfig(2, base{:}, own{:}, src{:}, varargin{:}));');
 warning(ws);
 
 rows = { ... % name, unit, printed, digits, extractor
@@ -63,10 +76,11 @@ rows = { ... % name, unit, printed, digits, extractor
  'Mean streamline length',        'm',   0.122714,  @(d) d.outer.LB
  'Power required',                'kW',  40.0543,   @(d) d.cfg.m_dot*d.gas.cp*(d.outer.T02 - d.cfg.T0_1)/1e3 };
 
-fprintf(fid, ['SCHIFF (2013) FIG 8.8 INPUTS -> FIG 8.9 RESULTS\n' ...
+fprintf(fid, ['SCHIFF (2013) FIG 8.8 INPUTS -> FIG 8.9 RESULTS: reproduction of a printed example, not validation\n' ...
+              'both columns: headRelation = thesis (Schiff 3.17), size correction OFF\n' ...
               'difference = package - printed, in percent of the printed value (angles in deg)\n\n']);
 fprintf(fid, '%-32s %-4s %11s | %11s %9s | %11s %9s\n', 'quantity', 'unit', 'printed', ...
-        'source form', 'diff', 'default', 'diff');
+        'D1 to D4', 'diff', 'package form', 'diff');
 R.printed = [];  R.value = [];  R.default = [];
 for k = 1:size(rows, 1)
     p = rows{k,3};  v = rows{k,4}(d);  v0 = rows{k,4}(d0);
@@ -75,6 +89,18 @@ for k = 1:size(rows, 1)
     R.printed(end+1) = p;  R.value(end+1) = v;  R.default(end+1) = v0;
 end
 R.names = rows(:,1);  R.design = d;  R.default_design = d0;
+fprintf(fid, ['\nTHE SAME PHYSICAL INPUTS WITH THE ORDINARY PACKAGE SETTINGS\n' ...
+              'both columns: headRelation = polytropic, size correction ON (clearance 0.2 mm, Ra 1.6 um: package values, not Schiff''s)\n']);
+fprintf(fid, '%-32s %-4s %11s | %11s %9s | %11s %9s\n', 'quantity', 'unit', 'printed', 'D1 to D4', 'diff', 'package form', 'diff');
+R.ordinary = [];  R.ordinaryDefault = [];
+for k = 1:size(rows, 1)
+    p = rows{k,3};  v = rows{k,4}(p1);  v0 = rows{k,4}(p0);
+    if strcmp(rows{k,2}, 'deg'), e = [v v0] - p;  u = ' deg'; else, e = 100*([v v0]/p - 1);  u = ' %  '; end
+    fprintf(fid, '%-32s %-4s %11.6g | %11.6g %+8.3f%s | %11.6g %+8.2f%s\n', rows{k,1}, rows{k,2}, p, v, e(1), u, v0, e(2), u);
+    R.ordinary(end+1) = v;  R.ordinaryDefault(end+1) = v0;
+end
+R.ordinary_design = p1;
+fprintf(fid, 'size correction applied to the impeller efficiency: %+.4f (D1 to D4), %+.4f (package form)\n', p1.corr.applied, p0.corr.applied);
 
 % --- what the printed numbers themselves say about the formulation
 U2 = 238.237;  Cu2 = d.coeff.I_B*U2;  Cm2 = Cu2/tan(65.6067/deg);

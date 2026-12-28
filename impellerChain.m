@@ -62,6 +62,9 @@ function ch = impellerChain(cfg)
 %   opts.outer.Zforce = n solves at exactly n blades, with no search, for
 %   comparisons. BL may then exceed BLmax: bladeCount.BLok = false and the
 %   acceptance gate rejects the design.
+% EXPERIMENT (opts.experiment, docs/12): the requested incidence and the slope
+%   ratio of the ruled blade become unknowns of the loop of each count, see
+%   convergeExperiment below. Off by default.
 % INCIDENCE
 %   opts.source.incidenceLimit = 'meridionalHypothesis' raises the mean
 %   incidence until the hypothetical bound in incidenceLimit.m is met.
@@ -181,12 +184,19 @@ ch.bladeCount  = bc;
 end
 
 % ======================================================================
-function inlet = runInlet(cfg, ZI)
+function inlet = runInlet(cfg, ZI, i1x, qx)
+% i1x [deg], qx: requested incidence and slope ratio of the experiment
+% (convergeExperiment); absent in the ordinary calculation.
 args = inletOptionArgs(cfg, ZI);
+if nargin > 2
+    args{find(strcmp(args, 'i1_bar_deg')) + 1} = i1x;
+    args = [args, {'AngleLaw', cfg.opts.experiment.inletAngleLaw, 'SlopeRatio', qx}];
+end
 solveIn = @(a) impellerDesign(cfg.m_dot, cfg.T0_1, cfg.P0_1, cfg.alpha1_deg, ...
                               cfg.N, cfg.r2, cfg.r1h, a{:});
 inlet = solveIn(args);
 i1 = cfg.opts.inlet.i1_bar_deg;
+if nargin > 2, i1 = i1x; end
 inlet.limitActive = false;  inlet.limitConverged = true;
 if strcmpi(cfg.opts.source.incidenceLimit, 'meridionalHypothesis')
     % Fixed point on the mean incidence: the bound depends on Cm1 and a1*'
@@ -268,6 +278,10 @@ c = struct('Z', Z, 'converged', false, 'iters', 0, 'residual', NaN, 'oscillated'
            'selected', ~isnan(cfg.opts.outer.Zforce), 'outer', [], 'corr', [], 'inlet', []);
 inlet = runInlet(cfg, Z);
 gArgs = geometryArgs(cfg);
+if experimentOn(cfg)
+    c = convergeExperiment(cfg, coeff, Z, BLmax, LB, inlet, gArgs, c);
+    return
+end
 omegaLB = cfg.opts.outer.LBrelax;  R = [];
 for it = 1:cfg.opts.outer.LBmaxPass
     [outer, corr] = outerWithCorrection(cfg, coeff, inlet, Z, LB);
@@ -284,6 +298,89 @@ for it = 1:cfg.opts.outer.LBmaxPass
 end
 c.iters = it;  c.residual = r;
 if ~c.converged && isempty(c.reason), c.reason = 'camber length iteration exhausted'; end
+c = finishCount(c, inlet, outer, corr, geo, BLmax);
+end
+
+% ======================================================================
+function on = experimentOn(cfg)
+x = cfg.opts.experiment;
+on = ~(strcmpi(x.inletAngleLaw, 'linear') && strcmpi(x.generatedTarget, 'off'));
+end
+
+% ======================================================================
+function c = convergeExperiment(cfg, coeff, Z, BLmax, LB, inlet, gArgs, c)
+% One integer count with the inlet inside the geometry loop. EXPERIMENT, a
+% derivation of this project (docs/12, section 3), not a published method.
+%   unknowns   L_B [m]; i1, the requested mean incidence [deg]; q, the slope
+%              ratio at the leading edge [-]
+%   residuals  L_B(blade) - L_B                              < 1e-9 m
+%              target - generated mean incidence             < 1e-10 rad
+%              q(blade) - q                                  < 1e-9
+%              The second applies with a generatedTarget, the third with
+%              inletAngleLaw = 'generated'; otherwise they are zero.
+%   target     'prescribed': the number given.  'D7bound': the incidence at
+%              which sin(beta1) = 1.2 Cm1/a1*' for the CURRENT inlet state
+%              (HYPOTHESIS); it moves with Cm1 and r1m until all settle.
+%   update     substitution, all three at once, no relaxation. d(generated)/
+%              d(requested) is 0.85 to 0.95 here, so each pass removes most
+%              of the error.
+%   inlet      r1s and r1m are re-solved inside runInlet at every pass, so
+%              continuity and the equal-area radius belong to the same state
+%   failure    maxPass exhausted, an unattainable bound, a requested
+%              incidence outside +-25 deg, or an error in the geometry: the
+%              count is marked not converged, with the reason and the last
+%              residuals. It is never selected or ranked.
+x = cfg.opts.experiment;  deg = pi/180;
+useQ = strcmpi(x.inletAngleLaw, 'generated');  useT = ~strcmpi(x.generatedTarget, 'off');
+i1 = cfg.opts.inlet.i1_bar_deg;  q = 1;  if useQ, q = 0.65; end        % start only
+e = struct('law', lower(x.inletAngleLaw), 'target', lower(x.generatedTarget), 'target_deg', NaN, 'i1_requested_deg', i1, ...
+           'i1_generated_deg', NaN, 'q', q, 'resLB', NaN, 'resInc', NaN, 'resQ', NaN, 'converged', false, 'passes', 0, 'trace', zeros(0, 5));
+outer = [];
+for it = 1:x.maxPass
+    c.iters = it;
+    try
+        inletN = runInlet(cfg, Z, i1, q);
+        [outerN, corrN] = outerWithCorrection(cfg, coeff, inletN, Z, LB);
+        geo = impellerGeometry(inletN, outerN, cfg.r2, cfg.r1h, coeff.phi, gArgs{:}, 'ExportDir', '', 'Quiet', true);
+        ms  = meanStreamline(geo, Z, 'Nchi', cfg.opts.geom.Nchi);
+        le  = leadingEdgeIncidence(geo, inletN, Z);
+    catch err
+        c.reason = ['experiment stopped: ' err.message];  break;
+    end
+    inlet = inletN;  outer = outerN;  corr = corrN;  geoL = geo;
+    e.resLB = ms.LB - LB;  e.resInc = 0;  e.resQ = 0;
+    e.i1_requested_deg = i1;  e.i1_generated_deg = le.station(2).i_real/deg;  e.q = q;
+    if useT
+        if strcmpi(x.generatedTarget, 'prescribed')
+            e.target_deg = x.generatedIncidence_deg;
+        else
+            L = incidenceLimit(inlet, i1*deg, cfg.gas);
+            if ~L.meridional.attainable, c.reason = 'hypothetical bound not attainable at this flow state'; break; end
+            e.target_deg = L.meridional.i1_required/deg;
+        end
+        e.resInc = e.target_deg*deg - le.station(2).i_real;
+    end
+    if useQ, e.resQ = le.sPrime(2)/le.sPrime(1) - q; end
+    e.trace(end+1,:) = [i1, q, e.resLB, e.resInc, e.resQ];
+    if ~all(isfinite([e.resLB, e.resInc, e.resQ])), c.reason = 'residual not finite'; break; end
+    if abs(e.resLB) < 1e-9 && abs(e.resInc) < 1e-10 && abs(e.resQ) < 1e-9, c.converged = true; break; end
+    LB = LB + e.resLB;  i1 = i1 + e.resInc/deg;  q = q + e.resQ;
+    if abs(i1) > 25, c.reason = sprintf('requested incidence left +-25 deg (%.1f)', i1); break; end
+end
+c.residual = e.resLB;  c.oscillated = false;
+if isempty(outer)                          % not even one pass: keep the plain inlet, marked failed
+    [outer, corr] = outerWithCorrection(cfg, coeff, inlet, Z, LB);
+    geoL = impellerGeometry(inlet, outer, cfg.r2, cfg.r1h, coeff.phi, gArgs{:}, 'ExportDir', '', 'Quiet', true);
+end
+if ~c.converged && isempty(c.reason), c.reason = 'generated-incidence iteration exhausted'; end
+c = finishCount(c, inlet, outer, corr, geoL, BLmax);
+e.converged = c.converged;  e.passes = c.iters;
+c.inlet.experiment = e;
+end
+
+% ======================================================================
+function c = finishCount(c, inlet, outer, corr, geo, BLmax)
+% Flags and results of one count, the same for both loops.
 sub = {inlet.state.converged, 'inlet not converged'; inlet.limitConverged, 'incidence limit not met'; ...
        outer.converged, 'outer loop not converged'; corr.converged, 'size correction not converged'; ...
        geo.shroudFit.converged, 'mid-passage area not converged'};
