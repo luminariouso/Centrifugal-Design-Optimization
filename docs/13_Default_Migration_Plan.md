@@ -160,7 +160,7 @@ One command takes back code, test selection, fixtures and documents together. A 
 | Fixtures | `testReference_thesis.mat` and `testReference_mode3.mat` leave; the five others never moved |
 | Documents | README, this file, `docs/02`, `06`, `08`, `09`, `11`, `12` |
 
-Rehearsed in a copy: merge into `fba37e2`, then the first command. No file differs from `fba37e2` afterwards [R 72]. To merge again later, revert the revert first.
+Rehearsed in a copy: merge into `fba37e2`, then the first command. No file differs from `fba37e2` afterwards [R 72, 82]. To merge again later, revert the revert first.
 
 For a single calculation no return is needed: add `sourceOptions('legacy')`.
 
