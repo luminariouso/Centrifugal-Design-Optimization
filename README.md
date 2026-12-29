@@ -38,6 +38,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
 | **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
 | **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
+| **[14 Impeller losses, investigation](docs/14_Impeller_Loss_Investigation.md)** | Sprint 2A: loss accounting, incidence, feasibility, transonic limits, proposed framework. Nothing implemented |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
