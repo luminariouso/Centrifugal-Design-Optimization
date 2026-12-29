@@ -429,7 +429,7 @@ Environment: GNU Octave 8.4.0, Linux x86-64. Python 3.13.18, NumPy 2.5.3, SciPy 
 
 | Other check | Result |
 |---|---|
-| bit comparison `32388a8` with `ffab1c5`, defaults and D1 to D7, modes 1 and 3 | 273 fields in each of 7 cases, none differs [R 52] |
+| exact numerical agreement (`==`) of `32388a8` with `ffab1c5`, defaults and D1 to D7, modes 1 and 3 | 273 fields in each of 7 cases, none differs [R 52] |
 | `independent_inlet.py`, 11 designs, one simultaneous root find each | incidence within 0.014°, margin 0.15 points, PR 0.00015. Final residuals at most 1e-12 [R 49] |
 | SciPy warnings, kept and printed | one, in case U: "not making good progress" from the inner `fsolve` (asked for 1e-13). Its final residual is 1.1e-16 |
 | `check_terms.py`, plain Python | 11 of 11 within 1e-8° [R 50] |

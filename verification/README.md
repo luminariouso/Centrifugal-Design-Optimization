@@ -24,10 +24,12 @@ Written for the December 2026 audit ([docs](../docs)). They check the package fr
 | `formulationOf.m` | reads the five forms back from a finished configuration | |
 | `inletStudy.m` | requested against built incidence, both sides of Eq. (12), continuity split, fixed and updated target, the opt-in inlet experiment, modes 1 and 3, finer grids ([docs/12](../docs/12_Inlet_Verification.md)) | `results/27` to `34`, `39` |
 | `independent_inlet.py` | the experiment's designs solved again in Python, all inlet unknowns at once | `inlet_reference.json`, `results/43` |
-| `compareRevisions.m` | bit comparison of two revisions: named configurations; defaults against the case with equal options; deliberate default differences apart | `results/44`, `52` (first version), `63` |
+| `compareRevisions.m` | exact numerical agreement (`==`, no tolerance) of two revisions; binary representations are not compared: named configurations; defaults against the case with equal options; deliberate default differences apart | `results/44`, `52` (first version), `63`, `81` |
 | `check_terms.py` | endwall and flow-angle term of the requested incidence, 11 stored designs, plain Python | `results/50` |
-| `matlabEvidence.m` | all three suites with full defaults, environment, commit, failures and `MISS` findings by name, ER-18, six baselines, file list, conditions of [docs/13](../docs/13_Default_Migration_Plan.md); **meant for native MATLAB** | a fresh folder `results/matlab_<time>`; earlier user-reported run, commit unknown: `results/61` |
-| `baselineCheck.m` | the six stored baselines by name and SHA-256: missing, added, changed | |
+| `matlabEvidence.m` | all three suites with full defaults, environment, commit, expected completion, counts, skipped tests and known failures of each suite, `MISS` findings by name, ER-18, seven baselines, file list, conditions of [docs/13](../docs/13_Default_Migration_Plan.md); **meant for native MATLAB** | a fresh folder `results/matlab_<time>`; earlier user-reported run, commit unknown: `results/61` |
+| `suiteEvidence.m` | reads one suite log: last line, counts, skipped tests, each known failure exactly once | |
+| `mode3Reference.m` | the 14 values of the Mode 3 baseline and their comparison | `results/76` |
+| `baselineCheck.m` | the seven stored baselines by name and SHA-256: missing, added, changed | |
 | `packageManifest.m`, `candidate_manifest.txt` | SHA-256 of every package file: write, or check a folder against the list | |
 | `sha256File.m` | SHA-256 without Java or .NET | |
 | `packageFingerprint.m` | one number for the content of the package files, for machines without git | |
@@ -35,7 +37,7 @@ Written for the December 2026 audit ([docs](../docs)). They check the package fr
 
 `results/24` and `results/25` are the outputs of `runTests` and `testSourceForms` at the earlier revision; `results/40`, `41` and `42` are `runTests`, `testSourceForms` and `testInletChecks` at `2e93695`.
 `results/45` to `52` are the second round of docs/12 (`identity`, `ratios`, `ranking`, `refine`, `independent_inlet.py`, `check_terms.py`, `refine3`, `compareRevisions`), `53` to `55` the suites before and `56` to `58` after it, `60` is `refine3fixed`, `59` the dry run of [docs/13](../docs/13_Default_Migration_Plan.md).
-`results/62` to `75` belong to the default migration: `62` new baseline against the old one, `63` `compareRevisions`, `64` to `67` the suites, `68` Schiff, `69` forms of every study case, `70` calibration and vaned studies with both formulations, `71` stored studies repeated, `72` rehearsal of the way back, `73` contour and run time, `74` planted faults, `75` the suites with the named options only.
+`results/62` to `75` belong to the default migration: `62` new baseline against the old one, `63` `compareRevisions`, `64` to `67` the suites, `68` Schiff, `69` forms of every study case, `70` calibration and vaned studies with both formulations, `71` stored studies repeated, `72` rehearsal of the way back, `73` contour and run time, `74` planted faults, `75` the suites with the named options only. `76` to `81` belong to the second candidate: `76` Mode 3 baseline and the reason for its tolerances, `77` to `80` the suites and their summary, `81` `compareRevisions`, `82` rehearsal of the way back.
 Logs `01` to `08`, `13` to `22` and `24` were made while the legacy forms were the defaults; "default" in them means `sourceOptions('legacy')`.
 `results/35` to `38` repeat `schiffExample` and the friction, transition and thickness parts of `solverVerification` there. `results/03` and part D of `results/09` hold the audit's corrected designs;
 their margins are superseded (docs/11, section 10).

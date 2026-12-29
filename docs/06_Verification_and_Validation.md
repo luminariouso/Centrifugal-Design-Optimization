@@ -32,7 +32,8 @@ The two failures are the same: "flow passes geometric throat", once per preset. 
 | `testReference_2026-12-05.mat` | 5 December package, frozen |
 | `testReference.mat` | defaults from Sprint 1 to [13](13_Default_Migration_Plan.md), frozen; compared with the explicit legacy forms |
 | `testReference_sourceForms.mat` | D1 to D4 by name, D6, Schiff's example |
-| `testReference_thesis.mat` | the defaults since [13](13_Default_Migration_Plan.md) |
+| `testReference_thesis.mat` | the defaults since [13](13_Default_Migration_Plan.md), modes 1 and 2 |
+| `testReference_mode3.mat` | JetCat in mode 3, both formulations |
 
 Correcting F1 to F6 moved the results. The old file was kept unchanged and a new one added. No command replaces a stored baseline (`writeReference.m`), and `verification/baselineCheck.m` finds missing, added and changed files.
 

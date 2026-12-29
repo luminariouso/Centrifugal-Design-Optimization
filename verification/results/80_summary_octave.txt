@@ -1,0 +1,34 @@
+GNU Octave 8.4.0, x86_64-pc-linux-gnu
+2026-12-29 07:50:38
+commit 35dfa2db51a40580b42be8e67eccd6033ae713e9
+tracked files changed 0, untracked files 0
+79 package files, fingerprint 556075896 (packageFingerprint.m)
+recorded candidate   : every package file is the same (SHA-256)
+
+runTests           pass  162   FAIL  2   skip  1   MISS  0 (design findings)   403 s  
+testSourceForms    pass   49   FAIL  0   skip  0   MISS  1 (design findings)   106 s  
+testInletChecks    pass   99   FAIL  0   skip  0   MISS  3 (design findings)   788 s  
+
+ER-18 string keys    : NOT executed (needs MATLAB string class)
+known failures       : 2 of 2
+   runTests: jetcat: DESIGN: flow passes geometric throat (margin > 0)
+   runTests: nasa: DESIGN: flow passes geometric throat (margin > 0)
+skipped tests        : 1
+   runTests: ER-18 string-key test (MATLAB only; Octave has no string class)
+NEW failures         : 0
+not as expected      : 0 (suiteEvidence.m)
+MISS, design findings: 4
+   testSourceForms: D7 on the generated blade: left 0.55826, right 0.59796, residual -0.03970 (a finding, not a code test)
+   testInletChecks: control, mode 1, D7 off, generated blade: 0.47100 against 0.58843, residual -0.11743, geometric margin -9.020 %
+   testInletChecks: D7, mode 1, generated blade: 0.54558 against 0.58532, residual -0.03973, geometric margin +3.176 %
+   testInletChecks: D7, mode 3, PR 3.600, generated blade: 0.62454 against 0.64979, residual -0.02525, geometric margin +3.007 %
+baseline files       : 7, the expected seven, unchanged before and after
+
+conditions of the default migration (docs/13); the merge stays a human decision
+   NOT MET  native MATLAB
+   met      package files are those of the recorded candidate
+   met      all three suites printed their last line, none stopped
+   met      counts, skipped tests and failures are exactly the expected ones
+   NOT MET  ER-18 executed and passed
+   met      seven baselines present and unchanged, no other, before and after
+   met      each known throat failure exactly once, no other failure

@@ -2,10 +2,11 @@
 
 | | |
 |---|---|
-| Status | **implemented on `dev/sprint1-thesis-defaults`, pull request open for review, not merged.** The merge is your decision |
+| Status | **implemented on `dev/sprint1-thesis-defaults`, pull request open, not merged.** Reviewed by the thesis author on 29 December 2026, who approved D1 to D4 as defaults **subject to a successful native MATLAB run**. The merge remains the author's decision |
 | Built on | `dab6c51` of `dev/sprint1-matlab-evidence`. No intervening work: `main` was still `fba37e2`, no tags, pull request 1 untouched |
-| **Candidate** | commit **`d73666889cc2891e8b1591bf5d6a8568143e917a`**. Later commits on the branch hold documents and logs only |
-| Candidate, file by file | `verification/candidate_manifest.txt`, SHA-256 of 89 files; .mat files byte for byte |
+| **Candidate** | commit **`35dfa2db51a40580b42be8e67eccd6033ae713e9`**. Later commits on the branch hold documents and logs only |
+| Earlier candidate | `d73666889cc2891e8b1591bf5d6a8568143e917a`, 28 December. It differs in tests and evidence scripts only: a Mode 3 baseline and a stricter `matlabEvidence`. No solver file differs |
+| Candidate, file by file | `verification/candidate_manifest.txt`, SHA-256 of 92 files; .mat files byte for byte |
 | Old main, for comparison | `fba37e2`, 69 files, fingerprint 388288988 |
 | **Still missing** | the three suites in **native MATLAB on this candidate** (section 9) |
 
@@ -29,7 +30,7 @@ Five defaults in `meanlineConfig.m`, all together. Nothing else changes a result
 
 ## 2. JetCat before and after
 
-Calculated values [R 63]: old = `dab6c51`, new = the candidate, both with their ordinary defaults, in GNU Octave 8.4.0. **This is numerical verification. No value here has been compared with a measurement.**
+Calculated values [R 63], repeated on the present candidate [R 81]: old = `dab6c51`, new = the candidate, both with their ordinary defaults, in GNU Octave 8.4.0. **This is numerical verification. No value here has been compared with a measurement.**
 
 | | Mode 1, before | Mode 1, after | Mode 3, before | Mode 3, after | Equation |
 |---|---|---|---|---|---|
@@ -61,13 +62,15 @@ Of the 48 stored values of the two presets, **38 change** and 10 are identical: 
 
 ## 3. Evidence
 
+**What "0 fields differ" means.** Exact numerical agreement: every pair is equal under `==`, without a tolerance; NaN counts as equal to NaN. Binary representations are not compared, so -0 and 0 count as equal.
+
 | Check | Result |
 |---|---|
-| Same named configuration, old against new revision, 8 cases, modes 1 and 3 | **0 of 273 fields differ in each case**, 0 options differ [R 63] |
-| **New defaults = former explicit D1 to D4**, modes 1 and 3 | **0 of 273 fields differ** [R 63] |
-| **`legacy` = former defaults**, modes 1 and 3 | **0 of 273 fields differ** [R 63] |
+| Same named configuration, old against new revision, 8 cases, modes 1 and 3 | **0 of 273 fields differ in each case**, 0 options differ [R 63, 81] |
+| **New defaults = former explicit D1 to D4**, modes 1 and 3 | **0 of 273 fields differ** [R 63, 81] |
+| **`legacy` = former defaults**, modes 1 and 3 | **0 of 273 fields differ** [R 63, 81] |
 | Deliberate default differences, listed apart | exactly the five options above [R 63] |
-| Planted faults: one bit of the exit width, one option, one changed and one missing package file | all found [R 74] |
+| Planted faults: exit width changed by the smallest step a double allows, one option, one changed and one missing package file | all found [R 74] |
 | Schiff's example, tip width | legacy **14.2187 mm**, D1 to D4 **12.1859 mm**, printed 12.2069 mm (S fig. 8.9, p. 106) [R 68] |
 | Nine stored studies repeated with named forms | the same numbers; eight lines differ in wording only [R 71] |
 | Named options alone, before the defaults changed (`22510f3`) | all suites as at `dab6c51` [R 75] |
@@ -75,11 +78,11 @@ Of the 48 stored values of the two presets, **38 change** and 10 are identical: 
 
 **Test suites**, full options with the damaged-copy checks, GNU Octave 8.4.0, clean checkout.
 
-| Suite | `dab6c51` [R 56-58] | Candidate [R 64-67] | Expected in MATLAB |
+| Suite | `dab6c51` [R 56-58] | Candidate [R 77-80] | Expected in MATLAB |
 |---|---|---|---|
-| `runTests` | 154 pass, 2 fail, 1 skip | **160** pass, **2 fail**, 1 skip | 161 pass, 2 fail, 0 skip |
+| `runTests` | 154 pass, 2 fail, 1 skip | **162** pass, **2 fail**, 1 skip | 163 pass, 2 fail, 0 skip |
 | `testSourceForms` | 39 pass, 1 `MISS` | **49** pass, 1 `MISS` | the same |
-| `testInletChecks` | 87 pass, 3 `MISS` | **92** pass, 3 `MISS` | the same |
+| `testInletChecks` | 87 pass, 3 `MISS` | **99** pass, 3 `MISS` | the same |
 
 - **Failures.** The two known ones, by name: `DESIGN: flow passes geometric throat (margin > 0)` for JetCat and for NASA. They are true and stay visible.
 - **Skipped in Octave.** ER-18, because Octave has no string class. It must run and pass in MATLAB.
@@ -89,9 +92,9 @@ Of the 48 stored values of the two presets, **38 change** and 10 are identical: 
 
 | Suite | New tests |
 |---|---|
-| `runTests` +6 | effective formulation of the defaults (2 presets and mode 3); `testReference.mat` against the named legacy forms (2); the old mode 3 selector is refused with the new forms (1) |
-| `testSourceForms` +10 | "every option is off by default" became two tests, new forms on and everything else kept (+1); named options (1); D1 alone leaves D2 to D4 off (1); partial lists refused (1); cases of `solverVerification` (2); defaults equal explicit D1 to D4, bit by bit (1); `LBratio` note (1); Schiff's four columns and two widths (2) |
-| `testInletChecks` +5 | SHA-256 against published values (2); missing, added, changed baseline found (1); restored folder (1); `writeReference` never replaces (1) |
+| `runTests` +8 | Mode 3 against its own baseline, both formulations (2); effective formulation of the defaults (2 presets and mode 3); `testReference.mat` against the named legacy forms (2); the old mode 3 selector is refused with the new forms (1) |
+| `testSourceForms` +10 | "every option is off by default" became two tests, new forms on and everything else kept (+1); named options (1); D1 alone leaves D2 to D4 off (1); partial lists refused (1); cases of `solverVerification` (2); defaults equal explicit D1 to D4, exact numerical agreement (1); `LBratio` note (1); Schiff's four columns and two widths (2) |
+| `testInletChecks` +12 | Mode 3 baseline: stored values, a planted change in each kind of value, missing file (4); evidence reader: good log, stopped suite, wrong counts, a second or another failure (3); SHA-256 against published values (2); missing, added, changed baseline found (1); restored folder (1); `writeReference` never replaces (1) |
 
 One test changed its input: "conflicting experiment settings are rejected" relied on the old default and now names `legacy`. Since the defaults include D2, the numerical tests of `runTests` now run on the new forms. The old forms are held by the four frozen comparisons.
 
@@ -117,9 +120,12 @@ The low-level functions `impellerOuterLoop`, `impellerGeometry` and `clampedSpli
 | `testReference_2026-12-05.mat` | frozen | `651abdcfab8e` |
 | `testReference_legacy.mat` | frozen | `7c0955f2ffee` |
 | `testReference_sourceForms.mat` | D1 to D4 by name, D6, Schiff | `283b34e43b7e` |
-| **`testReference_thesis.mat`** | **the new defaults**, own commit `e391e19` | `8176bd386945` |
+| **`testReference_thesis.mat`** | **the new defaults**, modes 1 and 2, own commit `e391e19` | `8176bd386945` |
+| **`testReference_mode3.mat`** | **JetCat, mode 3, both formulations**, own commit `ce6dedd` | `e70b8bf60ecd` |
 
-The five older files are byte for byte the ones of `dab6c51`. `baselineCheck.m` holds the six names and full hashes. It runs before and after `testInletChecks` and `matlabEvidence` and finds missing, added and changed files. A comparison run writes nothing. `writeReference.m` is the only code that stores a baseline, and it refuses an existing file. All files hold calculated values: agreement with them is regression, not validation.
+The five older files are byte for byte the ones of `dab6c51`. `baselineCheck.m` holds the seven names and full hashes. It runs before and after `testInletChecks` and `matlabEvidence` and finds missing, added and changed files. A comparison run writes nothing. `writeReference.m` is the only code that stores a baseline, and it refuses an existing file. All files hold calculated values: agreement with them is regression, not validation.
+
+**Mode 3 has its own file**, because mode 3 trims the speed to the pressure ratio and none of the other files covers that path. 14 values per formulation: speed, blade count, exit width, stage PR, $\eta_p$, $\eta_s$, blade loading, generated incidence at hub, mean and shroud, throat area, geometric margin and the two contracted capacities. Tolerance $10^{-6}$, and $2\cdot10^{-5}$ for the eight values that follow the inlet angle. The reason is the search for that angle, which stops within $10^{-4}$ degrees; a shift of that size moves the generated mean incidence by $1.0\cdot10^{-5}$ and everything else by less [R 76]. The two tolerances are new and belong to this file only.
 
 ## 6. Remaining uncertainties
 
@@ -128,7 +134,6 @@ The five older files are byte for byte the ones of `dab6c51`. `baselineCheck.m` 
 | Native MATLAB | not yet run on the candidate |
 | **The one hardware comparison gets slightly worse** | vane angle of four micro engines (Czarnecki & Olsen 2018): mean difference 2.5° with the legacy forms, **2.9°** now. GT60 and KJ66 are closer, TK50 and MW54 further away. The impellers are the package's own designs, so this tests D1 to D4 only indirectly [R 70] |
 | JetCat pressure ratio | mode 1 gives 4.33 against the manufacturer's 3.6, 20.1 % too high (before: 20.6 %). Not explained by D1 to D4 |
-| Mode 3 has no stored baseline | it is covered by the bit comparison of revisions [R 63], and by tests of the target PR |
 | Mixing loss (D5), $k$ of the friction law | open, as in [12](12_Inlet_Verification.md), section 6 |
 | Shroud contour | its radius first falls below the inlet radius, by 2.2 mm (JetCat) in the new form and 2.9 mm in the old one [R 73]. `impellerGeometry` warns about it. Not new; the warning now repeats, because the geometry is inside the blade-count loop |
 | Interpretation of the sources | the independent Python code shares my reading |
@@ -151,8 +156,8 @@ One command takes back code, test selection, fixtures and documents together. A 
 | Must go back together | Files |
 |---|---|
 | Code | the five defaults and their comments in `meanlineConfig.m` |
-| Test selection | the baseline name in `runTests.m`; the default test in `testSourceForms.m`; the six names in `testInletChecks.m` and `baselineCheck.m`; `candidate_manifest.txt` |
-| Fixtures | `testReference_thesis.mat` leaves; the five others never moved |
+| Test selection | the baseline name in `runTests.m`; the default test in `testSourceForms.m`; the seven names in `testInletChecks.m` and `baselineCheck.m`; `mode3Reference.m`, `suiteEvidence.m`; `candidate_manifest.txt` |
+| Fixtures | `testReference_thesis.mat` and `testReference_mode3.mat` leave; the five others never moved |
 | Documents | README, this file, `docs/02`, `06`, `08`, `09`, `11`, `12` |
 
 Rehearsed in a copy: merge into `fba37e2`, then the first command. No file differs from `fba37e2` afterwards [R 72]. To merge again later, revert the revert first.
@@ -173,10 +178,12 @@ It writes a fresh folder `verification/results/matlab_<date>_<time>` with three 
 |---|---|
 | native MATLAB | program name |
 | the package files are those of the candidate | SHA-256 of every file against `candidate_manifest.txt`, also without Git |
-| all three suites ran to their end | no stop recorded |
+| all three suites ran to their end | each log ends with `COMPLETED <suite>`, exactly once |
+| **test counts are the expected ones** | 163, 49 and 99 passes, 2, 0 and 0 failures, no skip, 1 and 3 `MISS` |
+| **no test was skipped that should run** | skipped tests by name; in MATLAB none is allowed |
 | ER-18 executed and passed | by name |
-| six baselines present and unchanged, no other | before and after |
-| the failures are exactly the two known ones | by name |
+| seven baselines present and unchanged, no other | before and after |
+| the failures are exactly the two known ones | by name, **each exactly once** |
 
 Send the whole folder. If a comparison fails only at the 1e-12 or 1e-6 level, look at the difference first. Do not widen a tolerance.
 

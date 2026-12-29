@@ -431,7 +431,7 @@ The largest shift is 0.2 points. Loading changes by at most 0.0004, PR, efficien
 | Test | Environment | Result |
 |---|---|---|
 | `runTests` (existing suite, untouched) | Octave 8.4.0 | 154 pass, **2 fail**, 1 skipped. The failures are the known ones: both presets choke. Skipped: string keys (ER-18), MATLAB only |
-| Default designs against `b524557`, bit by bit (JetCat, high-speed preset, tapered, vaned, mode 3) | Octave 8.4.0 | identical. The acceptance list has one item more (leading-edge metal) |
+| Default designs against `b524557`, `==` without tolerance (JetCat, high-speed preset, tapered, vaned, mode 3) | Octave 8.4.0 | exact numerical agreement. The acceptance list has one item more (leading-edge metal) |
 | `testSourceForms` (new) | Octave 8.4.0 | 36 pass, 0 fail |
 | `solverVerification`, `schiffExample` | Octave 8.4.0 | all sections completed |
 | `independent_sources.py`: other numerical methods, 9 designs (6 in mode 1, 2 in mode 3, Schiff) | Python 3 | agrees: largest difference 0.16 % (throat area), 0.19 points of margin, 0.003 % in PR |
