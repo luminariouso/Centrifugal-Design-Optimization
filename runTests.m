@@ -2,7 +2,8 @@ function pass = runTests(varargin)
 % RUNTESTS  Regression harness for the design package.
 %
 %   runTests                 % run all checks against stored references
-%   runTests('Update',true)  % RE-BASELINE: overwrite the reference file
+%   runTests('Update',true)  % write the baseline of the defaults, only if the
+%                            % file does not exist (writeReference.m)
 %   runTests('Mode3',false)  % skip the (slower) mode-3 stage-PR trim test
 %   runTests('FixtureDir',d) % read the baselines from folder d (used by
 %                            % testInletChecks with damaged temporary copies)
@@ -28,16 +29,22 @@ function pass = runTests(varargin)
 %       changes that are internally consistent but move the answer.
 %
 % Re-baseline ONLY when a change is intended and understood; the diff
-% printed on failure tells you what moved.
+% printed on failure tells you what moved. The new values go to a NEW file.
 %
 % FIXTURES (all MATLAB-readable binary since 2026-12-20, ER-12)
-%   testReference.mat             current defaults (re-baselined 2026-12-20)
-%   testReference_2026-12-05.mat  5 Dec package; reproduced with every
-%                                 opts.compat switch set to 'legacy'
-%   testReference_2026-11-24.mat  reproduced with corrections off + legacy
-%   testReference_legacy.mat      pre-2026-11-24; legacy loss switches + legacy
-% The three frozen fixtures prove that each 2026-12-20 correction is the
-% ONLY thing that moved its numbers.
+%   testReference_thesis.mat      package defaults, D1 to D4 (docs/13)
+%   testReference_mode3.mat       Mode 3, defaults and legacy formulation
+%                                 (verification/mode3Reference.m)
+%   testReference.mat             defaults from 2026-12-20 to docs/13; frozen,
+%                                 reproduced with the legacy formulation
+%   testReference_2026-12-05.mat  5 Dec package; reproduced with the legacy
+%                                 formulation and every opts.compat switch 'legacy'
+%   testReference_2026-11-24.mat  the same with the corrections off
+%   testReference_legacy.mat      pre-2026-11-24; the same with the old loss switches
+% The frozen fixtures prove that each correction is the ONLY thing that
+% moved its numbers. 'Legacy formulation' means the five fields that
+% sourceOptions('legacy') sets; every comparison reads them back from the
+% finished configuration (formulationOf.m) and fails if they are not as named.
 %
 % WHAT THE CHECKS PROVE (docs/06 keeps these apart)
 %   code verification     formulae against worked values and exact limits
@@ -48,7 +55,9 @@ function pass = runTests(varargin)
 %                         check; the failure is genuine and is kept visible.
 %   No test here compares with experiment. None is available for either case.
 % INPUT/OUTPUT  options above; returns pass (logical). Tolerance 1e-6
-%   relative on stored values, 1e-12 for the 5 Dec reproduction.
+%   relative on stored values, 1e-12 for the 5 Dec reproduction; Mode 3 see
+%   mode3Reference.m. The last line 'COMPLETED runTests' shows that the
+%   suite ran to its end (verification/suiteEvidence.m).
 
 p = inputParser;
 p.addParameter('Update', false);
@@ -61,14 +70,20 @@ tol      = p.Results.Tol;
 
 fx = p.Results.FixtureDir;
 if doUpdate && ~isempty(fx), error('runTests: Update writes the real baseline; do not combine it with FixtureDir.'); end
-refFile = fullfile(fx, 'testReference.mat');
+refFile = fullfile(fx, 'testReference_thesis.mat');    % the defaults
+m3File  = fullfile(fx, 'testReference_mode3.mat');     % Mode 3, both formulations
+if doUpdate && exist(refFile, 'file') == 2 && exist(m3File, 'file') == 2
+    error('runTests: %s and %s exist. A stored baseline is never replaced.', refFile, m3File);
+end
+addpath(fullfile(fileparts(mfilename('fullpath')), 'verification'));
 deg = 180/pi;
 cases = {'jetcat','nasa'};
-% every 2026-12-20 correction switched back to the 5 Dec behaviour
-legacyCompat = {'opts.compat.shroudSpline',  'legacy', ...
+legacySource = sourceOptions('legacy');                % the five old forms of D1 to D4
+% every 2026-12-20 correction switched back to the 5 Dec behaviour as well
+legacyCompat = [legacySource, {'opts.compat.shroudSpline',  'legacy', ...
                 'opts.compat.bladeCount',    'legacy', ...
                 'opts.compat.selector',      'legacy', ...
-                'opts.compat.diffuserInlet', 'legacy'};
+                'opts.compat.diffuserInlet', 'legacy'}];
 
 results = struct();
 pass = true;
@@ -84,6 +99,9 @@ pass = check(pass, 'mode-1 overrides of N, r2, m_dot reach cfg', ...
 cDef = meanlineConfig(1, 'model', 'jetcat');
 pass = check(pass, 'mode-1 model defaults unchanged without overrides', ...
              cDef.N == 80000 && abs(cDef.r2 - 0.0635) < 1e-12 && cDef.m_dot == 0.9);
+bad = false;
+try, meanlineConfig(3, 'model', 'jetcat', 'opts.compat.selector', 'legacy'); catch, bad = true; end
+pass = check(pass, 'mode 3: the old selector is refused with the new formulation (it sizes with the old one)', bad);
 
 for ci = 1:numel(cases)
     name = cases{ci};
@@ -93,6 +111,8 @@ for ci = 1:numel(cases)
                          'opts.export.writeCSV',      false, ...
                          'opts.export.writeBladeGen', false);
     design = meanlineSolve(cfg);
+    pass = check(pass, 'effective formulation of the defaults: thesis (D1 to D4, all five fields)', ...
+                 strcmp(formulationOf(design.cfg), 'thesis'));
 
     in = design.inlet;  o = design.outer;  g = design.geom;  c = design.coeff;
 
@@ -456,14 +476,31 @@ for ci = 1:numel(cases)
         got = struct('P02', dPv.outer.P02, 'PR_stage', dPv.diffuser.PR_stage, ...
                      'b2geo', dPv.geom.b2geo, 'eta_p_stage', dPv.stage.eta_p_stage, ...
                      'margin_geo', dPv.throat.margin_geo);
-        okP = compareOne(name, got, Pv, prevReq, tol, setdiff(currentFields(), prevReq));
+        okP = isLegacy(cfgP) && compareOne(name, got, Pv, prevReq, tol, setdiff(currentFields(), prevReq));
     end
     pass = check(pass, sprintf('[%s] corrections off == 2026-11-24 baseline', name), okP);
 end
 
+% ---------------- the former defaults, named ----------------
+oldFile = fullfile(fx, 'testReference.mat');
+fprintf('\n--- legacy formulation == testReference.mat (the defaults before D1 to D4) ---\n');
+[Ol, why] = loadReference(oldFile);
+for ci = 1:numel(cases)
+    name = cases{ci};  okO = false;
+    if ~isempty(why)
+        fprintf('  %s\n', why);
+    else
+        cfgO = meanlineConfig(1, 'model', name, 'opts.export.writeCSV', false, ...
+                   'opts.export.writeBladeGen', false, legacySource{:});
+        wsO = warning('off','all');  dO = meanlineSolve(cfgO);  warning(wsO);
+        okO = isLegacy(cfgO) && compareOne(name, refFields(dO), Ol, currentFields(), tol, {});
+    end
+    pass = check(pass, sprintf('[%s] legacy formulation == testReference.mat', name), okO);
+end
+
 % ---------------- 5 Dec package reproduced with every compat switch legacy ----------------
 decFile = fullfile(fx, 'testReference_2026-12-05.mat');
-fprintf('\n--- opts.compat.* = legacy reproduces the 2026-12-05 package ---\n');
+fprintf('\n--- legacy formulation and opts.compat.* = legacy reproduce the 2026-12-05 package ---\n');
 [Dz, why] = loadReference(decFile);
 for ci = 1:numel(cases)
     name = cases{ci};  okD = false;
@@ -473,7 +510,7 @@ for ci = 1:numel(cases)
         cfgD = meanlineConfig(1, 'model', name, 'opts.export.writeCSV', false, ...
                    'opts.export.writeBladeGen', false, legacyCompat{:});
         wsD = warning('off','all');  dDz = meanlineSolve(cfgD);  warning(wsD);
-        okD = compareOne(name, refFields(dDz), Dz, currentFields(), 1e-12, {});
+        okD = isLegacy(cfgD) && compareOne(name, refFields(dDz), Dz, currentFields(), 1e-12, {});
     end
     pass = check(pass, sprintf('[%s] all compat legacy == 2026-12-05 package (1e-12)', name), okD);
 end
@@ -650,7 +687,7 @@ for ci = 1:numel(cases)
                       'A_th', dL.throat.A_th, 'margin_geo', dL.throat.margin_geo, ...
                       'CrRatio', dL.throat.CrRatio, 'K', dL.geom.K, ...
                       'wrap_hub', dL.geom.theta_h(end));
-        okL = compareOne(name, got, Lr, legReq, tol, setdiff(currentFields(), legReq));
+        okL = isLegacy(cfgL) && compareOne(name, got, Lr, legReq, tol, setdiff(currentFields(), legReq));
     end
     pass = check(pass, sprintf('[%s] legacy switches reproduce pre-2026-11-24 baseline', name), okL);
 end
@@ -666,12 +703,30 @@ if p.Results.Mode3
     dM = meanlineSolve(cfgM);
     warning(wsM);
     trM = cfgM.designPoint.trim;
+    pass = check(pass, 'mode 3: effective formulation of the defaults is thesis', strcmp(formulationOf(cfgM), 'thesis'));
     pass = check(pass, 'mode 3 trim converged', trM.applied && trM.converged);
     pass = check(pass, 'mode 3 delivers PR_target at the DIFFUSER exit', ...
                  abs(dM.stage.PR_err) < cfgM.opts.designPoint.matchTol);
     pass = check(pass, 'mode 3 trim holds r2 at r2max', abs(dM.cfg.r2 - 0.0635) < 1e-12);
     fprintf('  N %.0f -> %.0f RPM (%+.2f%%), PR_imp %.4f, PR_stage %.4f\n', ...
             trM.N0, trM.N, trM.dN_pct, dM.stage.PR_imp, dM.stage.PR_stage);
+    % Stored Mode 3 values. The legacy forms get their own search and trim.
+    wsM = warning('off', 'all');
+    cfgO = meanlineConfig(3, 'm_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635, ...
+               'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+               'opts.export.writeSurfaces', false, legacySource{:});
+    dO = meanlineSolve(cfgO);  warning(wsM);
+    m3 = struct('thesis', mode3Reference('values', dM), 'legacy', mode3Reference('values', dO));
+    fprintf('  inlet angle of the search: %.6f deg defaults, %.6f deg legacy\n', ...
+            cfgM.opts.inlet.alpha1p_bar_deg, cfgO.opts.inlet.alpha1p_bar_deg);
+    if doUpdate && exist(m3File, 'file') ~= 2
+        writeReference(m3File, m3);  fprintf('  Mode 3 baseline written to %s\n', m3File);
+    end
+    [~, m3msg] = mode3Reference('compare', m3, m3File);
+    m3bad = @(c) any(~cellfun(@isempty, regexp(m3msg, ['^\[' c '\]|^[^\[]'], 'once')));     % a message about this case, or about the file
+    if ~isempty(m3msg), fprintf('  %s\n', m3msg{:}); end
+    pass = check(pass, 'mode 3: defaults == testReference_mode3.mat', ~m3bad('thesis'));
+    pass = check(pass, 'mode 3: legacy formulation == testReference_mode3.mat', isLegacy(cfgO) && ~m3bad('legacy'));
     % ER-04: the selected candidate and the solved design are one
     % calculation -- the optimised inlet angle is carried into cfg, and the
     % impeller chain at the selector's (r2, N) reproduces its outer loop.
@@ -697,17 +752,16 @@ end
 % ---------------- compare or write baseline ----------------
 req = struct();
 for ci = 1:numel(cases), req.(cases{ci}) = currentFields(); end
-if doUpdate
+if doUpdate && exist(refFile, 'file') ~= 2
     [okN, msgN] = compareReference(results, results, req, tol, {});   % complete and finite?
     if ~okN
         fprintf('  %s\n', msgN{:});
         error('runTests: the new results are incomplete or not finite; no baseline was written.');
     end
-    reference = results;  %#ok<NASGU>
-    saveFixture(refFile, 'reference');
+    writeReference(refFile, results);
     fprintf('\nBaseline written to %s (%d cases).\n', refFile, numel(cases));
 else
-    fprintf('\n--- reference comparison ---\n');
+    fprintf('\n--- reference comparison: the defaults == testReference_thesis.mat ---\n');
     [ref, why] = loadReference(refFile);
     if isempty(why)
         [refOK, msg] = compareReference(results, ref, req, tol, {});
@@ -722,7 +776,7 @@ else
     end
 end
 
-fprintf('\n=== %s ===\n\n', ternary(pass, 'ALL TESTS PASS', 'FAILURES ABOVE'));
+fprintf('\n=== %s ===\n\nCOMPLETED runTests\n', ternary(pass, 'ALL TESTS PASS', 'FAILURES ABOVE'));
 end
 
 % ======================================================================
@@ -733,6 +787,13 @@ G.(name) = got;  R.(name) = fields;  W = struct();
 if isfield(ref, name), W.(name) = ref.(name); end
 [ok, msg] = compareReference(G, W, R, tol, exceptions);
 if ~ok, fprintf('  %s\n', msg{:}); end
+end
+
+% ======================================================================
+function ok = isLegacy(cfg)
+% The finished configuration really has all five legacy forms.
+n = formulationOf(cfg);  ok = strcmp(n, 'legacy');
+if ~ok, fprintf('  effective formulation is %s, not legacy\n', n); end
 end
 
 % ======================================================================
@@ -775,19 +836,6 @@ if isfield(design,'throat') && ~isempty(design.throat)
     r.A_th       = design.throat.A_th;
     r.margin_geo = design.throat.margin_geo;
     r.CrRatio    = design.throat.CrRatio;
-end
-end
-
-% ======================================================================
-function saveFixture(fn, varname)
-% MATLAB-readable binary in both environments (ER-12). Octave's default
-% save format is TEXT, which MATLAB's load cannot read.
-v = evalin('caller', varname);  %#ok<NASGU>
-eval([varname ' = v;']);
-if exist('OCTAVE_VERSION', 'builtin') ~= 0
-    save('-mat7-binary', fn, varname);
-else
-    save(fn, varname, '-v7');
 end
 end
 

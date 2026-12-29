@@ -1,5 +1,7 @@
 # 05 Numerical methods
 
+> **Legacy forms.** The numbers here were made with the defaults before [13](13_Default_Migration_Plan.md), now `sourceOptions('legacy')`. Grid study with D1 to D4: [11](11_Solver_Verification.md), `results/22`.
+
 For every iteration: what is unknown, where it starts, what is driven to zero, how it is updated, when it stops, what happens if it does not, and why this method.
 
 ## 1. Iterations
@@ -9,8 +11,8 @@ For every iteration: what is unknown, where it starts, what is driven to zero, h
 | Inlet sizing | `iterateInletSizing` | $r_{1s},\bar r_1$ | $0.55r_2$ and mean of hub and shroud guess | change of both radii < 1e-9 m, before relaxation | successive substitution, relaxation 0.7 | 100 (13 used) | flag false, warning |
 | Blade count, backsweep, $\lambda$ | `impellerOuterLoop` | $Z,\beta_2,\lambda$ | 15, -30°, 1.3 | 1e-4; 1e-6 rad; 1e-5 | successive substitution, none | 60 (5 used) | flag false, warning |
 | Size correction | `impellerChain` | $\Delta\eta$ | 0 | 1e-7 | fixed point | 6 (4 used) | flag false |
-| Integer count | `impellerChain` | $Z$ | $\lceil Z_{free}\rceil$ | $BL\le BL_{max}(1+10^{-6})$ | $Z+1$ | 4 passes | `BLok` false |
-| Blade length per count (option D2) | `impellerChain` | $L_B$ at a fixed integer $Z$ | $r_2$, then the last converged value | $L_B$(blade) $-L_B$(used) < 1e-9 m | substitution, halved if it alternates | 40 (3 to 5 used) | count marked FAILED with its reason, never ranked |
+| Integer count (legacy forms) | `impellerChain` | $Z$ | $\lceil Z_{free}\rceil$ | $BL\le BL_{max}(1+10^{-6})$ | $Z+1$ | 4 passes | `BLok` false |
+| Blade length per count (D2, the default) | `impellerChain` | $L_B$ at a fixed integer $Z$ | $r_2$, then the last converged value | $L_B$(blade) $-L_B$(used) < 1e-9 m | substitution, halved if it alternates | 40 (3 to 5 used) | count marked FAILED with its reason, never ranked |
 | Inlet experiment per count (opt-in, [12](12_Inlet_Verification.md) section 3) | `impellerChain`, `convergeExperiment` | requested incidence, slope ratio $q$, $L_B$ | the angle in `opts.inlet`, 0.65, $r_2$ then the last converged value | 1e-10 rad; 1e-9; 1e-9 m | substitution | 40 (10 used in case V) | count marked FAILED with the last residuals, not selected |
 | Hub angle and rake (option D1) | `impellerGeometry` | mid-passage hub angle | mean of the ends | 1e-10 rad | substitution | 30 | flag false |
 | Shroud control point | `impellerGeometry` | distance from hub | half the inlet height | mid area error < 1e-10 m² | Newton-like, slope reduced by 1.2 | 80 (23, 39 used) | **flag added in this audit** |
@@ -73,4 +75,4 @@ An optimiser that uses gradients will fail on this staircase. Use a gradient-fre
 
 ## 6. Environment
 
-All results were produced with GNU Octave 8.4. **The code has not been run in MATLAB in this audit.** Please run `verification/matlabEvidence.m` there once. One test, string keys (ER-18), can only run in MATLAB.
+All results were produced with GNU Octave 8.4. The three test suites were also run in native MATLAB R2026b on 28 December 2026, with the expected result ([12](12_Inlet_Verification.md), section 11). The studies themselves were not repeated there. One test, string keys (ER-18), can only run in MATLAB.

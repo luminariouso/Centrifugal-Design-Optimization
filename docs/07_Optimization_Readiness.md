@@ -1,5 +1,7 @@
 # 07 Optimisation readiness
 
+> **Legacy forms.** The numbers here were made with the defaults before [13](13_Default_Migration_Plan.md), now `sourceOptions('legacy')`. The sensitivities have not been repeated with D1 to D4 (`variableAudit('', 'thesis')`).
+
 **Verdict: not ready.** The efficiency in this package is a design correlation plus a diffuser march. It does not react to most of the variables an optimiser would move. A search today would exploit the gaps, not improve a compressor.
 
 ## 1. The problem to solve

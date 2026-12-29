@@ -1,6 +1,8 @@
-function solverVerification(section, outFile)
+function C = solverVerification(section, outFile)
 % SOLVERVERIFICATION  Studies behind docs/11 (Sprint 1 solver verification).
 %
+%   solverVerification('forms')        the five effective fields of every case that
+%                                      changes one thing at a time; no design is solved
 %   solverVerification('effects')      D1-D4 one at a time and together, mode 1
 %   solverVerification('count')        blade-count search; 13 against 14 blades
 %   solverVerification('incidence')    requested against realized incidence
@@ -16,16 +18,30 @@ function solverVerification(section, outFile)
 % JetCat duty only (0.9 kg/s, r2 = 63.5 mm, 287 K, 94 598 Pa). Every value
 % is computed by the package; nothing is fitted. Cases that did not converge
 % or break a rule are printed with their status; no ranking is made here.
+% BASE OF THE COMPARISONS: studies that change one thing at a time start from
+% the named LEGACY forms, whatever the package defaults are. 'D1' in a table
+% means legacy + D1, with D2 to D4 off. Every solve reads the forms back
+% from the finished configuration (formulationOf.m) and stops if they differ.
+% OUTPUT  C: only from 'forms', struct array with name, effective, source.
 here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
 fid = 1;  if nargin > 1 && ~isempty(outFile), fid = fopen(outFile, 'w'); end
 ws = warning('off', 'all');
 fprintf(fid, 'solverVerification(''%s'')\n', section);
-ds = {};  df = {};                                      % mode 3 designs, kept for the second table
+ds = {};  df = {};  C = [];                             % mode 3 designs, kept for the second table
 switch section
+case 'forms'
+    L = effectsCases();  F = {'F1','F6','D2','D3','D4','D6'};
+    for m = 0:2^6-1, L{end+1} = [{'legacy'}, F(bitand(m, 2.^(0:5)) > 0)]; end           %#ok<AGROW>
+    fprintf(fid, 'cases of ''effects'' (first 11) and ''attribution'' (64); effective fields of the finished configuration\n');
+    fprintf(fid, '%-24s %-16s %-10s %-8s %-11s %-11s %s\n', 'case', 'effective', 'stations', 'midArea', 'camberLength', 'exitW2', 'tipDistortion');
+    for q = 1:numel(L)
+        o = sourceOptions(L{q}{:});  c = [];  evalc('c = meanlineConfig(1, ''model'', ''jetcat'', o{:});');  s = c.opts.source;
+        C = [C, struct('name', name(L{q}), 'effective', formulationOf(c), 'source', s)];  %#ok<AGROW>
+        fprintf(fid, '%-24s %-16s %-10s %-8s %-11s %-11s %s\n', C(q).name, C(q).effective, s.shroudStations, s.midArea, s.camberLength, s.exitW2, s.tipDistortion);
+    end
 case 'effects'
     head(fid);
-    L = {{}, {'F1'}, {'F6'}, {'D1'}, {'D2'}, {'D3'}, {'D4'}, {'D1','D2'}, {'D1','D2','D3'}, ...
-         {'D1','D2','D3','D4'}, {'D1','D2','D3','D4','D6'}};
+    L = effectsCases();
     len = cell(numel(L), 1);
     for q = 1:numel(L)
         d = solve(1, L{q}{:});  row(fid, name(L{q}), d);
@@ -62,7 +78,7 @@ case 'count'
     cand(fid, solve(1, S{:}, {'opts.outer.LBrelax', 2.0, 'opts.outer.Zforce', 14}));
 case 'incidence'
     S = {'D1','D2','D3','D4'};  deg = 180/pi;
-    sets = {{}, S, [S {'D6'}], [S {'D7'}], [S {'D6','D7'}]};
+    sets = {{'legacy'}, S, [S {'D6'}], [S {'D7'}], [S {'D6','D7'}]};
     fprintf(fid, 'angles in deg from meridional; i = beta - alpha''; formula = tangent-weighted mean, see leadingEdgeIncidence.m\n');
     fprintf(fid, '%-22s %-7s %8s %9s %9s %9s %9s %9s %9s\n', 'case', 'station', 'r [mm]', 'alpha1p', 'beta req', 'beta gen', 'formula', 'i req', 'i gen');
     for q = 1:numel(sets)
@@ -93,13 +109,13 @@ case 'incidence'
     fprintf(fid, '  to realize %.2f deg the linear law must be asked for %.2f deg:\n', tgt, x);
     head(fid);  row(fid, 'requested = target', d);  row(fid, 'realized = target', dd);
 case 'transition'
-    S = {'D1','D2','D3'};
+    S = {'legacy','D1','D2','D3'};
     for q4 = 0:1
         for q5 = 0:1
             L = S;  if q4, L{end+1} = 'D4'; end, if q5, L{end+1} = 'D5'; end          %#ok<AGROW>
             d = solve(1, L{:});  lt = d.lossTrace;  o = d.outer;
             fprintf(fid, '\nlambda in the %s, transition %s: Z %d, beta2 %.2f deg, b2 %.3f mm, lambda %.4f\n', ...
-                    pick(q4, 'work equation (Aungier 1995 eq 17)', 'exit area (default)'), d.tipTransition.mode, ...
+                    pick(q4, 'work equation (Aungier 1995 eq 17)', 'exit area (legacy)'), d.tipTransition.mode, ...
                     o.ZI_round, o.beta2*180/pi, 1e3*d.geom.b2geo, o.lambda);
             fprintf(fid, '  Cm2 used %.2f, mean over A2 %.2f, core %.2f m/s;  A2 %.1f mm2 = %.4f of 2 pi r2 b2;  Q into the diffuser before the transition %.4f\n', ...
                     o.Cm2, o.Cm2_mean, o.Cm2_core, 1e6*o.A2, o.A2/d.tipTransition.A, d.tipTransition.Q_in);
@@ -149,7 +165,7 @@ case 'thickness'
     fprintf(fid, '  blade thickness at the shroud (not a casing wall): passage %.3f mm, leading edge %.4f mm\n', 1e3*[d.geom.thick_shr(51) d.geom.thick_shr(1)]);
 case 'limit'
     S = {'D1','D2','D3','D4'};  deg = 180/pi;
-    sets = {{}, S, [S {'D6'}], [S {'D6','D7'}]};
+    sets = {{'legacy'}, S, [S {'D6'}], [S {'D6','D7'}]};
     fprintf(fid, 'Aungier (1995) eq (12), p. 4: sin(beta1) >= 1.2 W1/a1*'' (angles from tangent), mean radius\n');
     fprintf(fid, '%-22s %8s %8s %8s %8s | %8s %-13s | %8s %-6s %8s\n', 'case', 'W1', 'a1*''', 'M1''', 'sin b1', 'printed', 'attainable?', 'hypoth.', 'met?', 'i1 need');
     for q = 1:numel(sets)
@@ -185,7 +201,7 @@ case 'attribution'
     F = {'F1','F6','D2','D3','D4','D6'};  n = numel(F);  lab = {'margin', 'eta_p', 'PR'};
     V = nan(2^n, 3);  Z = nan(2^n, 1);  bad = 0;
     for m = 0:2^n-1
-        d = solve(1, F{bitand(m, 2.^(0:n-1)) > 0});
+        d = solve(1, 'legacy', F{bitand(m, 2.^(0:n-1)) > 0});
         V(m+1,:) = [100*d.throat.margin_geo, 100*d.stage.eta_p_stage, d.stage.PR_stage];  Z(m+1) = d.outer.ZI_round;
         if ~d.converged.all, bad = bad + 1; V(m+1,:) = NaN; end
     end
@@ -208,7 +224,7 @@ case 'mode3'
                   'angle, then N is trimmed at fixed r2 until the stage total-to-total PR is 3.600.\n' ...
                   'fixed angle: the same duty and trim with the inlet angle kept at 60 deg (speed adjustment only).\n']);
     head(fid);
-    sets = {{}, S, [S {'D6'}], [S {'D6','D7'}]};
+    sets = {{'legacy'}, S, [S {'D6'}], [S {'D6','D7'}]};
     for q = 1:numel(sets)
         ds{q} = solve(3, sets{q}{:});  df{q} = solve(3, sets{q}{:}, {'opts.designPoint.optimizeInlet', false});   %#ok<AGROW>
         row(fid, [name(sets{q}) ' search'], ds{q});
@@ -248,17 +264,28 @@ otherwise
 end
 warning(ws);
 if fid > 1, fclose(fid); end
+if nargout == 0, clear C; end
 end
 
 % ======================================================================
+function L = effectsCases()
+L = {{'legacy'}, {'legacy','F1'}, {'legacy','F6'}, {'legacy','D1'}, {'legacy','D2'}, {'legacy','D3'}, {'legacy','D4'}, ...
+     {'legacy','D1','D2'}, {'legacy','D1','D2','D3'}, {'D1','D2','D3','D4'}, {'D1','D2','D3','D4','D6'}};
+end
+
 function d = solve(mode, varargin)
-% Trailing cell argument: extra name/value pairs.
+% Named items as in sourceOptions.m; they always include a base. Trailing
+% cell argument: extra name/value pairs.
 x = {};
 if ~isempty(varargin) && iscell(varargin{end}), x = varargin{end};  varargin(end) = []; end
 o = sourceOptions(varargin{:});
 b = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false};
 if mode == 1, b = [b, {'model', 'jetcat'}]; else, b = [b, {'m_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635}]; end
 evalc('d = meanlineSolve(meanlineConfig(mode, b{:}, o{:}, x{:}));');
+for k = 1:2:9                                           % the five fields come first in o
+    p = strsplit(o{k}, '.');
+    if ~strcmp(d.cfg.opts.source.(p{3}), o{k+1}), error('solverVerification: %s is %s, asked for %s', o{k}, d.cfg.opts.source.(p{3}), o{k+1}); end
+end
 end
 
 function i = realized(S, x)
@@ -271,7 +298,8 @@ a = {'opts.inlet.Nslice', ns, 'opts.geom.Npts', np, 'opts.geom.Nchi', nc, 'opts.
 end
 
 function s = name(L)
-if isempty(L), s = 'default'; else, s = strjoin(L, '+'); end
+L = L(~strcmp(L, 'legacy'));
+if isempty(L), s = 'legacy'; else, s = strjoin(L, '+'); end
 end
 
 function head(fid)

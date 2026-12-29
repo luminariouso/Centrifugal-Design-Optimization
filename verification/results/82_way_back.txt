@@ -1,0 +1,3 @@
+# rehearsal in a throwaway copy, 2026-12-29: fba37e2, merge commit of dev/sprint1-thesis-defaults at 0a055e270780d179bed8a30f08485a1dcbe80a02, then git revert -m 1
+files that differ from fba37e2 afterwards: 0
+baseline files after the revert: testReference.mat testReference_2026-11-24.mat testReference_2026-12-05.mat testReference_legacy.mat testReference_sourceForms.mat 

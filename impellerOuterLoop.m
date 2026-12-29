@@ -143,8 +143,9 @@ function out = impellerOuterLoop(m_dot, T0_1, P0_1, phi, U2, r2, ...
 %   The grouping of K_lambda (note 2 above) agrees with the structure of
 %   Aungier (4-12), p. 58.
 %
-% SOURCE FORMS AS OPTIONS (decisions D2, D3, D4; the defaults are the 5 Dec
-% forms, so the stored baselines do not move)
+% SOURCE FORMS AS OPTIONS (decisions D2, D3, D4). The fallback values of THIS
+% function stay the 5 Dec (legacy) forms. The package never relies on them:
+% impellerChain passes cfg.opts.source, whose defaults are D2 to D4.
 %   'LB'       camber length [m]; NaN = LBratio*r2. impellerChain passes the
 %              length of the generated blade (meanStreamline.m) when
 %              opts.source.camberLength = 'geometry'. Schiff p. 24, 35.
@@ -175,8 +176,8 @@ function out = impellerOuterLoop(m_dot, T0_1, P0_1, phi, U2, r2, ...
 %              ratio); with 'area' the 5 Dec width A2/(2 pi r2) is kept.
 %   'tB2'      span-effective blade thickness at the tip [m] for (3.60)
 %
-% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT (the defaults;
-% decisions in docs/08):
+% DEPARTURES FROM THE SOURCES FOUND IN THE 2026-12-27 AUDIT (the legacy forms;
+% package defaults until docs/13; decisions in docs/08):
 %   F2  L_B = LBratio*r2 instead of the generated camber length.
 %   F3  W2 = Cm2/cos(beta2) assumes the flow leaves along the blade. The
 %       relative velocity in the actual triangle, slip included, is

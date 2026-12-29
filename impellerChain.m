@@ -94,9 +94,10 @@ function ch = impellerChain(cfg)
 % ASSUMPTIONS AND LIMITS
 %   The integer rule (round UP) is Schiff's: "blades are added until the
 %   blade loading is less or equal to the set value" (p. 106).
-%   By default the camber length L_B is LBratio*r2, NOT the length of the
+%   In the legacy form (camberLength = 'fixedRatio', the default until
+%   docs/13) the camber length L_B is LBratio*r2, NOT the length of the
 %   generated blade, although the source recomputes it here (Schiff figs
-%   3.5, 3.6, p. 35). Finding F2 in docs/04; see above for the option.
+%   3.5, 3.6, p. 35). Finding F2 in docs/04.
 
 gas   = cfg.gas;
 omega = 2*pi*cfg.N/60;

@@ -1,5 +1,7 @@
 # 04 Impeller throat choking investigation
 
+> **Legacy forms.** The numbers here were made with the defaults before [13](13_Default_Migration_Plan.md), now `sourceOptions('legacy')`. Where the text says "default", it means them.
+
 > **Update, solver verification ([11](11_Solver_Verification.md)).** The corrected-design margins below (-12.0, -5.9, +5.4 % and every other row that follows the sources) came from audit code with errors of mine: a mean blade angle in the mid-passage area, different metal in inlet sizing and blade, the wrong blade length line, and "mode 3" designs that were not re-solved to PR 3.6. Current values for JetCat: **-14.5, -9.0 and +3.2 %** in mode 1, **-8.9, -5.1 and +3.0 %** in mode 3. The Sprint 1 margins, the causes and their order stand. Step-by-step reconciliation: [11 §10](11_Solver_Verification.md). The NASA columns were not recomputed (deferred).
 
 ## Answer

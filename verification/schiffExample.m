@@ -18,8 +18,9 @@ function R = schiffExample(outFile, varargin)
 %         (3.17), p02 = p01 (1 + eta_I I_B U2^2/(cp T01))^(gamma/(gamma-1))
 %     opts.corr.enabled = false           no size, Reynolds or clearance
 %         correction (Schiff has none)
-%   The columns differ only in the formulation: published forms D1 to D4, or
-%   the package forms.
+%   The columns differ only in the formulation: published forms D1 to D4
+%   ('thesis'), or the legacy forms. Both are named in every run
+%   (sourceOptions.m), so a change of the package defaults moves no column.
 % SECOND TABLE: the same physical inputs with the ORDINARY package settings
 %   (true polytropic relation, size correction on, with the package's own
 %   clearance 0.2 mm and roughness 1.6 um, which are not Schiff's inputs).
@@ -45,12 +46,12 @@ base = {'caseName', 'Schiff fig 8.8', 'm_dot', 1.0, 'PR', 1.5, 'r2', r2, 'r1h', 
         'opts.corr.enabled', false, 'opts.loss.headRelation', 'thesis', ...
         'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
         'opts.export.writeSurfaces', false};
-src = sourceOptions('D1', 'D2', 'D3', 'D4');
+src = sourceOptions('thesis');  old = sourceOptions('legacy');               % all five fields named in every run
 own = {'opts.corr.enabled', true, 'opts.loss.headRelation', 'polytropic'};     % ordinary settings
 ws = warning('off', 'all');  d0 = [];  d = [];  p0 = [];  p1 = [];
-evalc('d0 = meanlineSolve(meanlineConfig(2, base{:}, varargin{:}));');
+evalc('d0 = meanlineSolve(meanlineConfig(2, base{:}, old{:}, varargin{:}));');
 evalc('d  = meanlineSolve(meanlineConfig(2, base{:}, src{:}, varargin{:}));');
-evalc('p0 = meanlineSolve(meanlineConfig(2, base{:}, own{:}, varargin{:}));');
+evalc('p0 = meanlineSolve(meanlineConfig(2, base{:}, own{:}, old{:}, varargin{:}));');
 evalc('p1 = meanlineSolve(meanlineConfig(2, base{:}, own{:}, src{:}, varargin{:}));');
 warning(ws);
 
@@ -80,27 +81,27 @@ fprintf(fid, ['SCHIFF (2013) FIG 8.8 INPUTS -> FIG 8.9 RESULTS: reproduction of 
               'both columns: headRelation = thesis (Schiff 3.17), size correction OFF\n' ...
               'difference = package - printed, in percent of the printed value (angles in deg)\n\n']);
 fprintf(fid, '%-32s %-4s %11s | %11s %9s | %11s %9s\n', 'quantity', 'unit', 'printed', ...
-        'D1 to D4', 'diff', 'package form', 'diff');
-R.printed = [];  R.value = [];  R.default = [];
+        'D1 to D4', 'diff', 'legacy form', 'diff');
+R.printed = [];  R.value = [];  R.legacy = [];
 for k = 1:size(rows, 1)
     p = rows{k,3};  v = rows{k,4}(d);  v0 = rows{k,4}(d0);
     if strcmp(rows{k,2}, 'deg'), e = [v v0] - p;  u = ' deg'; else, e = 100*([v v0]/p - 1);  u = ' %  '; end
     fprintf(fid, '%-32s %-4s %11.6g | %11.6g %+8.3f%s | %11.6g %+8.2f%s\n', rows{k,1}, rows{k,2}, p, v, e(1), u, v0, e(2), u);
-    R.printed(end+1) = p;  R.value(end+1) = v;  R.default(end+1) = v0;
+    R.printed(end+1) = p;  R.value(end+1) = v;  R.legacy(end+1) = v0;
 end
-R.names = rows(:,1);  R.design = d;  R.default_design = d0;
+R.names = rows(:,1);  R.design = d;  R.legacy_design = d0;
 fprintf(fid, ['\nTHE SAME PHYSICAL INPUTS WITH THE ORDINARY PACKAGE SETTINGS\n' ...
               'both columns: headRelation = polytropic, size correction ON (clearance 0.2 mm, Ra 1.6 um: package values, not Schiff''s)\n']);
-fprintf(fid, '%-32s %-4s %11s | %11s %9s | %11s %9s\n', 'quantity', 'unit', 'printed', 'D1 to D4', 'diff', 'package form', 'diff');
-R.ordinary = [];  R.ordinaryDefault = [];
+fprintf(fid, '%-32s %-4s %11s | %11s %9s | %11s %9s\n', 'quantity', 'unit', 'printed', 'D1 to D4', 'diff', 'legacy form', 'diff');
+R.ordinary = [];  R.ordinaryLegacy = [];
 for k = 1:size(rows, 1)
     p = rows{k,3};  v = rows{k,4}(p1);  v0 = rows{k,4}(p0);
     if strcmp(rows{k,2}, 'deg'), e = [v v0] - p;  u = ' deg'; else, e = 100*([v v0]/p - 1);  u = ' %  '; end
     fprintf(fid, '%-32s %-4s %11.6g | %11.6g %+8.3f%s | %11.6g %+8.2f%s\n', rows{k,1}, rows{k,2}, p, v, e(1), u, v0, e(2), u);
-    R.ordinary(end+1) = v;  R.ordinaryDefault(end+1) = v0;
+    R.ordinary(end+1) = v;  R.ordinaryLegacy(end+1) = v0;
 end
-R.ordinary_design = p1;
-fprintf(fid, 'size correction applied to the impeller efficiency: %+.4f (D1 to D4), %+.4f (package form)\n', p1.corr.applied, p0.corr.applied);
+R.ordinary_design = p1;  R.ordinaryLegacy_design = p0;
+fprintf(fid, 'size correction applied to the impeller efficiency: %+.4f (D1 to D4), %+.4f (legacy form)\n', p1.corr.applied, p0.corr.applied);
 
 % --- what the printed numbers themselves say about the formulation
 U2 = 238.237;  Cu2 = d.coeff.I_B*U2;  Cm2 = Cu2/tan(65.6067/deg);

@@ -30,9 +30,12 @@ The two failures are the same: "flow passes geometric throat", once per preset. 
 | `testReference_legacy.mat` | before 24 November, frozen |
 | `testReference_2026-11-24.mat` | frozen |
 | `testReference_2026-12-05.mat` | 5 December package, frozen |
-| `testReference.mat` | Sprint 1 defaults |
+| `testReference.mat` | defaults from Sprint 1 to [13](13_Default_Migration_Plan.md), frozen; compared with the explicit legacy forms |
+| `testReference_sourceForms.mat` | D1 to D4 by name, D6, Schiff's example |
+| `testReference_thesis.mat` | the defaults since [13](13_Default_Migration_Plan.md), modes 1 and 2 |
+| `testReference_mode3.mat` | JetCat in mode 3, both formulations |
 
-Correcting F1 to F6 will move the results. The present file should then be kept under a dated name, as was done in Sprint 1, and a new one added. Never overwrite it to make a test pass.
+Correcting F1 to F6 moved the results. The old file was kept unchanged and a new one added. No command replaces a stored baseline (`writeReference.m`), and `verification/baselineCheck.m` finds missing, added and changed files.
 
 ## 3. JetCat P500: where each number comes from
 
@@ -47,9 +50,9 @@ Correcting F1 to F6 will move the results. The present file should then be kept 
 | $T_{01}=287$ K, $p_{01}=94\,598$ Pa |  | prescribed input | about 600 m altitude; the data sheet states no reference condition |
 | Vaneless diffuser, $r_5/r_2=1.8$ |  | assumed | micro engines of this type use vaned diffusers (Czarnecki & Olsen 2018) |
 | $\eta_s=0.831$ |  | derived, not measured | your thesis ch. 4.1, cycle analysis |
-| PR 4.340, $\eta_p$ 0.834, $Z$ 17, margin -33.6 % |  | calculated | this package |
+| PR 4.325, $\eta_p$ 0.832, $Z$ 14, margin -14.5 % |  | calculated | this package, defaults D1 to D4. Legacy forms: 4.340, 0.834, 17, -33.6 % |
 
-**What can be compared:** only PR at the rated speed. Mode 1 gives 4.34 against 3.6, **20.6 % too high**. That is a real discrepancy, and mode 3 hides it by lowering the speed to 73 496 rpm. Candidate reasons: the wheel absorbs less work than A's correlation says, the diffuser
+**What can be compared:** only PR at the rated speed. Mode 1 gives 4.33 against 3.6, **20.1 % too high** (legacy forms: 4.34, 20.6 %). That is a real discrepancy, and mode 3 hides it by lowering the speed to 73 576 rpm. Candidate reasons: the wheel absorbs less work than A's correlation says, the diffuser
 or size losses are too small, the rated speed is not the compressor's design point, or the assumed inlet state is wrong. One number cannot separate them.
 
 ## 4. "NASA 8:1" preset: not validation

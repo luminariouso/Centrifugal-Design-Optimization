@@ -1,0 +1,31 @@
+# Mode 3 baseline, written on 2026-12-29 with GNU Octave 8.4.0 from a clean tree at commit cd30f9c762d2cfbc9395df462ffbde1dd5a9d2bf
+# command: runTests('Update', true); it wrote only the file that did not exist. SHA-256 e70b8bf60ecd8dc4a188ed7dec7926ad5ef6c564a1a2dba8589a88e6cccf0418
+# JetCat duty, 0.9 kg/s, stage PR 3.6, r2 at most 63.5 mm. A stored calculation, for regression; it validates nothing.
+
+value                    legacy  thesis (defaults)
+N                   73496.23564        73576.15382
+Z                            16                 13
+b2geo            0.007215479935     0.006405319602
+PR_stage            3.599997236         3.59999795
+eta_p_stage        0.8437486949        0.842108788
+eta_s_stage        0.8138001825       0.8118507808
+BL                 0.8835460187        0.895120328
+i_hub             -0.1635327418      -0.1622788813
+i_mean           -0.03194168573     -0.02065117151
+i_shroud         -0.04122003258     -0.04091159228
+A_th             0.002289867488     0.002718013855
+margin_geo        -0.2311718166     -0.08914389575
+CrRatio            0.7104941023       0.9043667625
+CrReal             0.7289761344       0.9076065582
+
+How far the results move if the inlet-angle search (fminbnd, TolX 1e-4 deg) ends 1e-4 deg away, and if the speed changes by 1e-7 (relative changes).
+Largest: 1.0e-5, mean incidence, D1 to D4. This fixes the tolerance of 2e-5 for the values that follow the inlet angle.
+
+legacy: alpha1p 54.1362355902 deg, N0 73896.836382, N 73496.23564013, trim history of PR error: 1.17e-02 1.95e-03 -7.68e-07  matchTol 0.0001
+alpha +0.0001 deg: N 0.0e+00; ZI 0.0e+00; BL 1.9e-07; b2geo 4.2e-09; PR_stage 7.4e-10; eta_p 5.8e-10; eta_s 6.9e-10; A_th 1.4e-06; margin 3.5e-06; CrRatio 1.7e-06; CrReal 1.4e-06; i_h 3.9e-06; i_m 4.7e-06; i_s 3.8e-06; beta2 0.0e+00; r1s 1.0e-06; 
+alpha -0.0001 deg: N 0.0e+00; ZI 0.0e+00; BL 1.9e-07; b2geo 4.2e-09; PR_stage 7.6e-10; eta_p 5.9e-10; eta_s 7.0e-10; A_th 1.4e-06; margin 3.5e-06; CrRatio 1.7e-06; CrReal 1.4e-06; i_h 3.9e-06; i_m 4.7e-06; i_s 3.8e-06; beta2 0.0e+00; r1s 1.0e-06; 
+N +1e-7: N 1.0e-07; ZI 0.0e+00; BL 5.0e-08; b2geo 1.7e-07; PR_stage 2.1e-07; eta_p 1.3e-08; eta_s 2.3e-08; A_th 7.1e-08; margin 9.2e-08; CrRatio 4.1e-08; CrReal 3.8e-08; i_h 2.3e-08; i_m 1.1e-08; i_s 2.3e-08; beta2 1.0e-08; r1s 2.3e-08; 
+thesis: alpha1p 54.2304065909 deg, N0 73896.836382, N 73576.15381936, trim history of PR error: 9.24e-03 1.60e-03 -5.69e-07  matchTol 0.0001
+alpha +0.0001 deg: N 0.0e+00; ZI 0.0e+00; BL 1.8e-07; b2geo 2.4e-09; PR_stage 2.2e-09; eta_p 1.7e-09; eta_s 2.1e-09; A_th 7.3e-07; margin 3.8e-06; CrRatio 4.2e-07; CrReal 3.6e-07; i_h 3.8e-06; i_m 1.0e-05; i_s 3.8e-06; beta2 1.1e-09; r1s 1.0e-06; 
+alpha -0.0001 deg: N 0.0e+00; ZI 0.0e+00; BL 1.8e-07; b2geo 2.4e-09; PR_stage 2.2e-09; eta_p 1.7e-09; eta_s 2.1e-09; A_th 7.3e-07; margin 3.8e-06; CrRatio 4.2e-07; CrReal 3.6e-07; i_h 3.8e-06; i_m 1.0e-05; i_s 3.8e-06; beta2 1.1e-09; r1s 1.0e-06; 
+N +1e-7: N 1.0e-07; ZI 0.0e+00; BL 6.0e-08; b2geo 1.7e-07; PR_stage 2.1e-07; eta_p 1.4e-08; eta_s 2.4e-08; A_th 6.3e-08; margin 2.1e-07; CrRatio 2.2e-08; CrReal 2.1e-08; i_h 2.4e-08; i_m 1.4e-08; i_s 2.3e-08; beta2 1.6e-08; r1s 2.3e-08; 

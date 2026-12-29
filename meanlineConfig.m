@@ -71,7 +71,7 @@ cfg.opts.inlet.Nslice           = 40;
 cfg.opts.inlet.Relax            = 0.7;
 
 cfg.opts.outer.BLmax            = 0.9;
-cfg.opts.outer.LBratio          = 1.0;
+cfg.opts.outer.LBratio          = 1.0;      % L_B/r2: starting value only, unless camberLength = 'fixedRatio'
 cfg.opts.outer.Z0               = 15;
 cfg.opts.outer.beta2_0_deg      = -30;
 cfg.opts.outer.MaxIter          = 60;
@@ -238,9 +238,11 @@ cfg.opts.compat.selector        = 'consistent';
 cfg.opts.compat.diffuserInlet   = 'mixedOut';
 
 % ---------------- source formulations (decisions D1-D4, D7) --------------
-% The first value is the default and reproduces the stored baselines. The
-% second is the formulation of the cited source. Each can be switched on
-% its own; docs/11 gives equations, pages and before/after results.
+% D1 to D4 together are the DEFAULT since the migration of docs/13: the
+% second value of each line, the form of the cited source. The first value
+% is the legacy form, the default up to commit dab6c51; all five together
+% reproduce testReference.mat. Name them with verification/sourceOptions.m,
+% 'legacy' or 'thesis'. docs/11 has equations, pages and results.
 %   shroudStations 'rotatedX'  | 'arcLength'   equal meridional fractions,
 %                  Schiff App. B, p. 131                          (D1, F1)
 %   midArea        'gross'     | 'net'         local blade metal removed at
@@ -252,15 +254,15 @@ cfg.opts.compat.diffuserInlet   = 'mixedOut';
 %                  searched over independently converged integers  (D2, F2)
 %   tipDistortion  'area'      | 'work'        lambda in the work equation,
 %                  Aungier (1995) eq (17), p. 5                   (D4, F4)
-%   incidenceLimit 'off'       | 'meridionalHypothesis'  HYPOTHESIS, not a
+%   incidenceLimit 'off' (default) | 'meridionalHypothesis'  HYPOTHESIS, not a
 %                  published relation: Aungier (1995) eq (12) read with the
 %                  meridional velocity. The printed form is always evaluated
 %                  and reported (design.checks.incidenceLimit).   (D7, F7)
-cfg.opts.source.shroudStations  = 'rotatedX';
-cfg.opts.source.midArea         = 'gross';
-cfg.opts.source.exitW2          = 'alongBlade';
-cfg.opts.source.camberLength    = 'fixedRatio';
-cfg.opts.source.tipDistortion   = 'area';
+cfg.opts.source.shroudStations  = 'arcLength';
+cfg.opts.source.midArea         = 'net';
+cfg.opts.source.exitW2          = 'triangle';
+cfg.opts.source.camberLength    = 'geometry';
+cfg.opts.source.tipDistortion   = 'work';
 cfg.opts.source.incidenceLimit  = 'off';
 
 % ---------------- inlet experiment (docs/12, section 3) -----------------
@@ -381,6 +383,13 @@ if mode == 3
     % so the throat needs a full solve at each candidate (r2, N). Built
     % here because only this function holds the complete cfg.opts.
     consistent = strcmpi(cfg.opts.compat.selector, 'consistent');
+    % The old selector sizes its candidates with the legacy forms (the
+    % fallback values of impellerOuterLoop.m), whatever opts.source says.
+    if ~consistent && ~(strcmpi(cfg.opts.source.exitW2, 'alongBlade') && ...
+            strcmpi(cfg.opts.source.camberLength, 'fixedRatio') && strcmpi(cfg.opts.source.tipDistortion, 'area'))
+        error(['meanlineConfig: opts.compat.selector = ''legacy'' in mode 3 needs the legacy formulation ' ...
+               '(verification/sourceOptions.m, ''legacy''); otherwise search and final design use different forms.']);
+    end
     chokeFn = [];
     if ~strcmpi(dpo.chokeCheck, 'off')
         if consistent
@@ -725,11 +734,13 @@ for q = 1:size(allowed, 1)
     end
 end
 if strcmpi(src.camberLength, 'geometry') && strcmpi(chkC.bladeCount, 'legacy')
-    error('meanlineConfig: opts.source.camberLength = ''geometry'' needs opts.compat.bladeCount = ''integer''.');
+    error(['meanlineConfig: opts.source.camberLength = ''geometry'' needs opts.compat.bladeCount = ''integer''. ' ...
+           'The old count goes with the legacy formulation, verification/sourceOptions.m, ''legacy''.']);
 end
 if strcmpi(cfg.opts.geom.ShroudMethod, 'offset') && ...
         ~(strcmpi(src.shroudStations, 'rotatedX') && strcmpi(src.midArea, 'gross'))
-    error('meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only.');
+    error(['meanlineConfig: opts.source.shroudStations and midArea apply to ShroudMethod ''spline'' only. ' ...
+           '''offset'' needs ''rotatedX'' and ''gross''.']);
 end
 if ~(cfg.opts.outer.LBmaxPass >= 1) || ~(cfg.opts.outer.LBrelax > 0)
     error('meanlineConfig: opts.outer.LBmaxPass must be >= 1 and opts.outer.LBrelax > 0.');

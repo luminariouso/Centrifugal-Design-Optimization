@@ -1,0 +1,62 @@
+# commit 35dfa2db51a40580b42be8e67eccd6033ae713e9, clean checkout, GNU Octave 8.4.0, 2026-12-29
+# compareRevisions('run', ...) in one process per revision, then 'compare'. Exact numerical agreement (==), no tolerance; binary representations not compared.
+old: dab6c51b22c5271935b9b0c9afcf4a805933062b, tracked files changed: 0
+new: 35dfa2db51a40580b42be8e67eccd6033ae713e9, tracked files changed: 0
+
+1 THE SAME NAMED CONFIGURATION IN BOTH REVISIONS
+mode 1, legacy                                                   273 fields compared, 0 differ; options: 0 differ
+mode 3, legacy                                                   273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4                                                    273 fields compared, 0 differ; options: 0 differ
+mode 3, D1-D4                                                    273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4 + D5                                               273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4 + D6                                               273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 0 differ
+mode 3, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 0 differ
+
+2 ORDINARY DEFAULTS AGAINST THE NAMED CONFIGURATION WITH THE SAME OPTIONS
+mode 1, ordinary defaults (old)  =  mode 1, legacy (new)         273 fields compared, 0 differ; options: 0 differ
+mode 1, ordinary defaults (new)  =  mode 1, D1-D4 (old)          273 fields compared, 0 differ; options: 0 differ
+mode 3, ordinary defaults (old)  =  mode 3, legacy (new)         273 fields compared, 0 differ; options: 0 differ
+mode 3, ordinary defaults (new)  =  mode 3, D1-D4 (old)          273 fields compared, 0 differ; options: 0 differ
+total of parts 1 and 2: 0 differing fields
+
+3 DELIBERATE DIFFERENCES OF THE DEFAULTS (not counted above)
+  opts.source.camberLength: fixedRatio -> geometry
+  opts.source.exitW2: alongBlade -> triangle
+  opts.source.midArea: gross -> net
+  opts.source.shroudStations: rotatedX -> arcLength
+  opts.source.tipDistortion: area -> work
+mode 1, ordinary defaults: 181 of 273 fields differ
+  quantity                                  old          new
+  speed [rpm]                           80000.0      80000.0
+  blades                                     17           14
+  blade loading BL                       0.8642       0.8521
+  stage PR                               4.3399       4.3254
+  exit width [mm]                        6.2862       5.5879
+  exit blade angle [deg]                -33.094      -29.046
+  mean incidence, requested [deg]        +0.000       +0.000
+  mean incidence, generated [deg]        -2.299       -1.893
+  geometric margin [%]                   -33.60       -14.53
+  C_r A_th/A*, sizing angles             0.5323       0.8385
+  C_r A_th/A*, generated blade           0.5805       0.8489
+  eta_p stage                           0.83385      0.83195
+  eta_s stage                           0.79717      0.79494
+  status old: converged, physically infeasible | fails: impeller geometric throat passes the design flow
+  status new: converged, physically infeasible | fails: impeller geometric throat passes the design flow
+mode 3, ordinary defaults: 212 of 273 fields differ
+  quantity                                  old          new
+  speed [rpm]                           73496.2      73576.2
+  blades                                     16           13
+  blade loading BL                       0.8835       0.8951
+  stage PR                               3.6000       3.6000
+  exit width [mm]                        7.2155       6.4053
+  exit blade angle [deg]                -32.713      -28.508
+  mean incidence, requested [deg]        -0.000       -0.000
+  mean incidence, generated [deg]        -1.830       -1.183
+  geometric margin [%]                   -23.12        -8.91
+  C_r A_th/A*, sizing angles             0.7105       0.9044
+  C_r A_th/A*, generated blade           0.7290       0.9076
+  eta_p stage                           0.84375      0.84211
+  eta_s stage                           0.81380      0.81185
+  status old: converged, physically infeasible | fails: impeller geometric throat passes the design flow
+  status new: converged, physically infeasible | fails: impeller geometric throat passes the design flow

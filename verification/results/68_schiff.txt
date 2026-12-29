@@ -1,0 +1,84 @@
+# commit d73666889cc2891e8b1591bf5d6a8568143e917a, clean checkout, GNU Octave 8.4.0, 2026-12-28
+# schiffExample()
+SCHIFF (2013) FIG 8.8 INPUTS -> FIG 8.9 RESULTS: reproduction of a printed example, not validation
+both columns: headRelation = thesis (Schiff 3.17), size correction OFF
+difference = package - printed, in percent of the printed value (angles in deg)
+
+quantity                         unit     printed |    D1 to D4      diff | legacy form      diff
+Inlet flow coefficient           -      0.0644928 |   0.0644928   -0.000 %   |   0.0644928    -0.00 %  
+Inlet absolute velocity          m/s      68.2936 |      68.299   +0.008 %   |      68.299    +0.01 %  
+Inlet mean relative velocity     m/s      136.588 |     136.598   +0.007 %   |     136.598    +0.01 %  
+Inlet width hub to shroud        m      0.0335517 |   0.0335589   +0.021 %   |   0.0335589    +0.02 %  
+Tip width hub to shroud          m      0.0122069 |   0.0121859   -0.172 %   |   0.0142187   +16.48 %  
+Tip total pressure               bar      1.52861 |     1.52861   -0.000 %   |     1.52861    -0.00 %  
+Tip total temperature            K        327.855 |     327.855   +0.000 %   |     327.855    +0.00 %  
+Tip absolute flow angle          deg      65.6067 |     65.6067   +0.000 deg |     65.6067    +0.00 deg
+Tip relative flow angle          deg     -46.7541 |    -46.7541   -0.000 deg |    -46.7541    -0.00 deg
+Tip blade angle                  deg     -34.1733 |    -34.3299   -0.157 deg |    -38.4597    -4.29 deg
+Tip absolute velocity            m/s      176.495 |     176.495   +0.000 %   |     176.495    +0.00 %  
+Tip relative velocity            m/s      106.391 |     106.391   +0.000 %   |     93.0878   -12.50 %  
+Tip speed                        m/s      238.237 |     238.237   +0.000 %   |     238.237    +0.00 %  
+Zero flow slip factor            -       0.888231 |    0.888386   +0.017 %   |    0.891314    +0.35 %  
+Impeller internal efficiency     -       0.942247 |    0.942247   +0.000 %   |    0.942247    +0.00 %  
+Number of blades                 -             20 |          20   +0.000 %   |          20    +0.00 %  
+Blade loading                    -       0.880673 |    0.881501   +0.094 %   |    0.879426    -0.14 %  
+Blade aspect ratio b2/L_B        -      0.0994747 |   0.0994007   -0.074 %   |    0.109374    +9.95 %  
+Mean streamline length           m       0.122714 |    0.122593   -0.098 %   |        0.13    +5.94 %  
+Power required                   kW       40.0543 |     40.0543   +0.000 %   |     40.0543    +0.00 %  
+
+THE SAME PHYSICAL INPUTS WITH THE ORDINARY PACKAGE SETTINGS
+both columns: headRelation = polytropic, size correction ON (clearance 0.2 mm, Ra 1.6 um: package values, not Schiff's)
+quantity                         unit     printed |    D1 to D4      diff | legacy form      diff
+Inlet flow coefficient           -      0.0644928 |   0.0644928   -0.000 %   |   0.0644928    -0.00 %  
+Inlet absolute velocity          m/s      68.2936 |      68.299   +0.008 %   |      68.299    +0.01 %  
+Inlet mean relative velocity     m/s      136.588 |     136.598   +0.007 %   |     136.598    +0.01 %  
+Inlet width hub to shroud        m      0.0335517 |   0.0335589   +0.021 %   |   0.0335589    +0.02 %  
+Tip width hub to shroud          m      0.0122069 |    0.012214   +0.058 %   |   0.0142601   +16.82 %  
+Tip total pressure               bar      1.52861 |     1.52508   -0.231 %   |     1.52485    -0.25 %  
+Tip total temperature            K        327.855 |     327.855   +0.000 %   |     327.855    +0.00 %  
+Tip absolute flow angle          deg      65.6067 |     65.6067   +0.000 deg |     65.6067    +0.00 deg
+Tip relative flow angle          deg     -46.7541 |    -46.7541   -0.000 deg |    -46.7541    -0.00 deg
+Tip blade angle                  deg     -34.1733 |    -34.3214   -0.148 deg |    -38.4597    -4.29 deg
+Tip absolute velocity            m/s      176.495 |     176.495   +0.000 %   |     176.495    +0.00 %  
+Tip relative velocity            m/s      106.391 |     106.391   +0.000 %   |     93.0878   -12.50 %  
+Tip speed                        m/s      238.237 |     238.237   +0.000 %   |     238.237    +0.00 %  
+Zero flow slip factor            -       0.888231 |    0.888381   +0.017 %   |    0.891314    +0.35 %  
+Impeller internal efficiency     -       0.942247 |    0.942247   +0.000 %   |    0.942247    +0.00 %  
+Number of blades                 -             20 |          20   +0.000 %   |          20    +0.00 %  
+Blade loading                    -       0.880673 |     0.88172   +0.119 %   |    0.879426    -0.14 %  
+Blade aspect ratio b2/L_B        -      0.0994747 |    0.099655   +0.181 %   |    0.109693   +10.27 %  
+Mean streamline length           m       0.122714 |    0.122563   -0.123 %   |        0.13    +5.94 %  
+Power required                   kW       40.0543 |     40.0543   +0.000 %   |     40.0543    +0.00 %  
+size correction applied to the impeller efficiency: +0.0005 (D1 to D4), +0.0002 (legacy form)
+
+FORMULATION TEST, printed values only (hand calculation, no package result except I_B(phi))
+  W2 from the triangle 106.391 m/s, along the blade 88.104 m/s; printed 106.391
+  blade loading with L_B = 0.122714 m: 0.880670, with L_B = r2: 0.8313; printed 0.880673
+  lambda needed by the printed blade angle in the work equation: 1.1573
+  blade angle that returns the printed slip factor, acos((1-sigma)^2 Z^1.4): -34.0956 deg; that returns the printed width: -37.3612 deg; printed -34.1733
+  tip width, A2 = m/(rho2 Cm2): 0.012185 m;  A2 = lambda m/(rho2 Cm2): 0.014101 m; printed 0.0122069
+  lambda of the package: 1.1511 (K_lambda 1.0443); with the thesis coefficient 0.22 in (3.20): 1.7048
+
+MEAN STREAMLINE  App. C 0.122593 m; same line on the ruled 3D surface 0.122768 m; printed 0.122714 m
+  halving the annulus area instead of the passage area: 0.121661 m
+
+SHROUD CONTOUR, fig 8.10 (read by eye, +-0.4 mm)
+  z [mm]   r [mm]   normal distance of the printed point from the package contour [mm], + = passage wider in the figure
+     0.0     79.0    -0.06
+     9.9     80.7    +0.57
+    20.0     85.1    +0.47
+    25.7     90.2    +0.14
+    29.4     96.3    +0.12
+    31.6    103.7    +0.59
+    32.7    111.6    +1.13
+    34.0    121.9    +0.84
+    35.0    130.0    +0.03
+
+Fig 8.11 (read by eye): incidence hub / shroud printed -2.3 / -0.57 deg, package -2.31 / -0.58 deg
+  blade angle hub / shroud at inlet printed -53 / -65.3 deg, package -53.0 / -65.3 deg
+  passage area [1e-3 m^2] at 0, 0.2, 0.42, 0.68, 0.88, 1: printed 6.05 7.75 8.5 7.8 7.97 7.87, package 6.13 7.62 8.51 7.50 7.38 7.87
+  mean incidence of the generated ruled blade: requested 0.00, realized 0.28 deg
+
+BLADE COUNTS TESTED (each converged on its own)
+  Z 19  converged 1 in 5 passes  L_B 0.122416 m  BL 0.929663  
+  Z 20  converged 1 in 4 passes  L_B 0.122593 m  BL 0.881501  <- selected

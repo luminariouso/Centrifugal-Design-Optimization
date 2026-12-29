@@ -1,5 +1,7 @@
 # 01 Mathematical foundation
 
+> **Legacy forms.** The numbers here were made with the defaults before [13](13_Default_Migration_Plan.md), now `sourceOptions('legacy')`. The equations marked F1 to F4 and F6 describe those forms; the published ones, now the defaults, are in [11](11_Solver_Verification.md).
+
 Reviewed code: commit `91bec64` (branch `sprint1-correctness`). The numbers in the worked example come from
 `verification/matlab_reference.json`, JetCat P500 preset, mode 1.
 

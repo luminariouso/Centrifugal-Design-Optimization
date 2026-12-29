@@ -1,5 +1,7 @@
 # 03 Sprint 1 verification against the 5 December baseline
 
+> **Legacy forms.** The numbers here were made with the defaults before [13](13_Default_Migration_Plan.md), now `sourceOptions('legacy')`. They remain the record of Sprint 1.
+
 Baseline: `main` at `2181255`. Reviewed: `sprint1-correctness` at `91bec64`. Effects were measured by switching each correction on alone and in sequence
 (`verification/sprint1Effects.m`, output in `verification/results/07_sprint1_effects.txt`). With every switch on `legacy` the 5 December numbers return to a relative
 tolerance of 1e-12, so nothing else moved them.

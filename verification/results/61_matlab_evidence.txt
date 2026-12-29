@@ -1,0 +1,18 @@
+# Native MATLAB run of verification/matlabEvidence.m, made by the user on 28 December 2026.
+# Copied from the console output the user sent. The three suite logs of that run are not stored here yet.
+# USER-REPORTED. The commit that ran is UNKNOWN: MATLAB did not find git. Test counts do not identify it. See docs/13, section 9.
+
+MATLAB 26.2.0.3433840 (R2026b) Update 1, PCWIN64
+commit unknown: git not available, uncommitted files NaN
+2026-12-28 14:45:14
+
+runTests           pass  155   FAIL  2   skip  0   MISS  0 (design findings)   7 s
+testSourceForms    pass   39   FAIL  0   skip  0   MISS  1 (design findings)   10 s
+testInletChecks    pass   87   FAIL  0   skip  0   MISS  3 (design findings)   52 s
+
+ER-18 string keys    : executed, pass
+known failures       : 2 of 2
+   jetcat: DESIGN: flow passes geometric throat (margin > 0)
+   nasa: DESIGN: flow passes geometric throat (margin > 0)
+NEW failures         : 0
+baseline files       : 5, byte for byte unchanged

@@ -1,0 +1,18 @@
+# Rehearsal of the way back (docs/13, section 8) in a temporary clone, 2026-12-28. Nothing was pushed.
+# branch at 3be25d2a21aa80ea4b3b6b5d51b21783844b354c, main at fba37e2d27155a9b82b48ba059e918f784f19ed5
+
+after the trial merge into fba37e2: files that differ from the branch: 0; from fba37e2: 59
+baselines: 6
+
+git revert -m 1 <merge commit>
+files that differ from fba37e2: 0
+baselines: 5, defaults: 5 of 5 legacy
+
+squash merge, then git revert <squash commit>: files that differ from fba37e2: 0
+
+SHA-256 of the five older baselines, here and in dab6c51
+3c9ca77026be5909506c2312ae553153b581bafe8d0a956f361dcc793a0540b5  testReference.mat  same (also on the branch)
+218fb2fac8ce9ddcaea610bd6f27accd2187cde293ce5bfbb94712de060ae4c3  testReference_2026-11-24.mat  same (also on the branch)
+651abdcfab8e40694ed7b2fdad803bd70a7c7b0c27eb883c49062fd660eaeaa0  testReference_2026-12-05.mat  same (also on the branch)
+7c0955f2ffee83c9ddad6fd07eb26f1b30cdda6d2e6891ee83f332a5db899733  testReference_legacy.mat  same (also on the branch)
+283b34e43b7e1706a3c41f2d65772f5d7c0109b705da87c9c0b3fccfe47cd19f  testReference_sourceForms.mat  same (also on the branch)

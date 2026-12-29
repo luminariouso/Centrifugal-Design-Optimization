@@ -3,13 +3,14 @@ function pass = testSourceForms(varargin)
 % checks added for the Sprint 1 solver verification (docs/11).
 %
 %   pass = testSourceForms()                 % about 1 minute in Octave
-%   pass = testSourceForms('Update', true)   % rewrite the source-form baseline
+%   pass = testSourceForms('Update', true)   % write the source-form baseline, only
+%                                            % if the file does not exist
 %   A comparison run never writes; a missing file or value is a failure.
 %
-% Separate from runTests on purpose: runTests and its four fixtures protect
-% the DEFAULT behaviour, which this work does not change. The stored values
-% here are a NEW baseline for the switched-on formulations,
-%   testReference_sourceForms.mat
+% D1 to D4 are the package defaults since the migration of docs/13. Here
+% they are named explicitly, so this file tests the formulation itself. The
+% stored values, testReference_sourceForms.mat, are older than the
+% migration and did not change with it. They are
 % explained in docs/11, section 9. Agreement with it is regression, not
 % validation. The Schiff example compares with PUBLISHED program output; it
 % verifies the implementation of his method, not the method against a test.
@@ -28,10 +29,27 @@ fprintf('\n=== SOURCE FORMULATION TESTS ===\n');
 
 % ------------------------------------------------------------ defaults --
 c = meanlineConfig(1, 'model', 'jetcat');  s = c.opts.source;
-pass = check(pass, 'every source option is off by default', strcmp(s.shroudStations, 'rotatedX') && ...
-    strcmp(s.midArea, 'gross') && strcmp(s.exitW2, 'alongBlade') && strcmp(s.camberLength, 'fixedRatio') && ...
-    strcmp(s.tipDistortion, 'area') && strcmp(s.incidenceLimit, 'off') && isnan(c.opts.outer.Zforce) && ...
-    strcmp(c.opts.compat.diffuserInlet, 'mixedOut') && c.opts.diffuser.k == 0.010);
+thesis = {'arcLength', 'net', 'geometry', 'triangle', 'work'};  legacy = {'rotatedX', 'gross', 'fixedRatio', 'alongBlade', 'area'};
+five   = @(s) {s.shroudStations, s.midArea, s.camberLength, s.exitW2, s.tipDistortion};
+pass = check(pass, 'defaults: D1 to D4 on, all five fields', isequal(five(s), thesis));
+pass = check(pass, 'defaults kept: mixed out, k 0.010, D7 off, no forced count, zero requested incidence, geometric acceptance', ...
+    strcmp(c.opts.compat.diffuserInlet, 'mixedOut') && c.opts.diffuser.k == 0.010 && strcmp(s.incidenceLimit, 'off') && ...
+    isnan(c.opts.outer.Zforce) && c.opts.inlet.i1_bar_deg == 0 && strcmp(c.opts.accept.choke, 'geometric'));
+eff = @(varargin) getfield(getfield(meanlineConfig(1, 'model', 'jetcat', varargin{:}), 'opts'), 'source');      %#ok<GFLD>
+o = sourceOptions('legacy');  t = sourceOptions('thesis');  o1 = sourceOptions('legacy', 'D1');
+pass = check(pass, 'named options: legacy and thesis set all five fields, on any defaults', ...
+    numel(o) == 10 && numel(t) == 10 && isequal(five(eff(o{:})), legacy) && isequal(five(eff(t{:})), thesis) && isequal(five(eff(t{:}, o{:})), legacy));
+pass = check(pass, 'legacy + D1: D1 on, D2 to D4 off', isequal(five(eff(o1{:})), [thesis(1:2), legacy(3:5)]) && strcmp(formulationOf(meanlineConfig(1, 'model', 'jetcat', o1{:})), 'D1'));
+bad = false;
+try, sourceOptions('D1'); catch, bad = true; end
+pass = check(pass, 'a list that leaves some of the five to the defaults is rejected', bad);
+F = [];  evalc('F = solverVerification(''forms'');');  ok = numel(F) == 75;  q = strcmp({F.name}, 'D1');
+for k = 1:numel(F)                                                      % expected fields from the name, not from sourceOptions
+    n = strsplit(F(k).name, '+');  w = legacy;  on = [any(ismember(n, {'D1','F1'})), any(ismember(n, {'D1','F6'})), ismember({'D2','D3','D4'}, n)];
+    w(on) = thesis(on);  ok = ok && isequal(five(F(k).source), w);
+end
+pass = check(pass, 'solverVerification: its D1-only case has D2 to D4 off', sum(q) == 1 && isequal(five(F(q).source), [thesis(1:2), legacy(3:5)]));
+pass = check(pass, 'solverVerification: every one of its 75 single-change cases has the fields its name says', ok);
 bad = false;
 try, meanlineConfig(1, 'model', 'jetcat', 'opts.source.exitW2', 'typo'); catch, bad = true; end
 pass = check(pass, 'a misspelt source option is rejected', bad);
@@ -51,9 +69,9 @@ pass = check(pass, 'arcLength: points lie on the same spline (1e-8 m)', ...
 pass = check(pass, 'arcLength: tangent belongs to the same station (1e-3 rad vs finite difference)', ...
              max(abs(interp1(fX, angX, fr(2:end-1)) - angA(2:end-1))) < 1e-3 && ...
              abs(angA(1)) < 1e-9 && abs(angA(end) - 90*deg) < 1e-9);
-[ptsD, ~] = clampedSpline3(P1, P2, P3, 0, 90*deg, rotF, irotF, 101, deg, 'corrected');
+[ptsD, ~] = clampedSpline3(P1, P2, P3, 0, 90*deg, rotF, irotF, 101, deg, 'corrected', 'rotatedX');
 sD = [0; cumsum(hypot(diff(ptsD(:,1)), diff(ptsD(:,2))))];
-pass = check(pass, 'rotatedX (default) stations are NOT equal fractions (finding F1 stays visible)', ...
+pass = check(pass, 'rotatedX (legacy) stations are NOT equal fractions (finding F1 stays visible)', ...
              max(abs(sD/sD(end) - (0:100).'/100)) > 0.02);
 
 % ------------------------------ App. C and (3.61) against closed forms --
@@ -76,6 +94,9 @@ pass = check(pass, '(3.61): midpoint sum converges with second order', abs((e(1)
 % ------------------------------------------------- D1-D4 on the JetCat --
 S = sourceOptions('D1', 'D2', 'D3', 'D4');
 d = run_(quiet, S);  o = d.outer;  cfg = d.cfg;
+e = run_(quiet, {});  ok = isequaln(e.cfg.opts, d.cfg.opts);
+for f = {'inlet', 'outer', 'geom', 'throat', 'stage', 'corr', 'diffuser', 'tipTransition'}, ok = ok && isequaln(e.(f{1}), d.(f{1})); end
+pass = check(pass, 'the ordinary defaults give the design of the explicit D1 to D4, exact numerical agreement (mode 1)', ok && strcmp(formulationOf(d.cfg), 'thesis'));
 pass = check(pass, 'D3: W2 closes the tip velocity triangle', abs(o.W2 - hypot(o.Cm2, d.duty.U2 - o.Cu2)) < 1e-9);
 pass = check(pass, 'D4: mass flow = rho2 Cm2 A2 with the MEAN velocity, core = lambda x mean', ...
              abs(o.rho2*o.Cm2*o.A2/cfg.m_dot - 1) < 1e-12 && abs(o.Cm2_core/o.Cm2 - o.lambda) < 1e-12);
@@ -95,6 +116,9 @@ pass = check(pass, 'D2: loading recomputed from the final W1, W2, L_B equals the
              abs(2*4*pi*cfg.r2*o.Cu2/(z*d.checks.camber.LB)/(d.inlet.state.W1m + o.W2) - o.BL) < 1e-7);
 d2 = run_(quiet, [S, {'opts.outer.LBratio', 1.8, 'opts.outer.Z0', 7, 'opts.inlet.ZI_guess', 25}]);
 pass = check(pass, 'D2: result independent of the starting values', d2.outer.ZI_round == z && abs(d2.outer.LB - o.LB) < 1e-8);
+r = [];  evalc('r = sensitivityStudy(''LBratio'', [0.9 1.1], ''Plot'', false, ''CSV'', '''', ''Quiet'', true);');
+pass = check(pass, 'D2: a study of L_B/r2 with the defaults says that it is only a starting value', ...
+             ~isempty(strfind(strjoin(r.notes, ' '), 'only the starting value')) && abs(diff(r.PR_stage)) < 1e-7); %#ok<STREMP>
 d3 = run_(quiet, [S, {'opts.outer.MaxIter', 2}]);  s3 = designStatus(d3);
 pass = check(pass, 'exhausted iteration: every failed count visible with its reason, design not converged, not ranked', ...
              ~s3.converged && isnan(s3.eta_p_rank) && ~any([d3.bladeCount.candidates.converged]) && ...
@@ -168,6 +192,12 @@ pass = check(pass, 'Schiff fig 8.9: iterated quantities within 0.5 %', all(cellf
 pass = check(pass, 'Schiff example: thesis relation and no size correction in the reproduction, both on in the ordinary run', ...
              strcmp(R.design.cfg.opts.loss.headRelation, 'thesis') && ~R.design.cfg.opts.corr.enabled && ...
              strcmp(R.ordinary_design.cfg.opts.loss.headRelation, 'polytropic') && R.ordinary_design.cfg.opts.corr.enabled);
+col = {R.design, 'thesis', 'thesis', false; R.legacy_design, 'legacy', 'thesis', false; ...
+       R.ordinary_design, 'thesis', 'polytropic', true; R.ordinaryLegacy_design, 'legacy', 'polytropic', true};  ok = true;
+for q = 1:4, k = col{q,1}.cfg;  ok = ok && strcmp(formulationOf(k), col{q,2}) && strcmp(k.opts.loss.headRelation, col{q,3}) && k.opts.corr.enabled == col{q,4}; end
+pass = check(pass, 'Schiff example: each of its four columns has the formulation and the pair of pressure and size settings it names', ok);
+pass = check(pass, 'Schiff example, reproduction: tip width 14.2187 mm legacy, 12.1859 mm D1 to D4 (1e-5, the digits quoted)', ...
+             all(abs(1e3*[R.legacy_design.geom.b2geo, R.design.geom.b2geo]./[14.2187 12.1859] - 1) < 1e-5));
 % ---------------------------------------------------- new baseline --
 cases = {'D14', S; 'D14_D6', [S, sourceOptions('D6')]};
 for q = 1:2
@@ -189,8 +219,7 @@ if p.Results.Update
         fprintf('  %s\n', msg{:});
         error('testSourceForms: results incomplete or not finite, or FixtureDir given; no baseline was written.');
     end
-    reference = got;                                                    %#ok<NASGU>
-    if exist('OCTAVE_VERSION', 'builtin') ~= 0, save('-mat7-binary', fn, 'reference'); else, save(fn, 'reference', '-v7'); end
+    writeReference(fn, got);
     fprintf('  source-form baseline written to %s\n', fn);
 else
     [ref, why] = loadReference(fn);
@@ -199,7 +228,7 @@ else
     pass = check(pass, 'source-form baseline unchanged (regression, not validation)', ok);
 end
 warning(ws);
-fprintf('\n=== %s ===\n\n', pick(pass, 'ALL SOURCE FORMULATION TESTS PASS', 'FAILURES ABOVE'));
+fprintf('\n=== %s ===\n\nCOMPLETED testSourceForms\n', pick(pass, 'ALL SOURCE FORMULATION TESTS PASS', 'FAILURES ABOVE'));
 end
 
 function d = run_(quiet, x)                                             %#ok<INUSD>

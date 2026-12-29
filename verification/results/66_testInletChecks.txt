@@ -1,0 +1,120 @@
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit d73666889cc2891e8b1591bf5d6a8568143e917a, uncommitted files 0, 2026-12-28 16:05:06, 323 s
+# testInletChecks();   full default options, no baseline update
+
+=== INLET, STATUS AND BASELINE TESTS ===
+
+[requested and generated incidence]
+  pass  control, mode 1, D7 off: both sides, residuals and flags equal a hand calculation
+  pass  control, mode 1, D7 off: printed bound above 1 stays visible as unattainable
+  MISS  control, mode 1, D7 off, generated blade: 0.47100 against 0.58843, residual -0.11743, geometric margin -9.020 %
+  pass  D7, mode 1: both sides, residuals and flags equal a hand calculation
+  pass  D7, mode 1: printed bound above 1 stays visible as unattainable
+  MISS  D7, mode 1, generated blade: 0.54558 against 0.58532, residual -0.03973, geometric margin +3.176 %
+  pass  D7, mode 3, PR 3.600: both sides, residuals and flags equal a hand calculation
+  pass  D7, mode 3, PR 3.600: printed bound above 1 stays visible as unattainable
+  MISS  D7, mode 3, PR 3.600, generated blade: 0.62454 against 0.64979, residual -0.02525, geometric margin +3.007 %
+  pass  D7 on: requested angle meets the hypothetical bound
+  pass  D7 off: a missed bound changes neither the gate nor the status (no universal constraint)
+
+[identity: requested incidence = endwall term + flow-angle term]
+  pass  D1-D4, 0 deg requested: holds at the mean radius (1e-9 deg)
+  pass  D1-D4, 0 deg requested: holds at f = 0.246 (mean at 0.645), against beta1_span
+  pass  D1-D4, 0 deg requested: NEGATIVE CONTROL, without the flow-angle term it fails at both
+  pass  D1-D4, 0 deg requested: the flow-angle term vanishes at hub and shroud
+  pass  D1-D4 + D6, D7: holds at the mean radius (1e-9 deg)
+  pass  D1-D4 + D6, D7: holds at f = 0.242 (mean at 0.646), against beta1_span
+  pass  D1-D4 + D6, D7: NEGATIVE CONTROL, without the flow-angle term it fails at both
+  pass  D1-D4 + D6, D7: the flow-angle term vanishes at hub and shroud
+  pass  D1-D4, prewhirl 15 deg: holds at the mean radius (1e-9 deg)
+  pass  D1-D4, prewhirl 15 deg: holds at f = 0.246 (mean at 0.644), against beta1_span
+  pass  D1-D4, prewhirl 15 deg: NEGATIVE CONTROL, without the flow-angle term it fails at both
+  pass  D1-D4, prewhirl 15 deg: the flow-angle term vanishes at hub and shroud
+  pass  curved flow angle, three ratios k: endwallIncidence solves the full identity
+  pass  the same: NEGATIVE CONTROL, the endwall term alone misses the request
+  pass  straight flow angle: only then the endwall term alone is right
+  pass  hub incidence zero: no division by it, the flow-angle term remains
+  pass  generated = requested + (surface tangent - linear law), another effect than the flow-angle term
+
+[status, sweeps, reports, exports]
+  pass  status: converged, throat open, exploratory, not accepted, not rankable
+  pass  status: the label of the earlier rules is kept for old results
+  pass  gate: requested and generated are two separate items, outside the ordinary verdict
+  pass  manual +6 and +12 deg, no label: pass the checks and are accepted, but NOT rankable
+  pass  the same: raw efficiency kept, reason given, origin shown as not declared
+  pass  zero requested, no label (throat opened by hand): reference setting, accepted and rankable
+  pass  copied D7 angle, rounded, no label: held as exploratory, NOT called a hypothesis, asks for the origin
+  pass  copied D7 angle, origin declared: origin visible, not rankable
+  pass  same angle declared independent: accepted with a notice, not rankable by itself
+  pass  sweep: hypothesis designs never carry a ranking value
+  pass  sweep: exploratory list is separate, labelled and complete
+
+[efficiency is not compared across incidence settings]
+  pass  sweep 0, +6, +12 deg: two points accepted, none rankable, no ranking value
+  pass  the same: every raw value kept, with provenance and warning names
+  pass  the same: raw efficiency falls by less than 0.02 points over 12 deg, which is why no ranking is given
+  pass  D7 on, speed swept: the solved incidence moves, so the exploratory list is not sorted either
+  pass  sensitivityStudy over incidence: no best design in either list, the copied angle marked
+  pass  sensitivityStudy: CSV carries setting, origin, thickness basis, three throat ratios and the restriction
+  pass  CONTROL, friction varied at one fixed incidence (+6 deg): ranked as before
+  pass  CONTROL, friction varied at zero requested incidence: comparable (both points choke, so none is accepted)
+  pass  exploratory list IS sorted by efficiency when the incidence is the same at every point
+  pass  rule by itself: value, source, angle law, NaN and a failed point each block it; equal settings do not
+
+[thickness basis and throat ratios]
+  pass  D6 is named as a sensitivity case; the same numbers without a label are not taken for it
+  pass  no thickness is called a production choice
+  pass  three ratios: one A_th and one A*, contraction recomputed, inside its range
+  pass  the geometric ratio governs: case V, D1-D4, passes the gate with a contracted ratio below 1
+  pass  the 1.1 loss-onset threshold acts only if the user selects it
+
+[report and export]
+  pass  report, manual +12 deg: accepted, not eligible, origin not declared, three throat ratios
+  pass  report: exploratory, not accepted, not eligible, both angles shown
+  pass  export: exploratory geometry goes to EXPLORATORY_<name> only, with the reasons
+  pass  export: the note names the hypothesis and both angles
+  pass  export: a copied D7 angle without a label goes to the EXPLORATORY folder and asks for its origin
+  pass  export: onFail = none writes nothing for an exploratory design
+  pass  export: control, an accepted design goes to the ordinary folder
+
+[inlet experiment, off by default]
+  pass  experiment is off by default
+  pass  generated tangent = slope- and length-weighted mean of the end tangents (0.01 deg)
+  pass  hub and shroud: incidence ratio 0.25 kept (Schiff 3.55, Aungier 1995 p. 4)
+  pass  prescribed generated incidence reached (1e-8 deg), requested one differs
+  pass  every ratio kept: i1s/i1h = 0.25 in the experiment too
+  pass  inlet sized with the generated angles: angle-law part of the continuity residual gone (2e-5)
+  pass  and the equal-area radius of the generated blade is the design mean radius (2e-6 m)
+  pass  continuity closes by independent quadrature, residual falls with the slice count
+  pass  updated D7 target: generated blade meets the bound of its own final state, still a hypothesis
+  pass  updated target differs from the frozen one
+  pass  prescribed target, throat open: exploratory EXPERIMENT, not rankable
+  pass  exhausted: reported as not converged with the reason and residual, not ranked
+  pass  target out of reach: stopped at the +-25 deg guard, reported
+  pass  hypothetical bound above 1: reported unattainable, not clipped
+  pass  D1-D4, inlet that cannot converge: reported as not converged, no stop with an index error
+  pass  incomplete, misspelt or conflicting experiment settings are rejected
+
+[baseline comparison]
+  pass  identical values pass, a change above the tolerance fails
+  pass  caught in the results: NaN, Inf, -Inf, complex, vector, empty, text
+  pass  the same caught in the baseline
+  pass  NaN on both sides is not agreement
+  pass  missing field caught on either side
+  pass  missing case caught on either side
+  pass  extra value in the baseline: error unless it is a named exception
+  pass  missing file: reported, nothing created
+
+[baseline files]
+  pass  SHA-256: the published values for 'abc' and for an empty file (FIPS 180-4)
+  pass  SHA-256: exact form sees CR LF, text form counts it as LF, a lone CR stays
+  pass  missing, changed and added baseline each found by name
+  pass  a restored folder counts as unchanged again
+  pass  writeReference: refuses an existing file and leaves it as it was; a new file reads back
+  pass  runTests on damaged copies: missing case, NaN, empty value, Inf and missing file all FAIL
+  pass  undamaged cases of the same files still pass
+  pass  a comparison run creates no baseline and changes none
+  pass  testSourceForms on a damaged copy: NaN FAILS
+  pass  the real folder: the expected six baseline files, no other, contents as recorded, before and after
+
+=== ALL INLET, STATUS AND BASELINE TESTS PASS ===
+

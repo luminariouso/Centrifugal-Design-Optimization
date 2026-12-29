@@ -2,7 +2,7 @@ function S = sweep(paramPath, values, varargin)
 % SWEEP  One-parameter sweep of the geometry, performance and status.
 %
 %   S = sweep('N', linspace(60e3,95e3,15))
-%   S = sweep('opts.outer.LBratio', 0.7:0.05:1.3)
+%   S = sweep('opts.outer.BLmax', 0.7:0.05:1.0)
 %   S = sweep('opts.diffuser.k', [0.0056 0.01 0.015 0.02 0.025])
 %   S = sweep('r2', (50:2:64)*1e-3, 'Base', {'model','nasa'})
 %

@@ -2,12 +2,13 @@ function sprint1Effects(outFile)
 % SPRINT1EFFECTS  Numerical effect of each Sprint 1 correction (docs/03).
 % Starts from the 5 Dec 2025 behaviour (every opts.compat switch 'legacy')
 % and turns the corrections on one after another, then alone. Mode 1 for
-% both cases; mode 3 for the selector, which acts nowhere else.
+% both cases; mode 3 for the selector, which acts nowhere else. Sprint 1 came
+% before D1 to D4, so every state uses the named legacy formulation.
 %   sprint1Effects()            print
 %   sprint1Effects('out.txt')   write to a file
-here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));
+here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
 fid = 1;  if nargin > 0, fid = fopen(outFile, 'w'); end
-off = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false};
+off = [{'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false}, sourceOptions('legacy')];
 sw  = {'shroudSpline', 'corrected'; 'bladeCount', 'integer'; 'diffuserInlet', 'mixedOut'; 'selector', 'consistent'};
 hdr = sprintf('  %-34s %7s %3s %6s %7s %7s %8s %7s %7s %9s\n', 'state', 'Z free', 'Z', 'BL', 'beta2', 'b2 [mm]', 'PR stage', 'eta_p', 'Q in', 'margin %');
 ws = warning('off', 'all');

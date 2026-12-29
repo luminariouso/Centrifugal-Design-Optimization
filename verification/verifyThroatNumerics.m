@@ -1,8 +1,9 @@
-function verifyThroatNumerics(outFile)
+function verifyThroatNumerics(outFile, form)
 % VERIFYTHROATNUMERICS  Two checks of the MATLAB throat code (docs/04, 05).
 %
 %   verifyThroatNumerics()            print to the command window
 %   verifyThroatNumerics('file.txt')  also write to a text file
+%   verifyThroatNumerics('file.txt', 'thesis')   part B with D1 to D4
 %
 % PART A, mathematical verification of throatGeometry.m. Straight blades of
 %   constant thickness t at angle beta on a cylinder of very large radius
@@ -14,13 +15,16 @@ function verifyThroatNumerics(outFile)
 % PART B, numerical convergence of the impeller throat. The whole design is
 %   re-solved with finer inlet slices, contour points and span layers, and
 %   with a wider throat search window. Reported: A_th, A*, margin.
+%   Formulation 'legacy' unless another is named (sourceOptions.m): docs/04,
+%   docs/05 and results/06 were made with it.
 %
 % Units SI unless printed otherwise. No files are changed.
 % Requires the package folder on the path (this function adds its parent).
 
-here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));
+here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(here);
+if nargin < 2, form = 'legacy'; end
 fid = 1;
-if nargin > 0, fid = fopen(outFile, 'w'); end
+if nargin > 0 && ~isempty(outFile), fid = fopen(outFile, 'w'); end
 
 fprintf(fid, 'PART A  flat cascade, exact width s cos(beta) - t\n');
 fprintf(fid, '%8s %8s %12s %12s %11s\n', 'beta', 't [mm]', 'exact [mm2]', 'code [mm2]', 'error [%]');
@@ -42,8 +46,8 @@ for beta = [0 30 45 60]
     end
 end
 
-fprintf(fid, '\nPART B  convergence of the full MATLAB design\n');
-off = {'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false};
+fprintf(fid, '\nPART B  convergence of the full MATLAB design, formulation %s\n', form);
+off = [{'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, 'opts.export.writeSurfaces', false}, sourceOptions(form)];
 rows = {'default (40 slices, 101 points, 21 layers, window 0.6)', {}
         'inlet slices 160',   {'opts.inlet.Nslice', 160}
         'inlet slices 640',   {'opts.inlet.Nslice', 640}
