@@ -16,10 +16,13 @@ function S = matlabEvidence(outDir)
 %   whether the files are those of the recorded candidate, file by file
 %   (packageManifest.m with candidate_manifest.txt; works without Git),
 %   counts of pass, FAIL, skip and MISS (four different things: MISS is a
-%   finding about a design, not a failed test), the two known failures by
-%   name, any OTHER failure, whether ER-18 (string keys, MATLAB only) ran,
-%   and the six baseline files by name and content, before and after
-%   (baselineCheck.m finds missing, added and changed files).
+%   finding about a design, not a failed test), each against the expected
+%   number; whether each suite printed its last line; the skipped tests by
+%   name; each known failure exactly once, and any OTHER failure
+%   (suiteEvidence.m holds the expected values and is itself tested);
+%   whether ER-18 (string keys, MATLAB only) ran, and the seven baseline
+%   files by name and content, before and after (baselineCheck.m finds
+%   missing, added and changed files).
 %   At the end: the conditions for the default migration, each met or not.
 %   Counts are not evidence of the revision; only the commit and the file
 %   list are.
@@ -48,28 +51,20 @@ end
 packageManifest('write', fullfile(outDir, 'manifest.txt'), root);  S.candidate = {'no candidate_manifest.txt in this package'};
 if exist(fullfile(here, 'candidate_manifest.txt'), 'file') == 2, [~, S.candidate] = packageManifest('check', fullfile(here, 'candidate_manifest.txt'), root); end
 [b0, S.baselinesBefore] = baselineCheck(root);
-known  = {'jetcat: DESIGN: flow passes geometric throat (margin > 0)', 'nasa: DESIGN: flow passes geometric throat (margin > 0)'};
-suites = {'runTests', 'testSourceForms', 'testInletChecks'};  other = {};  seen = {};  miss = {};
+suites = {'runTests', 'testSourceForms', 'testInletChecks'};  other = {};  seen = {};  miss = {};  skipped = {};  problems = {};
+tag = @(k, c) cellfun(@(t) [suites{k} ': ' t], c, 'UniformOutput', false);
 for k = 1:numel(suites)
     t0 = clock();  txt = ''; %#ok<CLOCK,NASGU>
     fprintf('%s ...\n', suites{k});
     txt = evalc(['try, ' suites{k} '(); catch stop_, fprintf(''\n  STOPPED %s\n'', stop_.message); end']);    % keeps the text up to a stop
     err = regexp(txt, '^  STOPPED (.*)$', 'tokens', 'once', 'lineanchors', 'dotexceptnewline');
     if isempty(err), err = ''; else, err = err{1}; end
-    r = struct('name', suites{k}, 'seconds', etime(clock(), t0), 'error', err, ...
-               'pass', tally(txt, 'pass'), 'fail', tally(txt, 'FAIL'), 'skip', tally(txt, 'skip'), 'miss', tally(txt, 'MISS')); %#ok<CLOCK,DETIM>
-    S.suite(k) = r;
-    L = strsplit(txt, sprintf('\n'));  cs = '';
-    for q = 1:numel(L)
-        h = regexp(L{q}, '^\[(jetcat|nasa)\]\s*$', 'tokens', 'once');  if ~isempty(h), cs = lower(h{1}); end
-        f = regexp(L{q}, '^\s*MISS\s+(.*)$', 'tokens', 'once');  if ~isempty(f), miss{end+1} = [suites{k} ': ' strtrim(f{1})]; end %#ok<AGROW>
-        f = regexp(L{q}, '^\s*FAIL\s+(.*)$', 'tokens', 'once');
-        if ~isempty(f)
-            nm = strtrim(f{1});  if ~isempty(cs) && strncmp(nm, 'DESIGN:', 7), nm = [cs ': ' nm]; end
-            if any(strcmp(nm, known)), seen{end+1} = nm; else, other{end+1} = [suites{k} ': ' nm]; end %#ok<AGROW>
-        end
-    end
-    if ~isempty(err), other{end+1} = [suites{k} ' stopped: ' err]; end %#ok<AGROW>
+    R = suiteEvidence(txt, suites{k}, isOct);
+    if ~isempty(err), R.other{end+1} = ['stopped: ' err];  R.problems{end+1} = ['stopped: ' err]; end
+    r = struct('name', suites{k}, 'seconds', etime(clock(), t0), 'error', err, 'complete', R.complete, ...
+               'pass', R.pass, 'fail', R.fail, 'skip', R.skip, 'miss', R.miss); %#ok<CLOCK,DETIM>
+    S.suite(k) = r;  seen = [seen, tag(k, R.known)];  other = [other, tag(k, R.other)];  miss = [miss, tag(k, R.findings)]; %#ok<AGROW>
+    skipped = [skipped, tag(k, R.skipped)];  problems = [problems, tag(k, R.problems)]; %#ok<AGROW>
     if k == 1
         if ~isempty(regexp(txt, '^\s*pass\s+ER-18', 'once', 'lineanchors')),     S.ER18 = 'executed, pass';
         elseif ~isempty(regexp(txt, '^\s*FAIL\s+ER-18', 'once', 'lineanchors')), S.ER18 = 'executed, FAIL';
@@ -81,13 +76,14 @@ for k = 1:numel(suites)
     fclose(fid);
 end
 [b1, S.baselinesAfter, B] = baselineCheck(root);
-S.knownFailures = seen;  S.newFailures = other;  S.findings = miss;  S.baselinesOK = b0 && b1;  S.baselineFiles = numel(B);
+S.knownFailures = seen;  S.newFailures = other;  S.findings = miss;  S.skipped = skipped;  S.problems = problems;  S.baselinesOK = b0 && b1;  S.baselineFiles = numel(B);
 S.conditions = {'native MATLAB', ~isOct
                 'package files are those of the recorded candidate', isempty(S.candidate)
-                'all three suites ran to their end', all(cellfun(@isempty, {S.suite.error}))
+                'all three suites printed their last line, none stopped', all([S.suite.complete]) && all(cellfun(@isempty, {S.suite.error}))
+                'counts, skipped tests and failures are exactly the expected ones', isempty(problems)
                 'ER-18 executed and passed', strcmp(S.ER18, 'executed, pass')
-                'six baselines present and unchanged, no other, before and after', S.baselinesOK
-                'failures are exactly the two known throat failures', isempty(other) && numel(unique(seen)) == 2};
+                'seven baselines present and unchanged, no other, before and after', S.baselinesOK
+                'each known throat failure exactly once, no other failure', isempty(other) && numel(seen) == 2 && numel(unique(seen)) == 2};
 fid = fopen(fullfile(outDir, 'summary.txt'), 'w');
 for f = [1 fid]
     fprintf(f, '%s %s, %s\n%s\ncommit %s\ntracked files changed %g, untracked files %g\n%d package files, fingerprint %d (packageFingerprint.m)\n', ...
@@ -98,9 +94,11 @@ for f = [1 fid]
     for r = S.suite, fprintf(f, '%-18s pass %4d   FAIL %2d   skip %2d   MISS %2d (design findings)   %.0f s  %s\n', r.name, r.pass, r.fail, r.skip, r.miss, r.seconds, r.error); end
     fprintf(f, '\nER-18 string keys    : %s\n', S.ER18);
     fprintf(f, 'known failures       : %d of 2\n', numel(seen));  if ~isempty(seen), fprintf(f, '   %s\n', seen{:}); end
+    fprintf(f, 'skipped tests        : %d\n', numel(skipped));    if ~isempty(skipped), fprintf(f, '   %s\n', skipped{:}); end
     fprintf(f, 'NEW failures         : %d\n', numel(other));      if ~isempty(other), fprintf(f, '   %s\n', other{:}); end
+    fprintf(f, 'not as expected      : %d (suiteEvidence.m)\n', numel(problems));  if ~isempty(problems), fprintf(f, '   %s\n', problems{:}); end
     fprintf(f, 'MISS, design findings: %d\n', numel(miss));       if ~isempty(miss), fprintf(f, '   %s\n', miss{:}); end
-    fprintf(f, 'baseline files       : %d, %s\n', S.baselineFiles, pick(S.baselinesOK, 'the expected six, unchanged before and after', 'NOT as expected'));
+    fprintf(f, 'baseline files       : %d, %s\n', S.baselineFiles, pick(S.baselinesOK, 'the expected seven, unchanged before and after', 'NOT as expected'));
     if ~b0, fprintf(f, '   before: %s\n', S.baselinesBefore{:}); end
     if ~b1, fprintf(f, '   after : %s\n', S.baselinesAfter{:}); end
     fprintf(f, '\nconditions of the default migration (docs/13); the merge stays a human decision\n');
@@ -128,7 +126,5 @@ if strncmp(h, 'ref: ', 5)
 end
 if ~isempty(regexp(h, '^[0-9a-f]{40}$', 'once')), c = [h ' (read from .git; local changes not checked)']; end
 end
-
-function n = tally(t, w), n = numel(regexp(t, ['^\s*' w '\s'], 'match', 'lineanchors')); end
 
 function s = pick(c, a, b), if c, s = a; else, s = b; end, end

@@ -1,5 +1,5 @@
 function n = compareRevisions(task, a, b, outFile)
-% COMPAREREVISIONS  Bit comparison of the results of two package folders.
+% COMPAREREVISIONS  Exact numerical comparison of the results of two package folders.
 %
 %   compareRevisions('run', pkg, matFile)              solve ten JetCat cases with the code in pkg, save them
 %   n = compareRevisions('compare', oldMat, newMat)    compare two such files, print to the screen
@@ -18,7 +18,9 @@ function n = compareRevisions(task, a, b, outFile)
 %
 % Compared is every numeric field of the inlet, outer loop, geometry,
 % throat, stage, size correction, diffuser and tip transition that the old
-% result has. No tolerance: one differing bit counts, NaN equals NaN.
+% result has. EXACT NUMERICAL AGREEMENT is tested: ==, no tolerance, NaN
+% equals NaN. Binary representations are not compared: -0 equals 0 here,
+% and one NaN pattern equals another.
 % Fields that only the new code has are not differences. This is a
 % regression check between revisions, not a validation.
 % Use one Octave or MATLAB session per 'run': no function of the other
@@ -74,7 +76,7 @@ if fid ~= 1, fclose(fid); end
 end
 
 function d = pair(fid, x, y, nx, ny)
-% One comparison: results bit by bit, and the finished options.
+% One comparison: results by ==, and the finished options.
 [d, m, txt] = compareStruct(res(x), res(y), 'design');
 o = optDiff(x.opts, y.opts, 'opts');  t = nx;  if ~strcmp(nx, ny), t = [nx '  =  ' ny]; end
 fprintf(fid, '%-62s %5d fields compared, %d differ; options: %d differ\n%s', t, m, d, numel(o), txt);

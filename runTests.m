@@ -33,6 +33,8 @@ function pass = runTests(varargin)
 %
 % FIXTURES (all MATLAB-readable binary since 2026-12-20, ER-12)
 %   testReference_thesis.mat      package defaults, D1 to D4 (docs/13)
+%   testReference_mode3.mat       Mode 3, defaults and legacy formulation
+%                                 (verification/mode3Reference.m)
 %   testReference.mat             defaults from 2026-12-20 to docs/13; frozen,
 %                                 reproduced with the legacy formulation
 %   testReference_2026-12-05.mat  5 Dec package; reproduced with the legacy
@@ -53,7 +55,9 @@ function pass = runTests(varargin)
 %                         check; the failure is genuine and is kept visible.
 %   No test here compares with experiment. None is available for either case.
 % INPUT/OUTPUT  options above; returns pass (logical). Tolerance 1e-6
-%   relative on stored values, 1e-12 for the 5 Dec reproduction.
+%   relative on stored values, 1e-12 for the 5 Dec reproduction; Mode 3 see
+%   mode3Reference.m. The last line 'COMPLETED runTests' shows that the
+%   suite ran to its end (verification/suiteEvidence.m).
 
 p = inputParser;
 p.addParameter('Update', false);
@@ -67,7 +71,10 @@ tol      = p.Results.Tol;
 fx = p.Results.FixtureDir;
 if doUpdate && ~isempty(fx), error('runTests: Update writes the real baseline; do not combine it with FixtureDir.'); end
 refFile = fullfile(fx, 'testReference_thesis.mat');    % the defaults
-if doUpdate && exist(refFile, 'file') == 2, error('runTests: %s exists. A stored baseline is never replaced.', refFile); end
+m3File  = fullfile(fx, 'testReference_mode3.mat');     % Mode 3, both formulations
+if doUpdate && exist(refFile, 'file') == 2 && exist(m3File, 'file') == 2
+    error('runTests: %s and %s exist. A stored baseline is never replaced.', refFile, m3File);
+end
 addpath(fullfile(fileparts(mfilename('fullpath')), 'verification'));
 deg = 180/pi;
 cases = {'jetcat','nasa'};
@@ -703,6 +710,23 @@ if p.Results.Mode3
     pass = check(pass, 'mode 3 trim holds r2 at r2max', abs(dM.cfg.r2 - 0.0635) < 1e-12);
     fprintf('  N %.0f -> %.0f RPM (%+.2f%%), PR_imp %.4f, PR_stage %.4f\n', ...
             trM.N0, trM.N, trM.dN_pct, dM.stage.PR_imp, dM.stage.PR_stage);
+    % Stored Mode 3 values. The legacy forms get their own search and trim.
+    wsM = warning('off', 'all');
+    cfgO = meanlineConfig(3, 'm_dot', 0.9, 'PR', 3.6, 'opts.designPoint.r2max', 0.0635, ...
+               'opts.export.writeCSV', false, 'opts.export.writeBladeGen', false, ...
+               'opts.export.writeSurfaces', false, legacySource{:});
+    dO = meanlineSolve(cfgO);  warning(wsM);
+    m3 = struct('thesis', mode3Reference('values', dM), 'legacy', mode3Reference('values', dO));
+    fprintf('  inlet angle of the search: %.6f deg defaults, %.6f deg legacy\n', ...
+            cfgM.opts.inlet.alpha1p_bar_deg, cfgO.opts.inlet.alpha1p_bar_deg);
+    if doUpdate && exist(m3File, 'file') ~= 2
+        writeReference(m3File, m3);  fprintf('  Mode 3 baseline written to %s\n', m3File);
+    end
+    [~, m3msg] = mode3Reference('compare', m3, m3File);
+    m3bad = @(c) any(~cellfun(@isempty, regexp(m3msg, ['^\[' c '\]|^[^\[]'], 'once')));     % a message about this case, or about the file
+    if ~isempty(m3msg), fprintf('  %s\n', m3msg{:}); end
+    pass = check(pass, 'mode 3: defaults == testReference_mode3.mat', ~m3bad('thesis'));
+    pass = check(pass, 'mode 3: legacy formulation == testReference_mode3.mat', isLegacy(cfgO) && ~m3bad('legacy'));
     % ER-04: the selected candidate and the solved design are one
     % calculation -- the optimised inlet angle is carried into cfg, and the
     % impeller chain at the selector's (r2, N) reproduces its outer loop.
@@ -728,7 +752,7 @@ end
 % ---------------- compare or write baseline ----------------
 req = struct();
 for ci = 1:numel(cases), req.(cases{ci}) = currentFields(); end
-if doUpdate
+if doUpdate && exist(refFile, 'file') ~= 2
     [okN, msgN] = compareReference(results, results, req, tol, {});   % complete and finite?
     if ~okN
         fprintf('  %s\n', msgN{:});
@@ -752,7 +776,7 @@ else
     end
 end
 
-fprintf('\n=== %s ===\n\n', ternary(pass, 'ALL TESTS PASS', 'FAILURES ABOVE'));
+fprintf('\n=== %s ===\n\nCOMPLETED runTests\n', ternary(pass, 'ALL TESTS PASS', 'FAILURES ABOVE'));
 end
 
 % ======================================================================

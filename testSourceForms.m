@@ -96,7 +96,7 @@ S = sourceOptions('D1', 'D2', 'D3', 'D4');
 d = run_(quiet, S);  o = d.outer;  cfg = d.cfg;
 e = run_(quiet, {});  ok = isequaln(e.cfg.opts, d.cfg.opts);
 for f = {'inlet', 'outer', 'geom', 'throat', 'stage', 'corr', 'diffuser', 'tipTransition'}, ok = ok && isequaln(e.(f{1}), d.(f{1})); end
-pass = check(pass, 'the ordinary defaults give the design of the explicit D1 to D4, bit by bit (mode 1)', ok && strcmp(formulationOf(d.cfg), 'thesis'));
+pass = check(pass, 'the ordinary defaults give the design of the explicit D1 to D4, exact numerical agreement (mode 1)', ok && strcmp(formulationOf(d.cfg), 'thesis'));
 pass = check(pass, 'D3: W2 closes the tip velocity triangle', abs(o.W2 - hypot(o.Cm2, d.duty.U2 - o.Cu2)) < 1e-9);
 pass = check(pass, 'D4: mass flow = rho2 Cm2 A2 with the MEAN velocity, core = lambda x mean', ...
              abs(o.rho2*o.Cm2*o.A2/cfg.m_dot - 1) < 1e-12 && abs(o.Cm2_core/o.Cm2 - o.lambda) < 1e-12);
@@ -228,7 +228,7 @@ else
     pass = check(pass, 'source-form baseline unchanged (regression, not validation)', ok);
 end
 warning(ws);
-fprintf('\n=== %s ===\n\n', pick(pass, 'ALL SOURCE FORMULATION TESTS PASS', 'FAILURES ABOVE'));
+fprintf('\n=== %s ===\n\nCOMPLETED testSourceForms\n', pick(pass, 'ALL SOURCE FORMULATION TESTS PASS', 'FAILURES ABOVE'));
 end
 
 function d = run_(quiet, x)                                             %#ok<INUSD>

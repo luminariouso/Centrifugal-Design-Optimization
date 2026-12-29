@@ -10,7 +10,7 @@ function pass = testInletChecks(varargin)
 %                                                  other suites on damaged copies
 %
 % Uses no stored numbers of its own. Damaged baselines are temporary copies;
-% the six real files are read only. Their names and contents are checked
+% the seven real files are read only. Their names and contents are checked
 % before and after (verification/baselineCheck.m: missing, added, changed).
 % Lines marked MET or MISS are findings about a design, not tests.
 p = inputParser;
@@ -20,7 +20,7 @@ p.parse(varargin{:});
 here = fileparts(mfilename('fullpath'));  addpath(here);  addpath(fullfile(here, 'verification'));
 ws = warning('off', 'all');
 files = {'testReference.mat', 'testReference_2026-11-24.mat', 'testReference_2026-12-05.mat', ...
-         'testReference_legacy.mat', 'testReference_sourceForms.mat', 'testReference_thesis.mat'};
+         'testReference_legacy.mat', 'testReference_sourceForms.mat', 'testReference_thesis.mat', 'testReference_mode3.mat'};
 [ok0, before] = baselineCheck(here);
 pass = true;  deg = pi/180;
 S  = sourceOptions('D1', 'D2', 'D3', 'D4', 'D6');                       % the published forms with the D6 taper
@@ -304,9 +304,40 @@ writeReference(fullfile(tf, 'fresh.mat'), w);
 pass = check(pass, 'writeReference: refuses an existing file and leaves it as it was; a new file reads back', ...
              bad && strcmp(a, sha256File(g)) && isequal(loadReference(fullfile(tf, 'fresh.mat')), w));
 rmtree(tf);
+% ------------------------------ the Mode 3 comparison, on changed values --
+fprintf('\n[mode 3 baseline]\n');
+f = fullfile(here, files{7});  V = loadReference(f);
+if isempty(V), pass = check(pass, 'mode 3: the stored file can be read', false); else
+C = @(c, n, k) mode3Reference('compare', setf(V, c, n, V.(c).(n)*k), f);
+pass = check(pass, 'mode 3: the stored values agree with themselves', mode3Reference('compare', V, f));
+pass = check(pass, 'mode 3: speed, blades, width, PR and efficiency off by 2e-6 are found in both formulations', ...
+             ~any(cellfun(@(n) C('thesis', n, 1 + 2e-6) || C('legacy', n, 1 + 2e-6), {'N', 'Z', 'b2geo', 'PR_stage', 'eta_p_stage', 'eta_s_stage'})));
+q = {'BL', 'i_hub', 'i_mean', 'i_shroud', 'A_th', 'margin_geo', 'CrRatio', 'CrReal'};
+pass = check(pass, 'mode 3: loading, incidence and capacity off by 3e-5 are found, 1e-5 is within the search tolerance', ...
+             ~any(cellfun(@(n) C('thesis', n, 1 + 3e-5) || C('legacy', n, 1 + 3e-5), q)) && all(cellfun(@(n) C('thesis', n, 1 + 1e-5), q)));
+a = setf(V, 'thesis', 'i_mean', NaN);  b = V;  b.legacy = rmfield(b.legacy, 'N');
+pass = check(pass, 'mode 3: NaN, a missing value, a missing case and a missing file all fail', ...
+             ~mode3Reference('compare', a, f) && ~mode3Reference('compare', b, f) && ~mode3Reference('compare', rmfield(V, 'legacy'), f) && ...
+             ~mode3Reference('compare', V, fullfile(here, 'no_such_file.mat')));
+end
+% ------------------------------ the evidence reader, on made-up text --
+fprintf('\n[evidence reader]\n');
+nl = char(10);  D = '  FAIL  DESIGN: flow passes geometric throat (margin > 0)';  sk = '  skip  ER-18 string-key test (MATLAB only; Octave has no string class)';
+mk = @(n, x) [repmat(['  pass  x' nl], 1, n) x nl '=== end ===' nl nl 'COMPLETED runTests' nl];
+g = ['[jetcat]' nl D nl '[nasa]' nl D nl];  r = suiteEvidence(mk(1, [g sk]), 'runTests', true);
+n = sscanf(r.problems{1}, 'pass %*d, expected %d');                      % the expected count, read from the reader itself
+E = @(x, o) numel(getfield(suiteEvidence(x, 'runTests', o), 'problems')); %#ok<GFLD>
+t = mk(n, [g sk]);
+pass = check(pass, 'evidence: a complete text is accepted, in Octave with ER-18 skipped, in MATLAB with it run', ...
+             numel(r.problems) == 1 && E(t, true) == 0 && E(mk(n + 1, g), false) == 0 && E(t, false) > 0);
+pass = check(pass, 'evidence: a missing last line, one test fewer, another skip, a new failure are all found', ...
+             E(strrep(t, 'COMPLETED', ''), true) == 1 && E(mk(n - 1, [g sk]), true) == 1 && E(strrep(t, 'ER-18', 'ER-19'), true) == 1 && ...
+             E(mk(n, [g sk nl '  FAIL  other']), true) == 2 && E([t 'text after the end'], true) == 1);
+pass = check(pass, 'evidence: a known failure that is absent, doubled or under the wrong preset is found', ...
+             E(mk(n, ['[jetcat]' nl D nl sk]), true) == 2 && E(mk(n, ['[jetcat]' nl D nl D nl sk]), true) == 2 && E(mk(n, [g D nl sk]), true) == 2);
 if p.Results.Integration
     fd = tempname();  mkdir(fd);
-    for q = 1:5, copyfile(fullfile(here, files{q}), fd); end             % testReference_thesis.mat stays missing
+    for q = 1:5, copyfile(fullfile(here, files{q}), fd); end             % testReference_thesis.mat and _mode3.mat stay missing
     damage(fullfile(fd, files{1}), @(r) rmfield(r, 'nasa'));
     damage(fullfile(fd, files{2}), @(r) setf(r, 'jetcat', 'P02', NaN));
     damage(fullfile(fd, files{3}), @(r) setf(r, 'nasa', 'K', []));
@@ -328,7 +359,7 @@ if p.Results.Integration
                  has(t1, '[jetcat] A_th in the baseline is not a finite') && has(t1, 'FAIL  [jetcat] legacy switches') && ...
                  has(t1, 'baseline file MISSING') && has(t1, 'FAIL  reference comparison'));
     pass = check(pass, 'undamaged cases of the same files still pass', has(t1, 'pass  [jetcat] legacy formulation == testReference.mat') && has(t1, 'pass  [nasa] corrections off') && has(t1, 'pass  [jetcat] all compat legacy') && has(t1, 'pass  [nasa] legacy switches'));
-    pass = check(pass, 'a comparison run creates no baseline and changes none', exist(fullfile(fd, files{6}), 'file') ~= 2 && isequal(h0, sums(fd)));
+    pass = check(pass, 'a comparison run creates no baseline and changes none', exist(fullfile(fd, files{6}), 'file') ~= 2 && exist(fullfile(fd, files{7}), 'file') ~= 2 && isequal(h0, sums(fd)));
     pass = check(pass, 'testSourceForms on a damaged copy: NaN FAILS', has(t2, '[D14] eta_p_stage in the baseline is not a finite') && has(t2, 'FAIL  source-form baseline'));
     rmtree(fd);
 else
@@ -336,9 +367,9 @@ else
 end
 [ok1, after] = baselineCheck(here);
 if ~(ok0 && ok1), fprintf('  before: %s\n', strjoin([before, {'end of list'}], '; '));  fprintf('  after: %s\n', strjoin([after, {'end of list'}], '; ')); end
-pass = check(pass, 'the real folder: the expected six baseline files, no other, contents as recorded, before and after', ok0 && ok1);
+pass = check(pass, 'the real folder: the expected seven baseline files, no other, contents as recorded, before and after', ok0 && ok1);
 warning(ws);
-fprintf('\n=== %s ===\n\n', pick(pass, 'ALL INLET, STATUS AND BASELINE TESTS PASS', 'FAILURES ABOVE'));
+fprintf('\n=== %s ===\n\nCOMPLETED testInletChecks\n', pick(pass, 'ALL INLET, STATUS AND BASELINE TESTS PASS', 'FAILURES ABOVE'));
 end
 
 % ======================================================================
