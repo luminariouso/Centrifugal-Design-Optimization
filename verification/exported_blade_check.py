@@ -1,6 +1,8 @@
 """What the exported BladeGen file means for the blade, checked outside MATLAB.
 
-    python3 verification/exported_blade_check.py bladegen_evidence/impeller_after_21.rtzt
+    python3 verification/exported_blade_check.py bladegen_evidence/impeller_after_21.rtzt bladegen_evidence/impeller_te_r2_surfaces.csv
+
+The second file (blade cut at r2) is optional and only needed for part 8.
 
 Reads the .rtzt file with its own reader (no code shared with readRtzt.m or exportBladeGen.m). The first and last layers are the
 hub and shroud camber lines. From them it builds
@@ -8,7 +10,8 @@ hub and shroud camber lines. From them it builds
   earlier   r, theta, z blended linearly in f, the export before 29 December 2026
 and reports 1 the distance of the file's layers from the surface, 2 the throat area of each blade (smallest spacing of adjacent
 blades, 21 layers, Casey & Robinson p. 355-356), 3 the error between layers if a program interpolates r, theta, z linearly between
-neighbouring layers, 4 the corners of the blunt edges, 5 a rounded leading edge, 6 flanks ruled between hub and shroud.
+neighbouring layers, 4 the corners of the blunt edges, 5 a rounded leading edge, 6 flanks ruled between hub and shroud, 7 the throat area
+after interpolation between 5, 15 or 21 layers, 8 the constant-radius trailing edge, built here a second time from the camber end.
 Numerical checks [N], no validation. numpy, scipy."""
 import math, sys
 import numpy as np
@@ -115,3 +118,26 @@ for f in (.25, .5, .75):
     print('  span %.2f: thickness %.4f of nominal at the leading edge, least %.4f at zeta %.2f; flank moves by up to %.4f mm' % (f, t[0], t.min(), z[t.argmin()], mm*e))
 C, _ = throat(lambda k: tuple(CubicSpline(z, (1 - f21[k])*q[i] + f21[k]*p[i]) for i in (0, 1)), [normals(XH, XS, z, f)[1] for f in f21], Z, z)
 print('  throat area %+.2f %%' % (100*(C/A - 1)))
+
+print('\n7 throat area if a program interpolates between the layers of the file; reference: all 21 spans exact, %.3f mm2' % (A*1e6))
+for n in (5, 15, 21):
+    f = np.linspace(0, 1, n); C = np.array([cyl(ruled(a)) for a in f]); out = []
+    for nm, g in (('linear', lambda a: np.array([[np.interp(a, f, C[:, i, j]) for j in range(3)] for i in range(len(z))])), ('cubic', None)):
+        Y = [xyz(g(a)) for a in f21] if g else [xyz(v) for v in CubicSpline(f, C)(f21)]
+        B, u = bladeThroat(np.array(Y), np.array([tk(a) for a in f21]), f21, Z, z); out.append((nm, 100*(B/A - 1), mm*abs(u - w).max(), mm*max(np.linalg.norm(y - ruled(a), axis=1).max() for y, a in zip(Y, f21))))
+    print('  %2d layers: %s' % (n, '; '.join('%s in r, theta, z: area %+.4f %%, spacing within %.4f mm, camber within %.4f mm' % o for o in out)))
+
+if len(sys.argv) > 2:
+    import csv
+    R = [q for q in csv.reader(open(sys.argv[2]))]; U = np.array([[float(q[0]), float(q[1]), q[2] == 'P', *map(float, q[3:7])] for q in R[1:]]); r2 = H[-1, 0]
+    print('\n8 constant-radius trailing edge, r2 = %.4f mm. From the camber end alone: radial exit, blade angle and thickness constant beyond r2' % (mm*r2))
+    dd = np.array([1, -4, 3])@xyz(H[-3:])/2; q0 = xyz(H[-1:])[0]; er = np.array([*q0[:2], 0])/r2; et = np.array([-er[1], er[0], 0]); b = math.atan2(dd@et, math.hypot(dd@er, dd[2])); t = H[-1, 3]
+    s, c = math.sin(b), math.cos(b); fl = lambda R, sg: (lambda th: np.array([R*math.cos(th) - sg*t/2*(s*math.cos(th) + c*math.sin(th)), R*math.sin(th) - sg*t/2*(s*math.sin(th) - c*math.cos(th))]))(math.tan(b)*math.log(R/r2))
+    e = [optimize.brentq(lambda R: np.hypot(*fl(R, sg)) - r2, r2 - 3e-3, r2 + 3e-3) for sg in (1, -1)]; th = sorted(math.atan2(*fl(R, sg)[::-1]) for R, sg in zip(e, (1, -1)))
+    print('  blade angle at the exit %.4f deg; uncut corners %.4f and %.4f mm; camber beyond r2 for the short flank %.4f mm (first order t/2 tan %.4f mm)' % (math.degrees(b), *sorted(mm*np.hypot(*fl(r2, sg)) for sg in (1, -1)), mm*(max(e) - r2)/c, mm*t/2*abs(math.tan(b))))
+    print('  metal on r2: %.4f mm; Aungier (7-48) t/cos(beta) %.4f mm; his (7-49) puts the ends at +-%.5f deg, exact %.5f and %.5f deg' % (mm*r2*(th[1] - th[0]), mm*t/c, math.degrees(t/c/2/r2), *map(math.degrees, th)))
+    t0 = math.atan2(q0[1], q0[0]); worst = 0; rr = 0
+    for k in np.unique(U[:, 0]):
+        for side in (0, 1):
+            v = U[(U[:, 0] == k) & (U[:, 2] == side)][-1]; rr = max(rr, abs(v[6] - r2)); a = math.atan2(v[4], v[3]) - t0; a = math.atan2(math.sin(a), math.cos(a)); worst = max(worst, min(abs(a - x) for x in th)*r2)
+    print('  file %s: %d layers, both flanks end at r2 within %.1e mm, and within %.4f mm of the ends found here' % (sys.argv[2].replace(chr(92), '/').split('/')[-1], len(np.unique(U[:, 0])), mm*rr, mm*worst))

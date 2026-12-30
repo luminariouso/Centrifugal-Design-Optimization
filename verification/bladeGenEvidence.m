@@ -64,6 +64,14 @@ for k = 1:numel(P), i = strncmp(P(k).mark, 'te', 2);  e = max(e, max(abs(hypot(P
 out.edge = struct('before', te.rCorner, 'after', e, 'extension', te.mShort);
 say('TRAILING EDGE, 15 layers: flanks end at r %.4f to %.4f mm and %.4f to %.4f mm; cut blade: both at r2 = %.4f mm within %.1e mm\n', 1e3*min(te.rCorner(1,:)), 1e3*max(te.rCorner(1,:)), 1e3*min(te.rCorner(2,:)), 1e3*max(te.rCorner(2,:)), 1e3*te.r2, 1e3*e);
 say('  camber beyond r2 that the short flank needs %.4f mm (first order %.4f); metal on r2 per blade %.4f mm, uncut blade %.4f mm; from Aungier (7-49) %.4f mm\n\n', 1e3*te.mShort, 1e3*te.mFirst, 1e3*max(te.tTheta), 1e3*max(te.onR2), 1e3*te.vsAungier);
+% what the uncut edge means for the exit section r = r2, against what the design assumes (Schiff 3.60: metal t/cos(beta2) per blade)
+u = d.outer;  c = 2*pi*te.r2;  q = [g.tB2/cos(u.beta2), mean(te.tTheta), mean(te.onR2)];  A = (c - Z*q)*g.b2geo;  U2 = d.duty.omega*te.r2;  Cm = u.Cm2*A(1)./A;
+I = u.sigma*(1 + u.lambda*Cm*tan(u.beta2)/U2);  nm = {'design equation', 'cut at r2', 'uncut'};
+say('EXIT SECTION on r2 (Cm2 from continuity with the design density; work: sigma (1 + lambda Cm2 tan(beta2)/U2), all else kept)\n');
+for k = 1:3, say('  %-16s metal per blade %.4f mm, blocked %.2f %%, open area %.2f mm2 (%+.2f %%), Cm2 %.2f m/s, work coefficient %.4f (%+.2f %%)\n', nm{k}, 1e3*q(k), 100*Z*q(k)/c, 1e6*A(k), 100*(A(k)/A(1)-1), Cm(k), I(k), 100*(I(k)/I(1)-1)); end
+say('  uncut blade: largest radius %.4f mm (%+.3f %%), blade speed there %.1f against %.1f m/s, squared %+.2f %%\n', 1e3*max(te.rCorner(:)), 100*(max(te.rCorner(:))/te.r2 - 1), d.duty.omega*max(te.rCorner(:)), U2, 100*((max(te.rCorner(:))/te.r2)^2 - 1));
+say('  metal angle at r2: camber %.3f deg, flanks of the cut blade %.3f and %.3f deg, mean %.3f deg\n\n', u.beta2/deg, te.betaFlank(1,1)/deg, te.betaFlank(2,1)/deg, mean(te.betaFlank(:,1))/deg);
+out.exit = struct('metal', q, 'area', A, 'Cm2', Cm, 'work', I);
 if ~isempty(o.FromBladeGen) || ~isempty(o.Profile)
     [~, nm] = fileparts([o.FromBladeGen o.Profile]);  if ~isempty(o.FromBladeGen), [~, nm] = fileparts(o.FromBladeGen); end
     rep = newName(outDir, ['return_' nm]);
