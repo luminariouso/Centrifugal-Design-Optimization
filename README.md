@@ -38,6 +38,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
 | **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
 | **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
+| **[18 Ruled blade surfaces](docs/18_Ruled_Blade_Surfaces.md)** | pressure and suction surfaces straight between hub and shroud as a selectable form: geometry, throat, feasibility. Not the default |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it

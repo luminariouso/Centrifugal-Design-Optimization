@@ -1,0 +1,22 @@
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit f00e2650df25827c71a2b19c76e488b076e170e4, 2026-12-30 01:04:52, 11 s
+# testRuledSurfaces();   full default options, no baseline update
+
+=== RULED BLADE SURFACE TESTS ===
+  pass  default is normal and leaves no field in the geometry
+  pass  the switch changes neither contours, camber, thickness at the walls, stage nor losses
+  pass  hub and shroud flanks are identical in both forms
+  pass  pressure and suction points lie on straight lines from hub to shroud (8.7e-18 m)
+  pass  negative control: the default flanks do not (0.1187 mm at mid span)
+  pass  the mid point of the ruled flanks is the camber surface
+  pass  the ruled blade is never thicker; least 0.9315 of nominal
+  pass  no change at the trailing edge, where the normals are parallel (2.7e-07)
+  pass  closed form of the leading-edge thickness agrees with the surfaces (0.0017 of t)
+  pass  closed form: end values and equal angles give the linear blend
+  pass  the throat uses the ruled flanks: 2414.66 against 2382.43 mm2 (+1.353 %)
+  pass  the inlet check uses the thinner metal, the sizing area stays
+  pass  the surface table holds the same ruled flanks (8.0e-12 m)
+  pass  any other word is refused
+
+=== ALL RULED SURFACE TESTS PASS ===
+
+COMPLETED testRuledSurfaces
