@@ -38,6 +38,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
 | **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
 | **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
+| **[16 BladeGen export](docs/16_BladeGen_Export.md)** | one camber surface for analysis and CAD: before and after, edges in BladeGen, MATLAB procedure |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
@@ -54,7 +55,8 @@ meanlineReport(design, 'Sections', {'checks', 'accept'})
 ```
 
 Tests: `runTests` protects the defaults and the four frozen older baselines, `testSourceForms` the formulations by name,
-`testInletChecks` the inlet checks, the status rules and the baseline comparison itself. A comparison run never writes a
+`testInletChecks` the inlet checks, the status rules and the baseline comparison itself,
+`testBladeGenExport` the BladeGen file, read back and compared with the analysed blade. A comparison run never writes a
 baseline, and no command replaces one.
 
 ```matlab
@@ -84,7 +86,7 @@ R = sensitivityStudy('N', 70000, 90000, 2500);   % efficiency/PR sensitivity
 | Solve | `meanlineSolve` | **pure** — `cfg` in, `design` out, no printing |
 | Report | `meanlineReport` | all console output |
 | Harness | `runTests`, `sweep`, `sensitivityStudy`, `designStatus` | regression, sensitivity, and what a design may be used for |
-| Physics | `thermoCalc`, `aungierHead`, `impellerChain`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `clampedSpline3`, `impellerTipTransition`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface` | — |
+| Physics | `thermoCalc`, `aungierHead`, `impellerChain`, `impellerDesign`, `iterateInletSizing`, `endwallIncidence`, `impellerOuterLoop`, `impellerGeometry`, `clampedSpline3`, `impellerTipTransition`, `vanelessDiffuser`, `designPoint`, `exportBladeGen`, `bladeThickness`, `bladeSurface`, `readRtzt` | — |
 | Support | `gasProperties`, `reportConvergence` | single fluid source, uniform loop reporting |
 
 `attic/` holds superseded drafts (`Meanline_V4`, `Meanline`, `Aungier_Main`,
@@ -178,8 +180,8 @@ The taper is threaded consistently end to end:
   march, so the inlet and the geometry stage size the same leading edge
   from the same metal area. `meanlineSolve` forwards one taper value to
   both — they cannot disagree.
-- `exportBladeGen` interpolates thickness across the `.rtzt` spanwise
-  layers, so the taper reaches BladeGen rather than being flattened to a
+- `exportBladeGen` takes camber and thickness of every `.rtzt` layer from
+  `bladeSurface`, so the taper reaches BladeGen rather than being flattened to a
   single column.
 
 ## Blade surfaces

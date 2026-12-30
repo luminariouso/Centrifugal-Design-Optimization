@@ -1,0 +1,2156 @@
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 3bbbcfe83a480002332522d8f963dfd449395bf9, 2026-12-29 21:55:51, 310 s
+# runTests();   full default options, no baseline update
+
+=== REGRESSION TESTS ===
+
+[config]
+  pass  mode-1 overrides of N, r2, m_dot reach cfg
+  pass  mode-1 model defaults unchanged without overrides
+  pass  mode 3: the old selector is refused with the new formulation (it sizes with the old one)
+
+[jetcat]
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.500 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.500 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.500 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.500 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    meanlineSolve at line 105 column 5
+    runTests at line 113 column 12
+
+  pass  effective formulation of the defaults: thesis (D1 to D4, all five fields)
+  pass  incidence ratio i1s/i1h = 0.25
+  pass  beta2 is backswept (negative)
+  pass  free ZI: BL == BLmax by construction
+  pass  integer ZI: BL <= BLmax (ER-05)
+  pass  ZI is an integer, the smallest meeting BLmax (ceil, or +1)
+  pass  inlet sized at the same integer ZI as the outer loop
+  pass  b2geo reproduces eq 3.60
+  pass  hub contour endpoint at (dzI, r2)
+  pass  shroud anchors at (0, r1s)
+  pass  hub blade cubic endpoints
+  pass  shroud contour monotonic in z (no fold)
+  pass  no collapsed shroud station (step > median/10)
+  pass  b/Rc <= 0.5 (Aungier sec 6.5)
+  pass  |rake| < 15 deg (Aungier sec 6.5)
+  pass  all loops converged
+  pass  inlet flags come from state.converged (ER-03)
+  pass  diffuser inlet continuity rho*Cm*2*pi*r2*b2geo = mdot (ER-08)
+  pass  impeller-tip mixing loses total pressure (dP0 >= 0)
+  pass  mixed-out state keeps angular momentum and T0
+  pass  acceptance gate evaluated with sources (REQ-034)
+  pass  eta_p_corr == mu_p/I
+  pass  schiff law bit-identical to thesis eq
+  pass  tB_eff == mean(hub, shroud)
+  pass  thickness > 0 at every station
+  pass  tip blockage B2 within 5-25% (lambda coef 0.022)
+  pass  Wiesner radius-ratio limit evaluated
+  pass  eps within limit, or slip corrected
+  pass  vaneless efficiency penalty applied
+  pass  surface gap == intended thickness
+  pass  surface normals are unit length
+  pass  surface thickness > 0
+  pass  throat found inside ZetaMax window
+  pass  throat width in (0, pitch) on every layer
+  pass  choke flow = max_W rho*W*A (C&R 11.33 vs numeric)
+  pass  throat width = brute-force min distance (mid layer, <0.5%)
+  FAIL  DESIGN: flow passes geometric throat (margin > 0)
+  pass  T02 from total work I (eq 3.3)
+  pass  impeller-exit P02 carries eta_I*I_B/I + correction (Aungier 6-9)
+  pass  diffuser loses total pressure (P05 < P02)
+  pass  eta_p,stage < eta_p,impeller
+  pass  stage PR is the diffuser-exit PR
+  pass  polytropic.m round trip (PR<->eta<->tau)
+  pass  correction fixed point converged
+  pass  applied correction == Re + clearance + calibration
+  pass  small machine is penalised (dEta_Re < 0 for D2 < Dref)
+  pass  eta_p,imp = eta_I*I_B/I + applied correction
+  pass  validity envelope evaluated
+
+[nasa]
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.431 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.447 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.502 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.502 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.502 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: b/Rc = 0.502 exceeds Aungier's 0.5 limit -- a mixed-flow design is indicated for this flow coefficient.
+warning: called from
+    impellerGeometry at line 460 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.423 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.415 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    impellerChain>convergeCount at line 289 column 9
+    impellerChain>searchCount at line 238 column 7
+    impellerChain at line 138 column 40
+    meanlineSolve at line 74 column 7
+    runTests at line 113 column 12
+
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+warning: impellerGeometry: shroud contour non-monotonic -- inspect geometry.
+warning: called from
+    impellerGeometry at line 451 column 5
+    meanlineSolve at line 105 column 5
+    runTests at line 113 column 12
+
+  pass  effective formulation of the defaults: thesis (D1 to D4, all five fields)
+  pass  incidence ratio i1s/i1h = 0.25
+  pass  beta2 is backswept (negative)
+  pass  free ZI: BL == BLmax by construction
+  pass  integer ZI: BL <= BLmax (ER-05)
+  pass  ZI is an integer, the smallest meeting BLmax (ceil, or +1)
+  pass  inlet sized at the same integer ZI as the outer loop
+  pass  b2geo reproduces eq 3.60
+  pass  hub contour endpoint at (dzI, r2)
+  pass  shroud anchors at (0, r1s)
+  pass  hub blade cubic endpoints
+  pass  shroud contour monotonic in z (no fold)
+  pass  no collapsed shroud station (step > median/10)
+  pass  b/Rc <= 0.5 (Aungier sec 6.5)
+  pass  |rake| < 15 deg (Aungier sec 6.5)
+  pass  all loops converged
+  pass  inlet flags come from state.converged (ER-03)
+  pass  diffuser inlet continuity rho*Cm*2*pi*r2*b2geo = mdot (ER-08)
+  pass  impeller-tip mixing loses total pressure (dP0 >= 0)
+  pass  mixed-out state keeps angular momentum and T0
+  pass  acceptance gate evaluated with sources (REQ-034)
+  pass  eta_p_corr == mu_p/I
+  pass  schiff law bit-identical to thesis eq
+  pass  tB_eff == mean(hub, shroud)
+  pass  thickness > 0 at every station
+  pass  tip blockage B2 within 5-25% (lambda coef 0.022)
+  pass  Wiesner radius-ratio limit evaluated
+  pass  eps within limit, or slip corrected
+  pass  vaneless efficiency penalty applied
+  pass  surface gap == intended thickness
+  pass  surface normals are unit length
+  pass  surface thickness > 0
+  pass  throat found inside ZetaMax window
+  pass  throat width in (0, pitch) on every layer
+  pass  choke flow = max_W rho*W*A (C&R 11.33 vs numeric)
+  pass  throat width = brute-force min distance (mid layer, <0.5%)
+  FAIL  DESIGN: flow passes geometric throat (margin > 0)
+  pass  T02 from total work I (eq 3.3)
+  pass  impeller-exit P02 carries eta_I*I_B/I + correction (Aungier 6-9)
+  pass  diffuser loses total pressure (P05 < P02)
+  pass  eta_p,stage < eta_p,impeller
+  pass  stage PR is the diffuser-exit PR
+  pass  polytropic.m round trip (PR<->eta<->tau)
+  pass  correction fixed point converged
+  pass  applied correction == Re + clearance + calibration
+  pass  small machine is penalised (dEta_Re < 0 for D2 < Dref)
+  pass  eta_p,imp = eta_I*I_B/I + applied correction
+  pass  validity envelope evaluated
+
+--- correction and target formulae ---
+  pass  C&R eq 10.23: cd(Re=1e7, smooth) = 0.012 (+-1%)
+  pass  reference machine gets zero correction
+  pass  C&R eq 10.55: eta = 0.86 at phi_t1 = 0.08, Mu2 < 0.8
+  pass  C&R eq 10.55: Mach penalty lowers eta above Mu2 = 0.8
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  specified I_B = Aungier I_B reproduces the correlation run
+
+--- vaned diffuser / bend / deswirl ---
+  pass  Aungier (9-14): K2 = 0.044 at 2theta_c = 11 deg (Fig 9-2 value)
+  pass  Carter (5.29): delta = 0.273*theta at alpha2 28.63, s/c 0.9
+  pass  Howell (5.38): omega = 0.0399 for C_D 0.0377 (worked example)
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.751 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.311 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  mass conserved at vane LE (2*pi*r3*b3)
+  pass  mass conserved at vane exit (mixed out, 2*pi*r4*b4)
+  pass  mass conserved at bend exit
+  pass  mass conserved at deswirl exit
+  pass  total pressure never rises (2 -> 3 -> 4 -> bend -> 6)
+  pass  adiabatic: T0 constant through the exit system
+  pass  camberline meets beta3 and beta4 (9-22, 9-23)
+  pass  sizing inside Aungier limits (2theta_c <= 11, L <= 1/3)
+  pass  vane count follows Aungier 6.7 (Z_I +- 1 in 10..20)
+  pass  vane throat clears choking-loss onset (Cr*Ath/A* >= CrMin)
+  pass  deswirl exit swirl = alpha6 target
+  pass  deswirl rows at Lieblein DF target
+  pass  ER-19: vane-throat choke flag computed from C_r*A_th/A* (not hard-set)
+  pass  ER-08: vaned gap starts on the geometric area (continuity)
+  pass  stage PR is the station-6 PR
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.751 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.311 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  casing radius respected (gas path <= opts.casing.rmax)
+
+--- opts.corr.enabled = false reproduces the 2026-11-24 baseline ---
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [jetcat] corrections off == 2026-11-24 baseline
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.431 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.447 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [nasa] corrections off == 2026-11-24 baseline
+
+--- legacy formulation == testReference.mat (the defaults before D1 to D4) ---
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.751 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.311 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [jetcat] legacy formulation == testReference.mat
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.431 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.455 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [nasa] legacy formulation == testReference.mat
+
+--- legacy formulation and opts.compat.* = legacy reproduce the 2026-12-05 package ---
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [jetcat] all compat legacy == 2026-12-05 package (1e-12)
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.431 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.447 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [nasa] all compat legacy == 2026-12-05 package (1e-12)
+
+--- Sprint 1 corrections (external review ER-03..ER-19) ---
+  pass  ER-17: spline end slopes met and slope continuous at the knot
+  pass  ER-17: legacy spline shows the slope jump it was corrected for
+  pass  ER-08: mixed-out loss -> Borda-Carnot at low Mach (<1%)
+  pass  ER-08: mixed-out Cm -> Cm_jet/Q at low Mach (<0.1%)
+  pass  ER-08: massAngMom keeps P0, Cu and satisfies continuity
+
+WARNING (iterateInletSizing): shroud radius did NOT converge to TolR=1e-09 m
+in 100 iterations. Last |dr1s| = 2.073e-02 m. Try a larger 'MaxIter' or a smaller 'Relax'.
+
+WARNING (iterateInletSizing): shroud radius did NOT converge to TolR=1e-09 m
+in 100 iterations. Last |dr1s| = 2.265e-02 m. Try a larger 'MaxIter' or a smaller 'Relax'.
+
+WARNING (iterateInletSizing): shroud radius did NOT converge to TolR=1e-09 m
+in 100 iterations. Last |dr1s| = 2.314e-02 m. Try a larger 'MaxIter' or a smaller 'Relax'.
+
+WARNING (iterateInletSizing): shroud radius did NOT converge to TolR=1e-09 m
+in 100 iterations. Last |dr1s| = 2.365e-02 m. Try a larger 'MaxIter' or a smaller 'Relax'.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  ER-03: non-converged inlet is reported (converged.inlet false)
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  ER-10: choked vaneless march -> incomplete, converged false, not accepted
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  REQ-034: failing design exported ONLY under REJECTED_<name> with reasons
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.283 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  REQ-034: onFail = none writes nothing
+
+[design status]
+  pass  status: choked throat -> converged, evaluated, NOT feasible, no ranking value
+  pass  status: throat never run -> not fully evaluated, never feasible
+  pass  status: unconverged is never feasible or accepted, whatever the gate says
+  pass  status: all checks passed -> accepted, ranking value = stage efficiency
+  pass  status: a failed design rule -> feasible but not accepted, no ranking value
+  pass  status: choke check off in the gate does not hide a choked throat
+  pass  status: solver error -> numerically failed, message kept
+  pass  sweep: unconverged point flagged, numbers kept, never rankable
+  pass  sweep: correlation, impeller and stage efficiencies are separate fields
+  pass  sweep: PR residual = delivered/target - 1
+  pass  sensitivityStudy: unconverged base point is not used as the reference
+  pass  sensitivityStudy: unconverged neighbour excluded from the derivative and changes
+  pass  sensitivityStudy: no accepted design -> empty ranking
+  pass  sensitivityStudy: nothing converged -> no reference and no derivative
+  skip  ER-18 string-key test (MATLAB only; Octave has no string class)
+
+--- legacy reproduction (opts.loss = stage + thesis) ---
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.297 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.304 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [jetcat] legacy switches reproduce pre-2026-11-24 baseline
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.431 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.447 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  [nasa] legacy switches reproduce pre-2026-11-24 baseline
+
+--- mode 3: stage-PR trim (JetCat duty, r2max = 63.5 mm) ---
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.007 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.031 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.007 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.001 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.052 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.070 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.052 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.046 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.097 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.109 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.091 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.103 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.097 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.142 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.155 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.136 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.130 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.196 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.177 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.183 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.766 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.239 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.766 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.239 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.759 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.226 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.756 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.220 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.787 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.787 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.776 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.271 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.773 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.265 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.807 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.345 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.803 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.338 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.796 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.326 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.792 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.319 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.827 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.404 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.819 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.391 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.812 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.378 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.809 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.371 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.846 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.468 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.839 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.454 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.828 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.434 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.835 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.448 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.832 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.441 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.866 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.539 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.855 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.518 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.848 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.504 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.844 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.497 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.071 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.090 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.071 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.065 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.202 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.775 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.230 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.779 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.236 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.767 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.217 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.763 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.211 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.205 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.205 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.199 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.197 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.197 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.186 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.180 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.197 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.197 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.185 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.179 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.197 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.197 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.185 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.179 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  mode 3: effective formulation of the defaults is thesis
+  pass  mode 3 trim converged
+  pass  mode 3 delivers PR_target at the DIFFUSER exit
+  pass  mode 3 trim holds r2 at r2max
+  N 73897 -> 73576 RPM (-0.43%), PR_imp 3.9792, PR_stage 3.6000
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.007 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.038 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.052 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.076 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.097 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.115 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.142 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.155 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.753 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.202 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.766 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.239 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.770 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.245 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.787 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.787 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.290 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.807 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.345 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.807 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.345 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.827 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.404 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.823 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.397 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.846 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.468 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.839 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.454 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.866 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.539 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.859 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.525 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.071 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.096 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.202 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.775 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.230 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.779 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.236 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.205 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.211 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.196 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.202 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.196 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.196 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  inlet angle of the search: 54.230407 deg defaults, 54.136236 deg legacy
+  pass  mode 3: defaults == testReference_mode3.mat
+  pass  mode 3: legacy formulation == testReference_mode3.mat
+  pass  ER-04: optimised inlet angle carried into cfg
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.201 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.207 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+  pass  ER-04: selector candidate == impellerChain at the same (r2, N)
+  pass  ER-06: final mode-3 state checked by the acceptance gate (PR item present)
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.025 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.039 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.063 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.039 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.057 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.051 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.045 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.084 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.102 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.084 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.078 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.130 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.148 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.130 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.123 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.176 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.752 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.170 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.164 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.766 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.225 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.770 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.231 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.759 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.213 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.766 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.225 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.762 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.219 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.786 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.276 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.786 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.276 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.779 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.264 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.775 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.257 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.806 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.331 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.806 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.331 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.795 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.311 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.792 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.305 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.826 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.389 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.822 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.382 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.811 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.363 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.819 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.376 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.815 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.369 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.845 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.453 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.838 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.439 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.831 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.426 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.827 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.419 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.865 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.523 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.854 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.502 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.847 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.488 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.843 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.481 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.040 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.065 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.040 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.059 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.053 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.046 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.199 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.182 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.776 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.222 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.780 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.228 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.772 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.215 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): r1s/r2 = 0.769 is high (typical inducer designs
+sit near 0.5-0.65). Consider a smaller alpha1p_bar.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.209 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.196 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.202 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.191 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.185 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.193 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.198 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.187 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.181 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.184 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.190 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.178 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.173 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.183 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.177 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.172 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.183 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.189 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.177 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+
+NOTE (iterateInletSizing): shroud relative Mach number M1s_rel = 1.172 > 1.
+Inducer is transonic; the thesis ch.4 procedure optimises r1s to minimise
+this quantity, which the ch.3 procedure implemented here does not.
+impellerGeometry: NOTE ShroudMethod='spline' (default) controls
+passage area at three stations only, per Aungier sec. 6.5. Check
+passage_area_distribution.csv for the area error between them;
+'offset' enforces the linear law exactly but can fold (see header).
+  pass  mode 3 (vaned) delivers PR_target at the COMBUSTOR INLET (station 6)
+
+--- reference comparison: the defaults == testReference_thesis.mat ---
+  all reference values unchanged.
+
+=== FAILURES ABOVE ===
+
+COMPLETED runTests

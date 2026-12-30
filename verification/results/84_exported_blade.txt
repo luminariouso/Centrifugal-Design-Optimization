@@ -1,0 +1,36 @@
+# commit 3bbbcfe83a480002332522d8f963dfd449395bf9, verification/exported_blade_check.py
+impeller_after_21.rtzt: 14 blades, 21 layers, 101 points
+
+1 layers of the file against the straight-line elements: largest distance 1.2e-05 mm
+  the earlier blend: 1.4933 mm at span 0.50, zeta 0.14; leading-edge angle 6.0958 deg at span 0.35, 5.6998 deg at span 0.25
+
+2 throat area: 2382.30 mm2 with the exported blade, 2187.89 with the earlier one (-8.16 %); spacing hub, middle, shroud 2.6091 5.5068 5.6250 against 2.5151 4.7648 5.6012 mm
+
+3 linear interpolation of r, theta, z between neighbouring layers
+   2 layers: 1.4933 mm, leading-edge angle 6.096 deg
+   3 layers: 0.5778 mm, leading-edge angle 3.265 deg
+   5 layers: 0.1992 mm, leading-edge angle 1.344 deg
+   7 layers: 0.1013 mm, leading-edge angle 0.728 deg
+   9 layers: 0.0614 mm, leading-edge angle 0.456 deg
+  11 layers: 0.0413 mm, leading-edge angle 0.312 deg
+  15 layers: 0.0223 mm, leading-edge angle 0.173 deg
+  21 layers: 0.0114 mm, leading-edge angle 0.090 deg
+
+4 corners of the blunt edges, thickness normal to the camber surface
+  leading  span 0.0: r 12.0092 and 12.0092 (camber 12.0000), z 0.4264 and -0.4264 (camber 0.0000) mm
+  leading  span 0.5: r 29.4779 and 29.4779 (camber 29.4760), z 0.5390 and -0.5390 (camber 0.0000) mm
+  leading  span 1.0: r 46.9524 and 46.9524 (camber 46.9519), z 0.5959 and -0.5959 (camber 0.0000) mm
+  trailing span 0.0: r 64.1263 and 62.8931 (camber 63.5000), z 40.5693 and 40.5693 (camber 40.5693) mm
+  trailing span 0.5: r 64.1262 and 62.8932 (camber 63.5000), z 37.7753 and 37.7753 (camber 37.7753) mm
+  trailing span 1.0: r 64.1261 and 62.8933 (camber 63.5000), z 34.9814 and 34.9814 (camber 34.9814) mm
+
+5 elliptical leading edge cut from the metal, chord unchanged
+  1:1  throat area -0.019 %, smallest spacing changes by -0.0000 to +0.0150 mm
+  2:1  throat area -0.043 %, smallest spacing changes by -0.0000 to +0.0253 mm
+  4:1  throat area -0.185 %, smallest spacing changes by -0.0000 to +0.0483 mm
+
+6 flanks ruled between hub and shroud (Aungier p. 146, Schiff p. 46) instead of thickness normal to the camber at every span
+  span 0.25: thickness 0.9784 of nominal at the leading edge, least 0.9504 at zeta 0.21; flank moves by up to 0.0929 mm
+  span 0.50: thickness 0.9711 of nominal at the leading edge, least 0.9333 at zeta 0.21; flank moves by up to 0.1187 mm
+  span 0.75: thickness 0.9784 of nominal at the leading edge, least 0.9504 at zeta 0.21; flank moves by up to 0.0835 mm
+  throat area +1.44 %
