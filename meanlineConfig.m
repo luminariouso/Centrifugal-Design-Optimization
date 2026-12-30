@@ -205,6 +205,7 @@ cfg.opts.export.writeBladeGen   = true;
 cfg.opts.export.name            = 'impeller';
 cfg.opts.export.writeSurfaces   = true;    % pressure/suction surfaces
 cfg.opts.export.Nlayers         = 5;       % spanwise layers: surfaces CSV and BladeGen file
+cfg.opts.export.trailingEdge    = 'normal';  % 'constantRadius' adds files with both flanks cut at r2 (docs/16); analysis unchanged
 
 cfg.opts.verbose                = false;
 

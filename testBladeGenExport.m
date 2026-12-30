@@ -2,7 +2,7 @@ function pass = testBladeGenExport()
 % TESTBLADEGENEXPORT  Round trip of the BladeGen file: export, read back,
 % compare with the generated blade.
 %
-%   pass = testBladeGenExport()          % about 1 minute in Octave
+%   pass = testBladeGenExport()          % about 3 minutes in Octave
 %
 % The file is read with readRtzt.m, which shares no code with the exporter.
 % The coordinates it holds are compared with the straight-line-element
@@ -77,8 +77,8 @@ try, put(g, Z, tmp, 'x', 'Nlayers', 1); catch, bad = true; end
 pass = check(pass, 'one layer is refused', bad);
 
 % ------------------------------ independent comparison without numbering --
-V = rtztAgainstSurface(thin(readRtzt(put(g, Z, tmp, 'v'))), g);  W = rtztAgainstSurface(thin(old), g);
-pass = check(pass, sprintf('nearest-element distance: %.1e m now, %.3f mm with the earlier blend', V.maxDist, 1e3*W.maxDist), V.maxDist < tol && W.maxDist > 5e-4);
+V = rtztAgainstSurface(readRtzt(put(g, Z, tmp, 'v')), g);  W = rtztAgainstSurface(old, g);
+pass = check(pass, sprintf('nearest-element distance: %.1e m now, %.3f mm with the earlier blend', V.maxDist, 1e3*W.maxDist), V.maxDist < tol && V.maxBack < tol && W.maxDist > 5e-4);
 
 % ------------------------------------------------ wrap beyond 180 deg ----
 w = g;  s = 200*deg/max(abs(g.theta_h));  w.theta_h = g.theta_h*s;  w.theta_s = g.theta_s*s;
@@ -92,6 +92,63 @@ bad = false;
 try, put(w, Z, tmp, 'x'); catch, bad = true; end
 pass = check(pass, 'hub and shroud half a turn apart: refused, no file with a jump', bad);
 
+% ---------------------------------------- the check of a returned blade --
+q = put(g, Z, tmp, 'ret', 'Nlayers', 15);  R = readRtzt(q);
+C = checkBladeGenReturn(q, g, Z, 'Layers', 15);
+pass = check(pass, 'return check: the own 15-layer file passes as camber, stays unverified as a whole', strcmp(C.camber, 'pass') && strcmp(C.surfaces, 'unverified') && strcmp(C.status, 'unverified'));
+B = {};                                                         % name, damaged file, item that must fail, options
+X = R;  X.nBlades = Z - 1;                                                             B(end+1,:) = {'one blade missing', X, 'main blades', {}};
+X = R;  X.nSplitters = 1;                                                              B(end+1,:) = {'splitter in the count', X, 'splitter blades', {}};
+X = R;  X.blade.t = cellfun(@(t) 1.2*t, R.blade.t, 'UniformOutput', false);            B(end+1,:) = {'thickness 20 % too large', X, 'thickness', {}};
+X = R;  X.blade.flag = 'T';                                                            B(end+1,:) = {'tangential thickness', X, 'thickness flag', {}};
+X = layers(R, 1:14);                                                                   B(end+1,:) = {'shroud layer missing', X, 'hub and shroud layers', {}};
+X = layers(R, [1:7 9:15]);                                                             B(end+1,:) = {'inner layer missing', X, 'number of layers', {}};
+X = points(R, 1:90);                                                                   B(end+1,:) = {'chord cut short at the exit', X, 'trailing edge reached', {}};
+X = points(R, 6:numel(g.zeta));                                                        B(end+1,:) = {'chord cut short at the inlet', X, 'leading edge reached', {}};
+X = points(R, [1:40 60:numel(g.zeta)]);                                                B(end+1,:) = {'gap in the middle', X, 'camber, blade to file', {}};
+X = R;  X.blade.theta = cellfun(@(t) -t, R.blade.theta, 'UniformOutput', false);       B(end+1,:) = {'mirrored blade', X, 'wrap direction', {}};
+X = R;  X.blade.theta{8} = R.blade.theta{8} + 0.1*deg;                                 B(end+1,:) = {'one layer turned by 0.1 deg', X, 'clocking', {}};
+B(end+1,:) = {'metres read as millimetres', R, 'length unit', {'Units', 'mm'}};
+for k = 1:size(B, 1)
+    C = checkBladeGenReturn(B{k,2}, g, Z, 'Layers', 15, B{k,4}{:});  a = C.item(strcmp({C.item.name}, B{k,3}));
+    pass = check(pass, ['return check fails: ' B{k,1}], strcmp(a.status, 'fail') && strcmp(C.status, 'fail'));
+end
+X = R;  X.blade.theta = cellfun(@(t) t + 0.7, R.blade.theta, 'UniformOutput', false);  C = checkBladeGenReturn(X, g, Z, 'Layers', 15);
+pass = check(pass, 'return check: a blade turned as a whole is the same blade', strcmp(C.camber, 'pass'));
+[~, E] = exportBladeGen(g, Z, 'Dir', tmp, 'Name', 'ln', 'Nlayers', 15, 'ThicknessAs', 'layerNormal', 'Verbose', false); %#ok<ASGLU>
+C = checkBladeGenReturn(fullfile(tmp, 'ln.rtzt'), g, Z, 'Layers', 15);  a = C.item(strcmp({C.item.name}, 'thickness'));
+pass = check(pass, 'return check: thickness on the layer surface is recognised', strcmp(a.status, 'fail') && ~isempty(strfind(a.note, 'sec(lean)'))); %#ok<STREMP>
+
+% ------------------------------------------- constant-radius trailing edge --
+C = {'mode 1', D};  d3 = run_(quiet, 3, sourceOptions('thesis'));  C(2,:) = {'mode 3', d3};
+for q = 1:2
+    w = C{q,2}.geom;  b2 = C{q,2}.outer.beta2;  t2 = w.thick(end);  r2 = w.hub_r(end);  te = bladeTrailingEdge(w, 'Nlayers', 15);  n = C{q,1};
+    e = max(cellfun(@(P) abs(hypot(P(end,1), P(end,2)) - r2), [te.pres te.suct]));
+    pass = check(pass, sprintf('%s: both flanks end at r2 = %.4f mm in every layer (%.1e m)', n, 1e3*r2, e), e < 1e-12);
+    a = sort(te.rCorner(:,1)).';  x = sqrt(r2^2 + (t2/2)^2 + [-1 1]*r2*t2*sin(abs(b2)));
+    pass = check(pass, sprintf('%s: uncut flanks end at %.4f and %.4f mm, closed form %.4f and %.4f', n, 1e3*a, 1e3*x), max(abs(a - x)) < 5e-6);
+    pass = check(pass, sprintf('%s: ends agree with Aungier (7-48), (7-49) to second order in t (%.1f um)', n, 1e6*te.vsAungier), te.vsAungier < t2^2/r2/4);
+    pass = check(pass, sprintf('%s: metal on r2 is t/cos(beta2), the blockage of Schiff (3.60) (%.4f mm)', n, 1e3*max(te.tTheta)), max(abs(te.tTheta - t2/cos(b2))) < 2e-6);
+    pass = check(pass, sprintf('%s: mean angle of the two flanks at r2 is beta2 (%.3f and %.3f deg)', n, te.betaFlank(1,1)/deg, te.betaFlank(2,1)/deg), max(abs(mean(te.betaFlank) - b2)) < 0.02*deg);
+    s = bladeSurface(w, 'Nlayers', 15);  e = 0;
+    for k = 1:15, i = min(size(te.pres{k}, 1) - 1, numel(w.zeta) - 1);  j = min(size(te.suct{k}, 1) - 1, numel(w.zeta) - 1);
+        e = max([e, max(max(abs(te.pres{k}(1:i,:) - s.pres_xyz(1:i,:,k)))), max(max(abs(te.suct{k}(1:j,:) - s.suct_xyz(1:j,:,k))))]); end
+    pass = check(pass, [n ': upstream of the cut the flanks are those of the design, digit for digit'], e == 0);
+end
+a = exportBladeGen(g, Z, 'Dir', tmp, 'Name', 'n0', 'Nlayers', 15, 'Verbose', false);  b = exportBladeGen(g, Z, 'Dir', tmp, 'Name', 'n1', 'Nlayers', 15, 'TrailingEdge', 'constantRadius', 'Verbose', false);
+same = numel(b) == numel(a) + 3;
+for k = 1:numel(a), same = same && strcmp(fileread(a{k}), fileread(strrep(a{k}, 'n0', 'n1'))); end
+pass = check(pass, 'constantRadius writes three extra files and leaves the others the same, byte for byte', same);
+pf = fullfile(tmp, 'n1_te_r2_profile.curve');  C = checkBladeGenReturn(fullfile(tmp, 'n1.rtzt'), g, Z, 'Layers', 15, 'Profile', pf, 'Edge', 'constantRadius');  a = C.item([C.item.part] == 's');
+pass = check(pass, 'profiles of the cut blade: flanks, edge radius and throat area pass, only the nose stays open', sum(~strcmp({a.status}, 'pass')) == 1 && strcmp(C.surfaces, 'unverified'));
+C = checkBladeGenReturn('', g, Z, 'Profile', pf, 'Edge', 'normal');  a = C.item(strcmp({C.item.name}, 'trailing edge radius'));
+pass = check(pass, 'the same profiles fail when the uncut edge is expected', strcmp(a.status, 'fail'));
+P = readProfileCurve(pf);  for k = 1:numel(P), P(k).xyz(:,1:2) = P(k).xyz(:,1:2)*1.002; end
+C = checkBladeGenReturn('', g, Z, 'Profile', P, 'Edge', 'constantRadius');
+pass = check(pass, 'profiles 0.2 % too large in radius fail', strcmp(C.surfaces, 'fail'));
+R = readRtzt(fullfile(tmp, 'n1_te_r2_extended.rtzt'));  C = checkBladeGenReturn(R, g, Z, 'Layers', 15);
+pass = check(pass, 'the extended camber is longer than the blade and is reported so', strcmp(C.camber, 'fail') && min(cellfun(@(r) r(end), R.blade.r)) > g.hub_r(end) && R.nBlades == Z);
+
 % ----------------------------------------------------------- thickness ---
 t = g;  t.thick_hub = 1.4*g.thick(:);  t.thick_shr = 0.6*g.thick(:);
 R = readRtzt(put(t, Z, tmp, 'taper'));
@@ -104,7 +161,7 @@ pass = check(pass, sprintf('ThicknessAs layerNormal: thickness times sec(lean), 
 pass = check(pass, 'sec(lean) from the angle between surface normal and layer meanline, by finite differences', max(max(abs(sl(3:np-2,:) - leanFactor(g, (0:4)/4)))) < 2e-3);
 
 % ------------------------------------- through the solver, layer count ---
-for NL = [5 9]
+for NL = [5 15]
     c = {'model', 'jetcat', 'opts.export.writeCSV', true, 'opts.export.writeSurfaces', true, 'opts.export.writeBladeGen', true, ...
          'opts.export.Nlayers', NL, 'opts.export.dir', fullfile(tmp, sprintf('s%d', NL))};
     d = run_(c, 1, sourceOptions('thesis'));  fn = d.files(~cellfun(@isempty, regexp(d.files, '[^x]\.rtzt$')));
@@ -113,6 +170,9 @@ for NL = [5 9]
     pass = check(pass, sprintf('meanlineSolve with %d layers: the BladeGen file and the surfaces CSV both have %d, same mean surface', NL, NL), ...
         numel(R.blade.span) == NL && size(S, 2) == NL && worst(R, d.geom, 1, 1) < tol);
 end
+c{end} = fullfile(tmp, 'te');  d = run_([c, {'opts.export.trailingEdge', 'constantRadius'}], 1, sourceOptions('thesis'));
+pass = check(pass, 'meanlineSolve with opts.export.trailingEdge = constantRadius writes the extra files, results unchanged', ...
+    sum(~cellfun(@isempty, regexp(d.files, '_te_r2_'))) == 3 && isequaln(d.stage, D.stage) && isequaln(d.throat, D.throat));
 
 % -------------------------------------------------------- .curve files ---
 [~, nm] = fileparts(fn{1});  dr = fileparts(fn{1});
@@ -188,11 +248,13 @@ for k = 1:numel(f)
 end
 end
 
-function R = thin(R)
-% every fifth point: the comparison takes its time per point
-for k = 1:numel(R.blade.r)
-    for n = {'r', 'theta', 'z', 't'}, R.blade.(n{1}){k} = R.blade.(n{1}){k}(1:5:end); end
+function R = layers(R, k)
+R.blade.span = R.blade.span(k);  R.blade.use = R.blade.use(k);
+for n = {'r', 'theta', 'z', 't'}, R.blade.(n{1}) = R.blade.(n{1})(k); end
 end
+
+function R = points(R, i)
+for n = {'r', 'theta', 'z', 't'}, R.blade.(n{1}) = cellfun(@(v) v(i), R.blade.(n{1}), 'UniformOutput', false); end
 end
 
 function S = csvLayers(files)
