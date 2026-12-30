@@ -1,10 +1,18 @@
 RULED PRESSURE AND SUCTION SURFACES against the blade of the package; 80 designs per blade count. Calculated, not validated
-quantities that must not change: BL, PR, eta_p, Cm1, W1, W2, Deq, beta2, b2, A1_need, i_hub, i_mean, i_shroud, W1s, r1s, r1m, rakeOK: largest difference 0
+quantities that must not change: BL, PR, eta_p, Cm1, W1, W2, Deq, beta2, b2, A1_need, beta_hub, beta_mean, beta_shroud, i_hub, i_mean, i_shroud, W1s, r1s, r1m, rakeOK: largest difference 0
 change in % of throat area: from +0.7915 to +3.1906, median +1.6867
 change in % of A*, through the mean radius of the throat: from -0.0309 to +0.2386, median +0.0717
 change in % of the net inlet annulus: from +0.2735 to +1.1010, median +0.6182
-change in % of Cm1 solved on it: from -1.7820 to -0.4742, median -0.8915
+change in % of Cm1 solved on it: from -1.7801 to -0.4740, median -0.8914
 change in % of the contraction ratio Cr: from +0.0466 to +0.9388, median +0.3219
+INCIDENCE of the generated blade angle, deg. Evaluated with the sizing velocity Cm1 it is the same for both forms (above).
+Evaluated with the velocity that continuity gives on the generated annulus of each form, same radii:
+  hub    ruled minus package: from +0.1065 to +0.3571, median +0.2092
+  hub    against the sizing velocity: package from -0.6704 to -0.0340, median -0.1727; ruled from -0.4842 to +0.3191, median +0.0306
+  mean   ruled minus package: from +0.1121 to +0.5141, median +0.2331
+  mean   against the sizing velocity: package from -0.5831 to -0.0487, median -0.1976; ruled from -0.4196 to +0.4592, median +0.0350
+  shroud ruled minus package: from +0.0903 to +0.4864, median +0.2016
+  shroud against the sizing velocity: package from -0.4696 to -0.0461, median -0.1703; ruled from -0.3378 to +0.4343, median +0.0306
 change of K: from +0.0076 to +0.0404, median +0.0182; in %: from +0.8180 to +3.9844, median +1.9390
   12 blades: throat area +0.791 to +1.932 %, K +0.818 to +2.122 %
   13 blades: throat area +0.913 to +2.237 %, K +0.963 to +2.502 %
@@ -42,6 +50,18 @@ needed incidence at which K reaches 1, interpolated in the 2 deg grid; package, 
   14 blades: 52 deg: nan, 12.58; 54 deg: 13.33, 10.53; 56 deg: 11.24, 7.58; 58 deg: 8.79, 6.43; 60 deg: 7.51, 6.16; 62 deg: 7.27, 6.13; 64 deg: 7.38, 6.39
   15 blades: 54 deg: nan, 12.86; 56 deg: nan, 11.10; 58 deg: 12.25, 8.90; 60 deg: 10.46, 7.50; 62 deg: 9.15, 7.21; 64 deg: 8.66, 7.33
   16 blades: 56 deg: nan, 13.21; 58 deg: nan, 11.70; 60 deg: 13.34, 10.08; 62 deg: 11.98, 8.77; 64 deg: 10.82, 8.45
-check 13 blades 62/6: K 0.99793 to 1.01354, throat 2910.74 to 2953.09 mm2, stall None to 1.3711693273719274
-check 14 blades 62/8: K 1.01289 to 1.03632, throat 2966.45 to 3027.69 mm2, stall 1.3702483847801565 to 1.4806563885831545
-check 14 blades 64/14: K 1.10343 to 1.13717, throat 3237.42 to 3321.65 mm2, stall 1.7168432207227404 to 1.8109166324194172
+check 13 blades 62/6: K 0.99793 to 1.01354, throat 2910.74 to 2953.09 mm2, stall None to 1.371169092458073
+check 14 blades 62/8: K 1.01289 to 1.03632, throat 2966.45 to 3027.69 mm2, stall 1.3702478639471134 to 1.4806561797291165
+check 14 blades 64/14: K 1.10343 to 1.13717, throat 3237.42 to 3321.65 mm2, stall 1.7168427814217395 to 1.8109165485067897
+
+incidence at the mean radius, deg: requested | generated blade, sizing velocity | generated blade, its own continuity: package, ruled
+  13 blades 54/0: +0.000 | -1.155 | -1.339, -1.195; Cm1 184.576 | 185.826, 184.848 m/s; r1m 32.972 mm
+  13 blades 62/6: +6.000 | +2.946 | +2.607, +2.786; Cm1 145.430 | 147.517, 146.415 m/s; r1m 35.499 mm
+  14 blades 62/8: +8.000 | +4.721 | +4.374, +4.588; Cm1 145.661 | 147.794, 146.473 m/s; r1m 35.555 mm
+  14 blades 64/14: +14.000 | +9.723 | +9.407, +9.664; Cm1 135.930 | 137.834, 136.285 m/s; r1m 36.171 mm
+
+K 1.1 or more with every limit met at BL <= 0.90: room left to the stall limit, W1s and a* held, nothing solved again
+  package  14 blades 64/14: K 1.10343, stall ratio 1.71684, reaches 1.75 at K 1.11481, +1.032 %
+  ruled    14 blades 62/14: K 1.11327, stall ratio 1.72034, reaches 1.75 at K 1.12383, +0.948 %
+  ruled    14 blades 64/12: K 1.11077, stall ratio 1.74097, reaches 1.75 at K 1.11389, +0.281 %
+  ruled    15 blades 64/14: K 1.10984, stall ratio 1.73915, reaches 1.75 at K 1.11358, +0.337 %

@@ -15,17 +15,18 @@ import math
 import os
 import sys
 
-T0, P0, MDOT, N = 287., 94598., 0.9, 73576.15382
-COUNTS = range(12, 17)
+T0, P0, MDOT, N, CP, RG = 287., 94598., 0.9, 73576.15382, 1005., 287.
+COUNTS = range(12, 17); OM = N*math.pi/30; DEG = 180/math.pi
 
 
 def continuity(q, A):
-    """Uniform Cm1 with rho Cm1 A = mdot on the area A, subsonic root; state from the stored rho1, T1, Cm1 of the design."""
-    cp = q['Cm1']**2/2/(T0 - q['T1']); r = q['a_star']                                        # cp follows from the stored state
-    k = math.log(q['rho1']/(P0/(gasR(q, cp)*T0)))/math.log(q['T1']/T0); rho0 = P0/(gasR(q, cp)*T0)
-    f = lambda c: rho0*(1 - c*c/2/cp/T0)**k*c*A - MDOT
-    lo, hi = 1., 0.95*math.sqrt(2*cp*T0/(2*k + 1))                                             # below the maximum of rho c
-    assert f(lo) < 0 < f(hi) and r > 0
+    """Uniform Cm1 with rho Cm1 A = mdot on the area A, no inlet swirl, subsonic root by bisection.
+    Gas model of the package: cp 1005, Rg 287 J/(kg K), gamma 1.4 in the exponent 1/(gamma - 1)."""
+    k = 2.5; rho0 = P0/(RG*T0); rho = lambda c: rho0*(1 - c*c/2/CP/T0)**k
+    assert q['Cu1'] == 0 and abs(rho(q['Cm1'])/q['rho1'] - 1) < 1e-9, q                           # the gas model of the stored design
+    f = lambda c: rho(c)*c*A - MDOT
+    lo, hi = 1., 0.95*math.sqrt(2*CP*T0/(2*k + 1))                                             # below the maximum of rho c
+    assert f(lo) < 0 < f(hi)
     for _ in range(80):
         c = (lo + hi)/2
         if f(c) > 0: hi = c
@@ -33,15 +34,15 @@ def continuity(q, A):
     return c
 
 
-def gasR(q, cp):
-    """Gas constant from rho0 = P0/(R T0) and the isentrope rho1/rho0 = (T1/T0)^(cp/R - 1)."""
-    lo, hi = 200., 400.; g = lambda x: math.log(P0/(x*T0)) + (cp/x - 1)*math.log(q['T1']/T0) - math.log(q['rho1'])
-    assert g(lo)*g(hi) < 0
-    for _ in range(80):
-        x = (lo + hi)/2
-        if g(x)*g(lo) > 0: lo = x
-        else: hi = x
-    return x
+def incidence(q, s, r):
+    """Incidence i = beta - alpha' (negative angles against the rotation, no swirl) of the GENERATED blade angle at radius r:
+    q[s] was evaluated with the sizing velocity Cm1; here the same blade angle with the velocity Cm1g of the generated annulus."""
+    u = OM*q[r]; return q[s] - DEG*math.atan(u/q['Cm1']) + DEG*math.atan(u/q['Cm1g'])
+
+
+def stallLimit(q):
+    """Capacity ratio at which W1s/Wth would reach 1.75 with W1s and a* held: K y (1.2 - 0.2 y^2)^2.5 = 1, y = Wth/a*."""
+    y = math.hypot(q['Cm1g'], OM*q['r1s'])/1.75/q['a_star']; return 1/(y*(1.2 - .2*y*y)**2.5)
 
 
 def load(folder, name):
@@ -50,7 +51,8 @@ def load(folder, name):
         for q in json.load(open(os.path.join(folder, name % z))):
             assert q['converged'] == 1 and q['Z'] == z, q
             q['Cm1g'] = continuity(q, q['A1_gen']); q['stall'] = None
-            if q['stall_gen'] is not None: q['stall'] = q['stall_gen']*math.hypot(q['Cm1g'], N*math.pi/30*q['r1s'])/q['W1s']
+            if q['stall_gen'] is not None: q['stall'] = q['stall_gen']*math.hypot(q['Cm1g'], OM*q['r1s'])/q['W1s']
+            for e in ('hub', 'mean', 'shroud'): q['ig_' + e] = incidence(q, 'i_' + e, 'r1' + e[0])
             assert (q['stall'] is None) == (q['ratioGen'] < 1)
             q['rest'] = q['ratioGen'] >= 1 and q['Deq'] <= 2 and q['W2']/q['W1'] >= .65 and q['stall'] < 1.75 and q['rakeOK'] == 1
             out[z, q['alpha1p'], q['i_req']] = q
@@ -60,7 +62,7 @@ def load(folder, name):
 def main(a, b, out=None):
     A, B = load(a, 'map_Z%d.json'), load(b, 'ruled_Z%d.json'); assert A.keys() == B.keys() and len(A) == 400
     print('RULED PRESSURE AND SUCTION SURFACES against the blade of the package; 80 designs per blade count. Calculated, not validated')
-    same = ('BL', 'PR', 'eta_p', 'Cm1', 'W1', 'W2', 'Deq', 'beta2', 'b2', 'A1_need', 'i_hub', 'i_mean', 'i_shroud', 'W1s', 'r1s', 'r1m', 'rakeOK')
+    same = ('BL', 'PR', 'eta_p', 'Cm1', 'W1', 'W2', 'Deq', 'beta2', 'b2', 'A1_need', 'beta_hub', 'beta_mean', 'beta_shroud', 'i_hub', 'i_mean', 'i_shroud', 'W1s', 'r1s', 'r1m', 'rakeOK')
     print('quantities that must not change: %s: largest difference %g' % (', '.join(same), max(abs(A[k][s] - B[k][s]) for k in A for s in same)))
     d = lambda f: (lambda v: 'from %+.4f to %+.4f, median %+.4f' % (min(v), max(v), sorted(v)[len(v)//2]))([f(A[k], B[k]) for k in A])
     print('change in %% of throat area: %s' % d(lambda p, q: 100*(q['A_th']/p['A_th'] - 1)))
@@ -68,6 +70,11 @@ def main(a, b, out=None):
     print('change in %% of the net inlet annulus: %s' % d(lambda p, q: 100*(q['A1_gen']/p['A1_gen'] - 1)))
     print('change in %% of Cm1 solved on it: %s' % d(lambda p, q: 100*(q['Cm1g']/p['Cm1g'] - 1)))
     print('change in %% of the contraction ratio Cr: %s' % d(lambda p, q: 100*(q['Cr_gen']/p['Cr_gen'] - 1)))
+    print('INCIDENCE of the generated blade angle, deg. Evaluated with the sizing velocity Cm1 it is the same for both forms (above).')
+    print('Evaluated with the velocity that continuity gives on the generated annulus of each form, same radii:')
+    for e in ('hub', 'mean', 'shroud'):
+        print('  %-6s ruled minus package: %s' % (e, d(lambda p, q: q['ig_' + e] - p['ig_' + e])))
+        print('  %-6s against the sizing velocity: package %s; ruled %s' % (e, d(lambda p, q: p['ig_' + e] - p['i_' + e]), d(lambda p, q: q['ig_' + e] - q['i_' + e])))
     print('change of K: %s; in %%: %s' % (d(lambda p, q: q['ratioGen'] - p['ratioGen']), d(lambda p, q: 100*(q['ratioGen']/p['ratioGen'] - 1))))
     for z in COUNTS:
         v = [100*(B[k]['ratioGen']/A[k]['ratioGen'] - 1) for k in A if k[0] == z]; w = [100*(B[k]['A_th']/A[k]['A_th'] - 1) for k in A if k[0] == z]
@@ -93,11 +100,17 @@ def main(a, b, out=None):
             if c[1] == c[1]: o.append('%d deg: %.2f, %.2f' % (al, *c))
         print('  %d blades: %s' % (z, '; '.join(o) or 'never'))
     for z, al, i in ((13, 62, 6), (14, 62, 8), (14, 64, 14)): print('check %d blades %d/%d: K %.5f to %.5f, throat %.2f to %.2f mm2, stall %s to %s' % (z, al, i, A[z, al, i]['ratioGen'], B[z, al, i]['ratioGen'], 1e6*A[z, al, i]['A_th'], 1e6*B[z, al, i]['A_th'], A[z, al, i]['stall'], B[z, al, i]['stall']))
+    print('\nincidence at the mean radius, deg: requested | generated blade, sizing velocity | generated blade, its own continuity: package, ruled')
+    for k in ((13, 54, 0), (13, 62, 6), (14, 62, 8), (14, 64, 14)): print('  %d blades %d/%d: %+.3f | %+.3f | %+.3f, %+.3f; Cm1 %.3f | %.3f, %.3f m/s; r1m %.3f mm' % (*k, k[2], A[k]['i_mean'], A[k]['ig_mean'], B[k]['ig_mean'], A[k]['Cm1'], A[k]['Cm1g'], B[k]['Cm1g'], 1e3*A[k]['r1m']))
+    print('\nK 1.1 or more with every limit met at BL <= 0.90: room left to the stall limit, W1s and a* held, nothing solved again')
+    for nm, X in (('package', A), ('ruled', B)):
+        for k, q in sorted(X.items()):
+            if q['rest'] and q['BL'] <= .9 and q['ratioGen'] >= 1.1: print('  %-8s %d blades %d/%d: K %.5f, stall ratio %.5f, reaches 1.75 at K %.5f, %+.3f %%' % (nm, *k, q['ratioGen'], q['stall'], stallLimit(q), 100*(stallLimit(q)/q['ratioGen'] - 1)))
     if out:
         with open(out, 'w', newline='') as f:
-            w = csv.writer(f, lineterminator='\n'); w.writerow(['Z', 'alpha1p', 'i_req', 'BL', 'Deq'] + [s + e for s in ('A_th', 'Astar', 'A1_gen', 'Cm1g', 'Cr_gen', 'ratioGen', 'stall', 'pass_BL090') for e in ('_normal', '_ruled')])
+            w = csv.writer(f, lineterminator='\n'); w.writerow(['Z', 'alpha1p', 'i_req', 'BL', 'Deq', 'r1m', 'Cm1', 'i_mean_sizing'] + [s + e for s in ('i_mean_cont', 'A_th', 'Astar', 'A1_gen', 'Cm1g', 'Cr_gen', 'ratioGen', 'stall', 'pass_BL090') for e in ('_normal', '_ruled')])
             for k in sorted(A):
-                p, q = A[k], B[k]; w.writerow([*k, *['%.8g' % p[s] for s in ('BL', 'Deq')]] + ['' if x[s] is None else '%.8g' % x[s] for s in ('A_th', 'Astar', 'A1_gen', 'Cm1g', 'Cr_gen', 'ratioGen', 'stall') for x in (p, q)] + [int(x['rest'] and x['BL'] <= .9) for x in (p, q)])
+                p, q = A[k], B[k]; w.writerow([*k, *['%.8g' % p[s] for s in ('BL', 'Deq', 'r1m', 'Cm1', 'i_mean')]] + ['' if x[s] is None else '%.8g' % x[s] for s in ('ig_mean', 'A_th', 'Astar', 'A1_gen', 'Cm1g', 'Cr_gen', 'ratioGen', 'stall') for x in (p, q)] + [int(x['rest'] and x['BL'] <= .9) for x in (p, q)])
     return A, B
 
 
