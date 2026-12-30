@@ -1,22 +1,30 @@
 old: 894f464342b606e741005128e1b62d247ff0d106, tracked files changed: 0
-new: 9c960e3ea2b87a8b737340f33179844311773e9e, tracked files changed: 5
+new: a7c6745e657631048c5e99c3dd8fc023edc5ff3f, tracked files changed: 5
 
 1 THE SAME NAMED CONFIGURATION IN BOTH REVISIONS
-mode 1, legacy                                                   273 fields compared, 0 differ; options: 1 differ
+mode 1, legacy                                                   273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 3, legacy                                                   273 fields compared, 0 differ; options: 1 differ
+mode 3, legacy                                                   273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 1, D1-D4                                                    273 fields compared, 0 differ; options: 1 differ
+mode 1, D1-D4                                                    273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 3, D1-D4                                                    273 fields compared, 0 differ; options: 1 differ
+mode 3, D1-D4                                                    273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 1, D1-D4 + D5                                               273 fields compared, 0 differ; options: 1 differ
+mode 1, D1-D4 + D5                                               273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 1, D1-D4 + D6                                               273 fields compared, 0 differ; options: 1 differ
+mode 1, D1-D4 + D6                                               273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 1, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 1 differ
+mode 1, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
-mode 3, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 1 differ
+mode 3, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 2 differ
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
 
 2 ORDINARY DEFAULTS AGAINST THE NAMED CONFIGURATION WITH THE SAME OPTIONS
@@ -24,9 +32,10 @@ mode 1, ordinary defaults (old): no named configuration of the new revision has 
 mode 1, ordinary defaults (new): no named configuration of the old revision has these options
 mode 3, ordinary defaults (old): no named configuration of the new revision has these options
 mode 3, ordinary defaults (new): no named configuration of the old revision has these options
-total of parts 1 and 2: 12 differing fields
+total of parts 1 and 2: 20 differing fields
 
 3 DELIBERATE DIFFERENCES OF THE DEFAULTS (not counted above)
+  opts.export.sections: only in the new revision
   opts.export.trailingEdge: only in the new revision
 mode 1, ordinary defaults: 0 of 273 fields differ
   quantity                                  old          new

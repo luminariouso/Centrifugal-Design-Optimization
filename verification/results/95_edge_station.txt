@@ -1,0 +1,31 @@
+# commit a7c6745e657631048c5e99c3dd8fc023edc5ff3f, verification/edge_station_check.py impeller_te_r2_extended.rtzt impeller_te_r2_profile.curve impeller_te_r2_rev_profile.curve
+reference: 15 profiles, r2 63.5000 mm, exit station 100 of the camber
+
+1 INDEPENDENT CUT of both flanks at constant span fraction. Axial position against the exit of the camber, um = contour + lean
+  the flank that lies upstream leaves the camber at a smaller radius, where the contour still has another z; lean: axial part of the offset t/2
+  span 0.00: side 1 camber r 62.8736 mm: -0.013 = +0.000 -0.013 | side 2 camber r 64.1069 mm: -0.000 = +0.000 -0.000 | gap 0.013 um; file 0.060
+  span 0.50: side 1 camber r 62.8741 mm: -1.489 = -1.498 +0.009 | side 2 camber r 64.1069 mm: -0.044 = -0.044 -0.000 | gap 1.445 um; file 1.440
+  span 1.00: side 1 camber r 62.8733 mm: -4.879 = -5.136 +0.258 | side 2 camber r 64.1069 mm: -0.088 = -0.088 -0.000 | gap 4.791 um; file 4.680
+
+2 SECTIONS OF REVOLUTION: two unknowns (place along the blade, span parameter) for r = r2 and z = exit of the camber
+  ends of the file within 0.044 um of this solution; span parameter moves by up to 0.00087 at the exit
+  span fraction  largest axial gap 4.680000 um, radius within 0.004660 um, metal 2.90551 to 2.90579 mm, points per profile [209, 210]
+  revolution     largest axial gap 0.000000 um, radius within 0.000001 um, metal 2.90551 to 2.90579 mm, points per profile [209]
+
+3 FOUR WAYS to a common station. "off": end point from the continuous flank; "bend": change of direction at the last inner point, before it in brackets
+  profile 8
+    cut one by one (reference file)  gap 1.440 um | off 0.00 and 0.00 um | metal 2.90551 mm | bend 0.399 (0.409) and 0.044 (0.040) deg
+    same z written into both ends    gap 0.000 um | off 0.00 and 0.00 um | metal 2.90551 mm | bend 0.345 (0.409) and 0.052 (0.040) deg
+    ends from Aungier (7-49)         gap 0.000 um | off 6.07 and 6.14 um | metal 2.90545 mm | bend 0.844 (0.409) and 4.455 (0.040) deg
+    sections of revolution           gap 0.000 um | off 0.00 and 0.00 um | metal 2.90551 mm | bend 0.404 (0.420) and 0.044 (0.048) deg
+  profile 15
+    cut one by one (reference file)  gap 4.680 um | off 0.03 and 0.00 um | metal 2.90579 mm | bend 0.496 (0.596) and 0.043 (0.039) deg
+    same z written into both ends    gap 0.000 um | off 0.03 and 0.00 um | metal 2.90579 mm | bend 0.321 (0.596) and 0.079 (0.039) deg
+    ends from Aungier (7-49)         gap 0.000 um | off 6.22 and 6.20 um | metal 2.90559 mm | bend 1.164 (0.596) and 4.497 (0.039) deg
+    sections of revolution           gap 0.000 um | off 0.03 and 0.00 um | metal 2.90579 mm | bend 0.523 (0.650) and 0.092 (0.101) deg
+
+4 HUB AND SHROUD PROFILE against the contours (r, z), 4 points at each end left out
+  span fraction  hub 0.4194 mm, shroud 0.3606 mm away at most
+  revolution     hub 0.0009 mm, shroud 0.0006 mm away at most
+
+5 a straight chord between the corners would lie 0.0166 mm inside r2 at its middle: R (1 - cos(w/2R)), w = 2.9058 mm

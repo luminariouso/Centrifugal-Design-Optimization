@@ -1,5 +1,5 @@
-# commit 9c960e3ea2b87a8b737340f33179844311773e9e, bladeGenEvidence without the test suite (results/85)
-BladeGen export, before and after. Octave 8.4.0, 30-Dec-2026 00:32:59
+# commit a7c6745e657631048c5e99c3dd8fc023edc5ff3f, bladeGenEvidence without the test suite (results/85)
+BladeGen export, before and after. Octave 8.4.0, 30-Dec-2026 10:35:31
 JetCat mode 1, D1 to D4, 80000 rpm, 14 blades, r2 63.5000 mm
 wrap at the trailing edge: hub -78.7802 deg, shroud -78.7802 deg; largest hub-shroud difference 10.4900 deg
 
@@ -65,5 +65,13 @@ EXIT SECTION on r2 (Cm2 from continuity with the design density; work: sigma (1 
   uncut            metal per blade 1.4598 mm, blocked 5.12 %, open area 2115.28 mm2 (+5.65 %), Cm2 198.96 m/s, work coefficient 0.6598 (+1.68 %)
   uncut blade: largest radius 64.1241 mm (+0.983 %), blade speed there 537.2 against 532.0 m/s, squared +1.98 %
   metal angle at r2: camber -29.046 deg, flanks of the cut blade -30.038 and -28.044 deg, mean -29.041 deg
+
+CORNERS OF THE CUT EDGE, sections of SPAN FRACTION (reference file): radius within 4.7e-06 mm, axial gap up to 0.00468 mm (section 15), metal 2.90551 to 2.90579 mm, blocked 10.1954 %
+  edge from hub to shroud 5.59263 and 5.58801 mm (design 5.58792); hub section up to 0.4194 mm, shroud section up to 0.3606 mm away from the contour; throat on 41 spans 2382.952 mm2 (blade 2382.953)
+  not passed: corners, same axial station (unverified); edge between the corners (unverified); end sections on the walls (unverified); leading edge shape (unverified); 
+CORNERS OF THE CUT EDGE, sections of REVOLUTION: radius within 5.4e-10 mm, axial gap up to 0.00000 mm (section 1), metal 2.90551 to 2.90579 mm, blocked 10.1954 %
+  edge from hub to shroud 5.58792 and 5.58792 mm (design 5.58792); hub section up to 0.0000 mm, shroud section up to 0.0000 mm away from the contour; throat on 41 spans 2382.952 mm2 (blade 2382.953)
+  not passed: edge between the corners (unverified); leading edge shape (unverified); 
+THROAT AREA of one and the same blade over the number of spans: 5: 2347.425 mm2 (-1.4819 %), 15: 2378.552 mm2 (-0.1755 %), 21: 2382.431 mm2 (-0.0127 %), 41: 2382.953 mm2 (+0.0092 %), 81: 2382.858 mm2 (+0.0052 %), 161: 2382.734 mm2 (+0.0000 %)
 
 FILES FROM BLADEGEN: none given. Transfer through BladeGen UNVERIFIED.

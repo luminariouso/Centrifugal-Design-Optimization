@@ -1,4 +1,4 @@
-# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 9c960e3ea2b87a8b737340f33179844311773e9e, 2026-12-30 00:54:45, 227 s
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit a7c6745e657631048c5e99c3dd8fc023edc5ff3f, 2026-12-30 10:43:20, 331 s
 # testBladeGenExport();   full default options, no baseline update
 
 === BLADEGEN EXPORT TESTS ===
@@ -64,16 +64,47 @@
   pass  mode 3: mean angle of the two flanks at r2 is beta2 (-31.113 and -29.140 deg)
   pass  mode 3: upstream of the cut the flanks are those of the design, digit for digit
   pass  constantRadius writes three extra files and leaves the others the same, byte for byte
-  pass  profiles of the cut blade: flanks, edge radius and throat area pass, only the nose stays open
+  pass  profiles of the cut blade: nothing fails; open are the axial gap of the corners (0.00468 mm), the edge between them, the end sections and the nose
   pass  the same profiles fail when the uncut edge is expected
   pass  profiles 0.2 % too large in radius fail
   pass  the extended camber is longer than the blade and is reported so
+  pass  bladeFlankAt at constant span fraction is bladeSurface, digit for digit
+  pass  bladeFlankAt refuses a geometry with another flank form
+  pass  mode 1, sections of revolution: both ends on r2 (1e-17 m) and at the exit of the contour line, axial gap 0 instead of 4.68 um
+  pass  mode 1: same metal on r2 as before (1.1e-09 m), same angles
+  pass  mode 1: every point lies on the flanks of the design (2.9e-08 m), thickness unchanged
+  pass  mode 1: hub and shroud section run on the contours (9.6e-11 m)
+  pass  mode 1: all profiles have the same number of points, 100 + 109
+  pass  mode 3, sections of revolution: both ends on r2 (1e-17 m) and at the exit of the contour line, axial gap 0 instead of 4.11 um
+  pass  mode 3: same metal on r2 as before (9.4e-10 m), same angles
+  pass  mode 3: every point lies on the flanks of the design (3.1e-08 m), thickness unchanged
+  pass  mode 3: hub and shroud section run on the contours (9.7e-11 m)
+  pass  mode 3: all profiles have the same number of points, 100 + 109
+  pass  the revolution files have their own names; the reference files stay as they are
+  pass  return check: the revolution profiles leave open only what the file does not hold, the edge between the corners and the nose
+  pass  profile check: one corner moved 0.1 mm along the axis
+  pass  profile check: both corners 0.1 mm of arc closer: radius right, metal and blockage wrong
+  pass  profile check: one corner 0.2 % too far out
+  pass  profile check: label te1 four rows upstream: the label is wrong, the shape is not
+  pass  profile check: no labels: open, not wrong; corners found from the shape
+  pass  profile check: label te1 twice
+  pass  profile check: three of fifteen sections
+  pass  profile check: shroud section missing
+  pass  profile check: whole blade 0.02 mm along the axis
+  pass  profile check: a stretch of one flank without points
+  pass  profile check: two sections in the wrong order
+  pass  profile check: end face along the chord, 0.017 mm inside r2 at its middle
+  pass  profile check: end face on the cylinder
+  pass  common grid: three sections are compared with the blade, not with themselves (2382.43 and 2382.95 mm2; the sampling explains -0.0218 of -0.0218 %)
+  pass  common grid: ten uneven sections of the same blade give -0.0001 %
+  pass  common grid: a blade 2 % thinner gives +0.879 %, as calculated directly (+0.879 %)
   pass  tapered blade: hub and shroud thickness kept, linear between them
   pass  ThicknessAs layerNormal: thickness times sec(lean), 1.0000 to 1.0482
   pass  sec(lean) from the angle between surface normal and layer meanline, by finite differences
   pass  meanlineSolve with 5 layers: the BladeGen file and the surfaces CSV both have 5, same mean surface
   pass  meanlineSolve with 15 layers: the BladeGen file and the surfaces CSV both have 15, same mean surface
   pass  meanlineSolve with opts.export.trailingEdge = constantRadius writes the extra files, results unchanged
+  pass  meanlineSolve with opts.export.sections = revolution writes the revolution files, results unchanged
   pass  hub and shroud .curve files hold z, r of the contours of the .rtzt file
   pass  reader: cut file, extra value, text in place of a number and 13.5 blades are all refused
   pass  reader: optional flags and a splitter blade

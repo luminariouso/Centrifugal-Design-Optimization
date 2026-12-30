@@ -1,6 +1,6 @@
 # 16 BladeGen export: one camber surface, and a trailing edge at the exit radius
 
-Branch `dev/bladegen-export-geometry`, from `894f464` (head of PR 3). Separate from PR 3, Sprint 2A and the ruled surfaces. 29 December 2026, **revised 30 December after an independent review of `73a7626`**.
+Branch `dev/bladegen-export-geometry`, from `894f464` (head of PR 3). Separate from PR 3, Sprint 2A and the ruled surfaces. 29 December 2026, revised 30 December after two independent reviews, of `73a7626` and of `a30400d`.
 
 Every statement about geometry or ANSYS carries one of these labels:
 
@@ -19,9 +19,11 @@ A = Aungier (2000), scanned text layer. S = Schiff (2013).
 - **Your reviewer is right about the extension, and I was wrong.** The first version said that BladeEditor's *Blade Extension (%)* serves the trailing edge. It does not. It extends the surfaces towards hub and shroud, in per cent of the average hub-to-shroud distance [ANSYS]. **Do not enter 0.9 % there.** The advice is withdrawn.
 - **Required extension, derived again:** the short flank ends 0.61 mm inside $r_2$. It needs **0.694 mm** more camber at constant blade angle, 0.89 % of the camber length [N].
 - **Without the cut the exit differs from the design.** On $r_2$ only half the metal is left: 1.46 instead of 2.91 mm per blade, open exit area +5.7 %, blockage 5.1 instead of 10.2 % [N].
-- **Yes, build it in MATLAB.** `'TrailingEdge','constantRadius'` writes flanks that both end at **63.500 mm**, all layers, within 5·10⁻⁶ mm [N]. It is optional; the default files and the solver are unchanged.
-- **The meanline file cannot hold it.** `.rtzt` has camber and thickness, no edges. BladeGen needs its own extension and cut, or the flanks go directly to TurboGrid (section 5.6).
-- **Return check rewritten.** It now fails on a wrong count, thickness, missing layers or a cut chord. A returned blade has its own status, apart from the package tests.
+- **Yes, build it in MATLAB.** `'TrailingEdge','constantRadius'` writes flanks that both end at **63.500 mm**, all layers, within 5·10⁻⁶ mm [N]. It is optional; the default files and the solver are unchanged. **You approved this edge as the intended CFD geometry, pending the ANSYS check.**
+- **The 4.68 µm between the two corners are real,** not rounding. Each flank was cut on its own, and the shroud contour still bends 0.6 mm before the exit. Reproduced twice (section 5.6).
+- **Cure: run the sections on surfaces of revolution**, `'Sections','revolution'`. Both corners then share $r$ and $z$ exactly. Flanks, thickness and metal stay the same; only the lines along which they are sampled change. It also puts the hub and shroud section *on* the walls, which they missed by up to 0.42 mm.
+- **The meanline file cannot hold it.** `.rtzt` has camber and thickness, no edges. BladeGen needs its own extension and cut, or the flanks go directly to TurboGrid (section 5.7).
+- **Return check, second rewrite.** It measures the labelled corners, the metal and blockage on $r_2$, the reach of hub and shroud and the span coverage. It tells a missing label from a wrong one and compares both blades on the same 41 spans. All six faults of the review now give the right verdict (section 8).
 - **5, 15 and 21 layers** are all in the workflow, each with its flank table.
 - **BladeGen itself: still unverified.** I have no ANSYS here.
 
@@ -55,10 +57,11 @@ Here $\Delta$ reaches 10.49° [N]. Also, `meanlineSolve` never passed `opts.expo
 | `exportBladeGen.m` | points from `bladeSurface.m`; options `ThicknessAs` and `TrailingEdge`; second output `E` |
 | **`bladeTrailingEdge.m`** | new: flanks that end at $r_2$ (section 5). The solver does not call it |
 | `readRtzt.m`, `readProfileCurve.m` | new readers; stop on any count or value that does not fit |
-| `meanlineSolve.m`, `meanlineConfig.m` | pass `Nlayers`; new `opts.export.trailingEdge`, default `'normal'` |
-| `verification/checkBladeGenReturn.m`, `rtztAgainstSurface.m`, `projectOnBlade.m` | new return check (section 8) |
-| `verification/bladeGenEvidence.m`, `exported_blade_check.py` | the workflow (section 9) and its check in Python |
-| `testBladeGenExport.m` | 75 tests, about 4 minutes |
+| **`bladeFlankAt.m`** | new: the flanks of `bladeSurface.m` at any span fraction, digit for digit the same. The solver does not call it |
+| `meanlineSolve.m`, `meanlineConfig.m` | pass `Nlayers`; new `opts.export.trailingEdge`, default `'normal'`, and `opts.export.sections`, default `'spanFraction'` |
+| `verification/checkBladeGenReturn.m`, **`profileAgainstBlade.m`**, `rtztAgainstSurface.m`, `projectOnBlade.m` | return check (section 8) |
+| `verification/bladeGenEvidence.m`, `exported_blade_check.py`, **`edge_station_check.py`** | the workflow (section 9) and its checks in Python |
+| `testBladeGenExport.m` | 106 tests, about 5 minutes |
 
 `bladeSurface.m` and every solver file are untouched. **Do not mix old and new `.rtzt` files.** Hub and shroud layers, wrap, thickness values, `.curve` and angle files are as before; only the inner layers moved.
 
@@ -155,22 +158,71 @@ Mode 1, 14 blades. "Design" is the exit section that S (3.60) and the solver use
 | built a second time in Python from the camber end alone | within 0.0002 mm |
 | the uncut blade | rejected, as it should be |
 
-### 5.6 Should MATLAB build it? Yes, with one limit
+### 5.6 One axial and radial station for both corners
+
+![Common station](figures/16_edge_station.png)
+
+*Mode 1, 15 sections, cut at $r_2$. **(a)** Axial gap between the two corners of a section. **(b)** Hub and shroud section against the wall: at constant span fraction one flank runs beyond the wall, the other ends short of it.*
+
+**Where the gap comes from** [N]. A cylinder fixes $r$, not $z$. The two flanks reach $r_2$ from different places of the camber. Axial distance from the exit of the shroud contour:
+
+| Shroud section | Camber at | Contour there | Lean of the offset | Sum |
+|---|---|---|---|---|
+| pressure side, runs past $r_2$, cut back | 62.87 mm | -5.14 µm | +0.26 µm | -4.88 µm |
+| suction side, too short, extended | 64.11 mm | -0.09 µm | 0 | -0.09 µm |
+| **Gap** | | | | **4.79 µm** |
+
+This is my Python calculation with continuous curves; your reviewer has 4.79 and 4.54 µm with two kinds of interpolation. The exported file has **4.68 µm**, since MATLAB takes tangents from differences of points. **So it is a geometric gap, known to about 0.1 µm. More decimals do not remove it.**
+
+**What is published** [P]
+- A p. 146, (7-49): both blade surfaces at *radius r* of the same meridional surface. A common station is part of his construction.
+- A p. 144-145, section 7.4: a blade point on a stream surface is found by moving along the line element until it meets the surface. He uses the same procedure for the flanks on intermediate stream surfaces; there his flanks are ruled, ours are not.
+
+**What I built** [D]. Let $\mathbf F(\zeta,a)$ be a finished flank with a free span parameter $a$, and $(r_m,z_m)(s)$ the meridional trace of the camber line of the section. For each station solve
+$$r\big(\mathbf F(\zeta,a)\big)=r_m(s),\qquad z\big(\mathbf F(\zeta,a)\big)=z_m(s).$$
+Every section then lies on one surface of revolution, and both flanks reach $r_2$ where the trace does. At hub and shroud that trace is the contour itself. $a$ leaves the span fraction by at most 0.0143, so near the walls the straight line elements go on a little past them. Upstream of the leading edge the trace goes on along its tangent, because one blunt corner lies there.
+
+**Four ways compared** [N], shroud section:
+
+| | Axial gap | Corners off the flanks | Metal per blade | Change of direction at the last point, pressure / suction | Hub and shroud section off the walls |
+|---|---|---|---|---|---|
+| Each flank cut on its own (reference file) | 4.68 µm | 0.03 µm | 2.9058 mm | 0.50° / 0.04° | 0.42 / 0.36 mm |
+| Same $z$ written into both corners | 0 | 0.03 µm | 2.9058 mm | 0.32° / 0.08° | 0.42 / 0.36 mm |
+| Corners placed by (7-49) | 0 | **6.2 µm** | 2.9056 mm | 1.16° / **4.50°** | 0.42 / 0.36 mm |
+| **Sections of revolution** | **0** | 0.03 µm | 2.9058 mm | 0.52° / 0.09° | **below 0.001 mm** |
+
+- **(7-49) alone makes a kink here.** It is exact for a flank whose offset is symmetric about the camber. These flanks end 0.006° of angle beside that.
+- **Writing the same $z$ is harmless on this blade,** because its line elements are axial at the exit. With lean at the exit it would leave the surface. It also changes nothing at the walls.
+- **Thickness and surface are kept:** every point of the new sections lies on the old flanks within 3·10⁻⁵ mm between 2 and 98 % of the length, and as close as the old sections at the ends. Metal on $r_2$ differs by 10⁻⁶ mm. Throat on 41 spans: 2382.952 mm² both ways.
+- **Python finds the same corners** within 0.05 µm from two equations of its own.
+
+**Two more reasons for the new sections**
+- **Walls.** TurboGrid does not ask that a profile lies exactly on the wall; between the walls it must be within 8 % of the span [ANSYS], sec. 10.3.6.3.1.2.1. The old sections keep that (at most 1.3 % of the span). The new ones need no such tolerance.
+- **Number of points.** Streamwise lofting (method *Flank Milled*) wants the same number in every profile [ANSYS], sec. 10.3.6.3.1.3. The reference file has 209 in some and 210 in others, the new one 209 in all.
+
+**Still open**
+- **[CHECK]** TurboGrid's rule for *cut-off* names no tolerance. Only the import shows what it makes of 4.68 µm, or of 0.
+- **[CHECK]** The middle of the edge. A straight chord between the corners lies **0.0166 mm** inside $r_2$. Whether the mesh follows the chord or the cylinder is for the program to show.
+
+### 5.7 Should MATLAB build it? Yes, with one limit
 
 | Route | What you send | What ANSYS has to do | State |
 |---|---|---|---|
 | **A. BladeGen cuts** | `impeller_after_15.rtzt` | extend the blade, then cut at 63.5 mm (section 6) | [CHECK] whether the short flank is lengthened |
 | **B. MATLAB extends, ANSYS cuts** | `impeller_te_r2_extended.rtzt`: the camber already runs past $r_2$ | cut at 63.5 mm, nothing else | [CHECK] |
-| **C. MATLAB builds the edge** | `impeller_te_r2_profile.curve`: closed profiles, corners marked, for TurboGrid | nothing | the file is verified; the import is [CHECK] |
+| **C. MATLAB builds the edge** | **`impeller_te_r2_rev_profile.curve`** (section 5.6), or the reference `impeller_te_r2_profile.curve`: closed profiles, corners marked, for TurboGrid | nothing | the files are verified; the import is [CHECK] |
 
 - **B file: never use it without the cut.** Its camber runs on to 65.35 mm.
 - **C passes BladeGen by.** It is the only route where the edge does not depend on an ANSYS setting. It suits as the reference that A and B are compared with.
 - **C needs longer contours.** TurboGrid wants hub and shroud curves that reach upstream of the leading and downstream of the trailing edge [ANSYS] (sec. 10.3.6.2.1.1). The package's `.curve` files run from edge to edge only. Take them from BladeGen or extend them by inlet and diffuser. **Not solved here.**
+- **Mind the axes.** The profile files have the shaft along $z$. The older `_hub.curve` and `_shroud.curve` have it along $x$. Do not load them together. Found now, not changed: the default files stay as they are.
 
 ```matlab
-exportBladeGen(d.geom, 14, 'Nlayers', 15, 'TrailingEdge', 'constantRadius')      % or 'opts.export.trailingEdge','constantRadius'
+exportBladeGen(d.geom, 14, 'Nlayers', 15, 'TrailingEdge', 'constantRadius')                              % reference, as before
+exportBladeGen(d.geom, 14, 'Nlayers', 15, 'TrailingEdge', 'constantRadius', 'Sections', 'revolution')   % common station
+% through the solver: 'opts.export.trailingEdge','constantRadius', 'opts.export.sections','revolution'
 ```
-The default writes the same files as before; the option adds three.
+The default writes the same files as before. The options add files under names of their own.
 
 ## 6. ANSYS controls, checked in the official documentation
 
@@ -188,7 +240,8 @@ The default writes the same files as before; the option adds three.
 | Direction of $\theta$ | from $x$ towards $y$ about $z$; else `'ThetaSign',-1` | sec. 9.1.11, p. 305 |
 | NDF export | not possible with a cut-off or extended main blade | sec. 9.1.7.2.9, p. 290 |
 | Fillets at hub and shroud | need a rounded or cut-off edge | p. 599 |
-| TurboGrid, cut-off or square | taken as cut-off if both corners have the same $r$ and $z$; not with ATM3D | sec. 10.3.6.3.1.4.1 |
+| TurboGrid, cut-off or square | taken as cut-off if both corners have the same $r$ and $z$, else as square; **no tolerance stated**; not with ATM3D | sec. 10.3.6.3.1.4.1 |
+| TurboGrid, labels `te1`, `te2` | optional; without them the program looks for the edge itself, which may need correcting by hand | sec. 10.3.6.3.1.4 |
 
 **How *Cut Off* and *Square* differ.** The guide names them but, as far as I could read, does not define them. An ANSYS training slide of 2014 (*BladeModeler Intro 15.0*, lecture 6, slide 17, seen only as a third-party copy) shows cut-off as a surface of revolution and square as a plane normal to the camber. That fits the TurboGrid rule above. **[CHECK]**
 
@@ -208,7 +261,16 @@ The default writes the same files as before; the option adds three.
 | 64°/+14°, 14 blades | 1.10343 | 1.10, no choking loss | **0.31 %** |
 | 62°/+8°, 14 blades | 1.01289 | 1.00, flow passes | 1.27 % |
 
-**Tolerances of the return check, assumptions of this project:** throat area 0.1 %, a third of the smallest reserve; coordinates and thickness 5 µm, which is 0.1 % of a gap of 5.5 mm; metal angle 0.05°. They are for finding transfer errors. They are no manufacturing tolerances. The area itself is resolved to about 0.1 %: the position of the shortest line is ill-defined where the gap hardly changes. That is why the check compares both blades on the same spans with the same method.
+**Tolerances of the return check, assumptions of this project:** throat area 0.1 %, a third of the smallest reserve; coordinates and thickness 5 µm, which is 0.1 % of a gap of 5.5 mm; metal angle 0.05°. They are for finding transfer errors. They are no manufacturing tolerances. 
+
+**Number of spans.** The same blade, mode 1 [N], `results/83`:
+
+| Spans | 5 | 15 | 21 (solver) | 41 (check) | 81 | 161 |
+|---|---|---|---|---|---|---|
+| Throat area, mm² | 2347.43 | 2378.55 | 2382.43 | 2382.95 | 2382.86 | 2382.73 |
+| against 161 | -1.48 % | **-0.18 %** | -0.01 % | +0.01 % | +0.01 % | |
+
+So 15 spans against 21 differ by -0.163 %, as your reviewer says, on one and the same blade. **That is sampling, not CAD.** From 21 spans on the area moves by 0.01 %. Another *method* moved it by up to 0.1 % (document 18). The check therefore uses one method and 41 spans for both blades.
 
 ## 8. The new return check
 
@@ -218,18 +280,40 @@ The default writes the same files as before; the option adds three.
 
 | From the meanline file | From the profile file |
 |---|---|
-| main and splitter blades, unit, direction and clocking | both flanks against half the thickness |
-| hub and shroud layer present, number of layers | radius where each flank ends |
-| camber **in both directions**: file to blade and blade to file | smallest gaps and throat area |
-| leading and trailing edge reached | hub and shroud profile present |
-| thickness, with a hint if it is normal on the layer | leading-edge shape: always unverified, look at it |
-| metal angles at both edges | |
+| main and splitter blades, unit, direction and clocking | number of sections, order, largest gap over the span |
+| hub and shroud layer present, number of layers | hub and shroud section present; do they run on the walls |
+| camber **in both directions**: file to blade and blade to file | both flanks against half the thickness; stretches without points |
+| leading and trailing edge reached | **labels `te1`, `te2`: right, missing or wrong** |
+| thickness, with a hint if it is normal on the layer | **corners: radius, same $z$, same $r$, reach of hub and shroud** |
+| metal angles at both edges | **metal and blockage on $r_2$**; points between the corners |
+| | throat area on 41 common spans; leading-edge shape: always open |
+
+**The first version of the profile check still had a gap.** It took the largest radius of each flank and never looked at the corners. Your reviewer changed the profiles in five ways. I repeated all of it, with his utility and with both versions of the check:
+
+| Change to the 15 sections | Before | Now |
+|---|---|---|
+| none | all pass, nose open | open: axial gap 4.680 µm, sections off the walls, edge between the corners, nose |
+| `te1` of section 8 moved 0.100 mm along the axis | passed | **fails:** same axial station, 0.09856 mm |
+| both corners 0.100 mm of arc closer | passed | **fails:** metal 2.7055 to 2.7058 mm, blockage 9.49 % |
+| `te1` of section 8 at 0.2 % more radius | failed | **fails:** corner radius, and same radius |
+| label `te1` four rows upstream | passed | **fails: the label only.** The shape is measured at the corners found, and passes |
+| labels removed (my addition) | passed | open: labels missing. Shape passes |
+| sections 1, 8 and 15 only | passed, 2227.40 mm² on both sides | open: 3 of 15 sections. Throat 2382.43 against 2382.95 mm² |
+
+**Rules**
+- **A missing label is open, a wrong one fails.** Wrong means: double, both on one flank, on the end face, or with more flank behind it. A corner in the wrong place is a wrong *shape*, not a wrong label.
+- **Axial and radial gap of the corners:** up to 0.00002 mm pass (twice the last digit of the file), above 0.005 mm fail, between them *unverified*. Both limits are choices of this project, not of ANSYS. The lower one is your reviewer's.
+- **Blockage** is $100\,Z\,w/(2\pi r_2)$, S (3.60). The profile file has no blade count; $Z$ comes from the design. The count is checked in the meanline file.
+- **Common grid.** Each returned point keeps its own span fraction. Both flanks are interpolated in $x,y,z$ over it to 41 even spans; the analysed blade is evaluated there exactly. A third calculation puts the analysed blade through the *same* sampling and interpolation. So the report separates "other sections" from "other blade".
+- **Test of that** [N]: ten uneven sections of the right blade give -0.0001 %. A blade 2 % thinner gives +0.879 %, the same as calculated directly.
 
 - **Angles** now come from the same Cartesian formula on both sides, with the true spacing of the points. The thinned file gave 0.0116° before, and gives 0.0003° now.
-- **Status.** `out.pass` belongs to the package tests alone. A returned blade has `out.returned.status`. **Without a profile file it stays UNVERIFIED,** whatever the camber says. With both files only the leading-edge shape is left open; that one you judge by eye, so the program never reports a full *pass* by itself.
-- **It fails when it should.** Tested faults: one blade missing, a splitter, thickness +20 %, tangential thickness, hub, inner or shroud layer missing, chord cut at either end, a gap in the middle, a mirrored blade, wrong unit, wrong edge.
+- **Status.** `out.pass` belongs to the package tests alone. A returned blade has `out.returned.status`. **Without a profile file it stays UNVERIFIED,** whatever the camber says. With both files the leading-edge shape is left open, and the edge between the corners if the file has no points there. Those you judge by eye, so the program never reports a full *pass* by itself.
+- **It fails when it should.** Tested faults: one blade missing, a splitter, thickness +20 %, tangential thickness, hub, inner or shroud layer missing, chord cut at either end, a gap in the middle, a mirrored blade, wrong unit, wrong edge, and twelve altered profile files: those of the table, a double label, the shroud section missing, sections in the wrong order, the whole blade 0.02 mm along the axis, a stretch of flank without points, the end face along the chord instead of the cylinder. An end face on the cylinder passes.
 
 ## 9. Do it in MATLAB and BladeGen
+
+Fresh MATLAB session. **Candidate:** code commit `a7c6745e657631048c5e99c3dd8fc023edc5ff3f`, or the head of this branch, which adds documents and stored results only:
 
 ```matlab
 cd <package>;  addpath('verification')
@@ -241,10 +325,14 @@ assert(out.pass)                        % the package tests only
 | File in `root` | Use |
 |---|---|
 | `impeller_after_5.rtzt`, `_15`, `_21` | the three imports |
-| `impeller_after_15_blade_surfaces.csv` and 5, 21 | the analysed flanks; pairs for the reviewer's audit utility |
-| `impeller_te_r2_extended.rtzt`, `impeller_te_r2_profile.curve`, `impeller_te_r2_surfaces.csv` | routes B and C, section 5.6 |
+| `impeller_after_15_blade_surfaces.csv` and 5, 21 | the analysed flanks; pairs for the reviewer's first audit utility |
+| `impeller_te_r2_extended.rtzt` | route B, only with a cut at 63.5 mm |
+| `impeller_te_r2_profile.curve` | cut blade, reference with the 4.68 µm |
+| **`impeller_te_r2_rev_profile.curve`** | cut blade, common station; route C |
 
-1. **Import** each of the three files as its own model: metres, **no edge treatment**. Write down release, layer mode (*Ruled Element* or not) and interpolation.
+**What to expect from the package's own files:** the reference is *unverified* with the gap of 4.68 µm (the reviewer's `auditMode1Cut` says REVIEW). The revolution file leaves only the edge between the corners and the nose open (`auditMode1Cut`: WITHIN EDGE CHECKS).
+
+1. **Import** the three `after` files, each as its own model: metres, **no edge treatment**. Write down release, layer mode (*Ruled Element* or not) and interpolation.
 2. **Look:** 14 blades, no splitters, tip radius 63.5 mm, wrap 78.78°.
 3. **Thickness type:** at the hub, $z=13.90$ mm, the file says 2.54 mm. Normal to the camber surface, that is 2.66 mm measured on the layer surface. If BladeGen shows 2.54 mm *on the layer surface*, it uses its default type: change it.
 4. **Inspect the meridional view.** See section 11, first point.
@@ -257,27 +345,39 @@ for n = [5 15 21]
     disp(Q.returned.status)
 end
 ```
-7. **Only then** cut the trailing edge at 63.5 mm as a separate model, export its profiles, and repeat with `'Edge','constantRadius'`.
+7. **Only then** cut the 15-layer model at 63.5 mm as a separate model. Normal flanks, leading edge untouched. Export its profiles and check them:
+```matlab
+Q = bladeGenEvidence(root, 'Suite', false, 'Layers', 15, 'Profile', fullfile(root, 'returned_cut_profile.curve'), ...
+                     'ProfileUnits', 'm', 'Edge', 'constantRadius');
+q = Q.returned.P;                       % numbers behind the report
+disp([1e3*max(q.pairZ), 1e3*q.metal([1 end]), q.blockage, 1e3*q.reach(:).'])
+```
+8. **In TurboGrid** write down: edge type it recognised, position of both corners at hub and shroud, a point in the *middle* of the meshed edge, how the mesh meets the walls.
 
-Set `'Units'`, `'ProfileUnits'` or `'ThetaSign'` if BladeGen writes others. Reports are never overwritten.
-Python, independent of the MATLAB code: `python3 verification/exported_blade_check.py root/impeller_after_21.rtzt root/impeller_te_r2_surfaces.csv`.
+Set `'Units'`, `'ProfileUnits'` or `'ThetaSign'` if BladeGen writes others. A shifted axial datum fails *edge reaches hub and shroud*: undo the shift before you judge the blade. Reports are never overwritten.
+Python, independent of the MATLAB code:
+```
+python3 verification/exported_blade_check.py root/impeller_after_21.rtzt root/impeller_te_r2_surfaces.csv
+python3 verification/edge_station_check.py root/impeller_te_r2_extended.rtzt root/impeller_te_r2_profile.curve root/impeller_te_r2_rev_profile.curve
+```
 
 ## 10. Evidence
 
-Code commit `9c960e3ea2b87a8b737340f33179844311773e9e`, GNU Octave 8.4.0. **Not run in native MATLAB.**
+Code commit `a7c6745e657631048c5e99c3dd8fc023edc5ff3f`, GNU Octave 8.4.0. **Not run in native MATLAB.**
 
 | Check | Result | File |
 |---|---|---|
-| `testBladeGenExport` | **75 pass** (42 before; 33 added for the edge, the return check and the profile reader) | `results/85` |
+| `testBladeGenExport` | **106 pass** (75 before; 31 added: sections of revolution in modes 1 and 3, twelve altered profile files, common grid, refusal of another flank form) | `results/85` |
 | `runTests` | 162 pass, **2 known failures** (throat), 1 skip (MATLAB only) | `results/86` |
 | `testSourceForms` | 49 pass, 1 `MISS` | `results/87` |
 | `testInletChecks` | 99 pass, 3 `MISS` | `results/88` |
-| The three older suites, line by line against the first version | no test line differs | |
+| The three older suites, line by line against the version before | no test line differs | |
 | Exact comparison with `894f464` | **0 of 273 result fields differ** in each of 8 named configurations and in the defaults of modes 1 and 3 | `results/89` |
 | Seven baseline files | unchanged in Git | |
-| Blade before and after, layers, edge | sections 2, 4, 5 | `results/83`, `84` |
+| Reference files of the cut blade | byte for byte those of `a30400d` | |
+| Blade before and after, layers, edge, station | sections 2, 4, 5 | `results/83`, `84`, `95` |
 
-**One line of `results/89` needs an explanation:** it counts 12 differing *options*. Eight are the new option `opts.export.trailingEdge`, which the old revision does not have. Four follow from it: the two default cases of each revision find no partner with an identical option list. The five changed files it names are documents and stored results. No tolerance was changed.
+**One line of `results/89` needs an explanation:** it counts 20 differing *options*. Sixteen are the two new options `opts.export.trailingEdge` and `opts.export.sections` in 8 configurations; the old revision does not have them. Four follow from that: the two default cases of each revision find no partner with an identical option list. The changed files it names are documents, a figure and stored results. No tolerance was loosened.
 
 The evidence script and file list of PR 3 belong to its own candidate `35dfa2d`. They will rightly report the files of section 3 as changed or added.
 
@@ -305,13 +405,30 @@ The evidence script and file list of PR 3 belong to its own candidate `35dfa2d`.
 | Dip in the shroud contour | confirmed, section 11 |
 | Ruled flanks as an option, not now | document 18 |
 
+### The review of `a30400d`
+
+| Point | Answer |
+|---|---|
+| Axial gap of 4.68 µm at the shroud | reproduced: same value in the file, 4.79 µm with continuous curves. Cause and cure in section 5.6 |
+| Sampling both flanks at shared axial positions, with a rule for the walls | done as sections of revolution; walls included |
+| Forcing equal coordinates can make a kink | compared, section 5.6. Harmless on this blade, 4.5° with (7-49) |
+| Middle of the edge, 0.0166 mm | reproduced; the check asks for it, only the mesh can show it |
+| Five changes that the check missed or mixed up | all reproduced, all judged rightly now, section 8 |
+| Missing against wrong label | told apart |
+| Same reduced sampling on both sides hides missing sections | common grid of 41 spans; the number of sections is an item of its own |
+| Nearest uniform span taken for uneven returns | gone: each point keeps its own span |
+| -0.163 % between 15 and 21 spans | reproduced; sampling, section 7 |
+| `auditMode1Cut.m` | read and run. It agrees with the new check in all six cases. Not added to the package: it is your reviewer's, with the numbers of mode 1 fixed in the code |
+
 ## 13. Decisions
 
 | Question | State |
 |---|---|
 | Thickness type | **decided by you:** Normal to Camber Surface |
 | Layers | **decided by you:** compare 5, 15, 21. Default 5 until then; 15 is my candidate |
-| Constant-radius edge | **for your review:** ready as an option, not the default. I would use it for every CFD blade, because the exit area of the design counts on it |
+| Constant-radius edge | **decided by you:** the intended CFD geometry, once ANSYS has confirmed it. The export default stays `'normal'` |
+| Flanks | **decided by you:** normal to the camber; ruled ones are a study of their own |
+| Sections of the cut blade | **for your review.** I recommend `'revolution'` for TurboGrid. The reference file stays beside it |
 | Leading-edge ellipse | open, no source |
 | ANSYS settings for the cut | no recommendation beyond the documented controls until the three checks of section 6 are done |
 
