@@ -39,6 +39,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
 | **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
 | **[14 Impeller losses, investigation](docs/14_Impeller_Loss_Investigation.md)** | Sprint 2A: loss accounting, incidence, feasibility, transonic limits, proposed framework. Nothing implemented |
+| **[15 Aungier 1995 against 2000](docs/15_Primary_Source_Verification.md)** | Sprint 2A: primary-source check, inlet station, metal, shock, incidence, mixing; corrected throat ratios. Nothing implemented |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
