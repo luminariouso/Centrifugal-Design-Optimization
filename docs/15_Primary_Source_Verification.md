@@ -16,7 +16,7 @@
 1. **Your reviewer was right.** All 160 generated ratios were missing. They are now complete: **1.01289** at 62°/+8° and **1.10343** at 64°/+14°, as predicted.
 2. **More designs pass.** With the generated blade 18 of 80 points have a contracted ratio above 1, not 13. One point, 64°/+14°, reaches 1.1 and has no choking loss.
 3. **The original equations confirm A00**, with four differences: the metal term, the wake mixing, the correction factor, and the first term of the tip blockage. A fifth, in the choking loss, is a printing error in A95.
-4. **Inlet station: between the blades.** Neither text says it outright for the impeller inlet, but five pieces of evidence point there. **My recommendation in 14, "ahead of the blades", was wrong.** The package's inlet velocity is the right one.
+4. **Inlet station: between the blades.** Neither text says it outright for the impeller inlet, but five pieces of evidence point there. **My recommendation in 14, "ahead of the blades", was wrong.** The package's own inlet velocity is the matching one.
 5. **Shocks:** both texts treat them alike, and neither gives an equation.
 6. **I found two transcription errors of my own** in the loss module of 14 (section 8). The explicit loss totals rise from 4.7-7.5 to **6.6-8.4 points**.
 

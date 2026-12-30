@@ -13,12 +13,12 @@
 
 **Sources.** **A** Aungier (2000), read in its scanned text layer. **K** [Kovář et al. 2021](https://doi.org/10.3390/en14248545), equations read on the publisher's page. **G** Galvas (1973), NASA TN D-7487, pages 44 to 47 and 57 read as images. **CR** Casey & Robinson (2021). **S** Schiff (2013). Papers marked "(not read in full)" were seen as abstracts only.
 
-**Two inlet states.** S sizes the inlet on the annulus *less blade metal* (S 3.56-3.58, p. 31-33). The package's $C_{m1}$ is therefore the velocity **between** the leading edges. **Ahead** of the blades the whole annulus is open and the velocity is lower. The metal takes 17 to 18 % of the annulus, so the two differ a lot. Most of section 3 turns on this. **[15](15_Primary_Source_Verification.md), section 3, settles it: A's equations use the velocity between the blades.**
+**Two inlet states.** S sizes the inlet on the annulus *less blade metal* (S 3.56-3.58, p. 31-33). The package's $C_{m1}$ is therefore the velocity **between** the leading edges. **Ahead** of the blades the whole annulus is open and the velocity is lower. The metal takes 17 to 18 % of the annulus, so the two differ a lot. Most of section 3 turns on this. **[15](15_Primary_Source_Verification.md), section 3, gives the evidence that A's equations use the velocity between the blades.** He does not state it for the impeller inlet.
 
 ## 1. Main results
 
 1. **Cases A, B and C are reproduced:** 272.591, 45.131 and 45.197 J/kg against 272.59, 45.13 and 45.20. Nothing was adjusted [N].
-2. **They are Aungier's 1995 equation at the station he uses**, between the blades. In 2000 he added a term for the leading-edge metal. With it the losses are 2059, 1634 and 1634 J/kg. With velocities ahead of the blades the order would reverse, so small differences between cases should not be used to rank them.
+2. **They are Aungier's 1995 equation with the velocity between the blades**, the station that the evidence in his texts supports. In 2000 he added a term for the leading-edge metal. With it the losses are 2059, 1634 and 1634 J/kg. With velocities ahead of the blades the order would reverse, so small differences between cases should not be used to rank them.
 3. **The present efficiency does not see the inlet.** Five designs from a choked one to one with 13.5 % throat margin all get $\eta_p$ between 0.8421 and 0.8424.
 4. **A's explicit loss set must replace $\eta_I$, not join it.** On our designs the explicit set sums to 6.6 to 8.4 points of $\eta_p$, choking loss left out. The $\eta_I$ row alone is 5.3 points. Adding them would count the impeller loss twice.
 5. **0.6728 and 0.5442 are different kinds of number.** The first is a design target of A for a good stage. The second is what the JetCat data imply if the derived efficiency of 0.831 is right. Neither is an error.
@@ -156,7 +156,7 @@ Mode 1, 80 000 rpm, 14 blades, D1 to D4 without D6.
 | Stanitz, incompressible after G, ahead | 3.2 | 20.9 | 29.8 |
 | Conrad, 0.6 of the row above | 1.9 | 12.5 | 17.9 |
 
-- **Which state does A mean?** Between the blades. The evidence is in [15](15_Primary_Source_Verification.md), section 3. I had argued the opposite here; that was wrong.
+- **Which state does A mean?** Between the blades, by inference. The evidence is in [15](15_Primary_Source_Verification.md), section 3. I had argued the opposite here; that was wrong.
 - **The order of the cases depends on the reading.** I advise against calling B or C "better" on incidence loss.
 - **Size.** 272.6 J/kg is 0.15 points of $\eta_p$. The full (5-27) is 1.2 points, almost nine tenths of it metal.
 
