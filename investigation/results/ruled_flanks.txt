@@ -1,0 +1,47 @@
+RULED PRESSURE AND SUCTION SURFACES against the blade of the package; 80 designs per blade count. Calculated, not validated
+quantities that must not change: BL, PR, eta_p, Cm1, W1, W2, Deq, beta2, b2, A1_need, i_hub, i_mean, i_shroud, W1s, r1s, r1m, rakeOK: largest difference 0
+change in % of throat area: from +0.7915 to +3.1906, median +1.6867
+change in % of A*, through the mean radius of the throat: from -0.0309 to +0.2386, median +0.0717
+change in % of the net inlet annulus: from +0.2735 to +1.1010, median +0.6182
+change in % of Cm1 solved on it: from -1.7820 to -0.4742, median -0.8915
+change in % of the contraction ratio Cr: from +0.0466 to +0.9388, median +0.3219
+change of K: from +0.0076 to +0.0404, median +0.0182; in %: from +0.8180 to +3.9844, median +1.9390
+  12 blades: throat area +0.791 to +1.932 %, K +0.818 to +2.122 %
+  13 blades: throat area +0.913 to +2.237 %, K +0.963 to +2.502 %
+  14 blades: throat area +1.192 to +2.602 %, K +1.283 to +3.058 %
+  15 blades: throat area +1.440 to +2.856 %, K +1.660 to +3.408 %
+  16 blades: throat area +1.551 to +3.191 %, K +1.923 to +3.984 %
+
+points of 80, blades                             12   13   14   15   16
+  flow passes, K >= 1                            36   24   18    9    5   package
+                                                 40   33   23   18   11   ruled
+  stall ratio below 1.75                         33   23   18    9    5   package
+                                                 35   30   22   18   11   ruled
+  stall ratio 1.75 or more                        3    1    0    0    0   package
+                                                  5    3    1    0    0   ruled
+  stall ratio unavailable, throat too small      44   56   62   71   75   package
+                                                 40   47   57   62   69   ruled
+  all limits, BL <= 0.80                          0    0    0    7    5   package
+                                                  0    0    0   12   11   ruled
+  all limits, BL <= 0.90 (sizing)                 0    1   18    9    5   package
+                                                  0    3   22   18   11   ruled
+  all limits, BL <= 1.00                         15   23   18    9    5   package
+                                                 15   30   22   18   11   ruled
+  all limits, BL <= 0.90, K >= 1.1                0    0    1    0    0   package
+                                                  0    0    2    1    0   ruled
+  all limits, zero requested incidence, BL <= 1    0    0    0    0    0   package
+                                                  0    0    0    0    0   ruled
+
+largest K at zero requested incidence: package 12: 0.9256, 13: 0.9110, 14: 0.8940, 15: 0.8757, 16: 0.8545; ruled 12: 0.9331, 13: 0.9203, 14: 0.9058, 15: 0.8902, 16: 0.8725
+designs lost: 12 blades 60/14 (stall 1.7095 to 1.7661), 12 blades 62/12 (stall 1.7340 to 1.7887), 13 blades 62/14 (stall 1.7157 to 1.7880), 13 blades 64/12 (stall 1.7321 to 1.8043), 14 blades 64/14 (stall 1.7168 to 1.8109)
+designs gained at BL <= 0.90: 13 blades 62/6 K 0.9979 to 1.0135, 13 blades 64/6 K 0.9905 to 1.0063, 14 blades 52/14 K 0.9903 to 1.0103, 14 blades 54/12 K 0.9901 to 1.0113, 14 blades 56/8 K 0.9796 to 1.0035, 14 blades 56/10 K 0.9906 to 1.0139, 14 blades 58/8 K 0.9941 to 1.0187, 15 blades 54/14 K 0.9855 to 1.0094, 15 blades 56/12 K 0.9825 to 1.0081, 15 blades 56/14 K 0.9996 to 1.0250, 15 blades 58/10 K 0.9796 to 1.0075, 15 blades 58/12 K 0.9977 to 1.0244, 15 blades 60/8 K 0.9781 to 1.0070, 15 blades 60/10 K 0.9960 to 1.0262, 15 blades 62/8 K 0.9865 to 1.0148, 15 blades 64/8 K 0.9889 to 1.0150, 16 blades 56/14 K 0.9791 to 1.0073, 16 blades 58/12 K 0.9719 to 1.0030, 16 blades 58/14 K 0.9924 to 1.0225, 16 blades 60/12 K 0.9860 to 1.0184, 16 blades 62/10 K 0.9784 to 1.0149, 16 blades 64/10 K 0.9895 to 1.0277
+
+needed incidence at which K reaches 1, interpolated in the 2 deg grid; package, ruled
+  12 blades: 48 deg: nan, 11.98; 50 deg: 11.67, 8.06; 52 deg: 7.69, 5.46; 54 deg: 5.84, 4.76; 56 deg: 5.23, 4.44; 58 deg: 5.08, 4.43; 60 deg: 5.15, 4.58; 62 deg: 5.39, 4.84; 64 deg: 5.75, 5.22
+  13 blades: 50 deg: nan, 12.32; 52 deg: 12.51, 9.61; 54 deg: 9.89, 6.47; 56 deg: 7.14, 5.51; 58 deg: 6.24, 5.24; 60 deg: 6.04, 5.23; 62 deg: 6.11, 5.40; 64 deg: 6.41, 5.75
+  14 blades: 52 deg: nan, 12.58; 54 deg: 13.33, 10.53; 56 deg: 11.24, 7.58; 58 deg: 8.79, 6.43; 60 deg: 7.51, 6.16; 62 deg: 7.27, 6.13; 64 deg: 7.38, 6.39
+  15 blades: 54 deg: nan, 12.86; 56 deg: nan, 11.10; 58 deg: 12.25, 8.90; 60 deg: 10.46, 7.50; 62 deg: 9.15, 7.21; 64 deg: 8.66, 7.33
+  16 blades: 56 deg: nan, 13.21; 58 deg: nan, 11.70; 60 deg: 13.34, 10.08; 62 deg: 11.98, 8.77; 64 deg: 10.82, 8.45
+check 13 blades 62/6: K 0.99793 to 1.01354, throat 2910.74 to 2953.09 mm2, stall None to 1.3711693273719274
+check 14 blades 62/8: K 1.01289 to 1.03632, throat 2966.45 to 3027.69 mm2, stall 1.3702483847801565 to 1.4806563885831545
+check 14 blades 64/14: K 1.10343 to 1.13717, throat 3237.42 to 3321.65 mm2, stall 1.7168432207227404 to 1.8109166324194172
