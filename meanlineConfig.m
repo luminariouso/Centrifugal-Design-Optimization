@@ -204,7 +204,7 @@ cfg.opts.export.writeCSV        = true;
 cfg.opts.export.writeBladeGen   = true;
 cfg.opts.export.name            = 'impeller';
 cfg.opts.export.writeSurfaces   = true;    % pressure/suction surfaces
-cfg.opts.export.Nlayers         = 5;       % spanwise layers for the surfaces
+cfg.opts.export.Nlayers         = 5;       % spanwise layers: surfaces CSV and BladeGen file
 
 cfg.opts.verbose                = false;
 
