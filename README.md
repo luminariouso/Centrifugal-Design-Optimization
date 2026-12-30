@@ -40,6 +40,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
 | **[14 Impeller losses, investigation](docs/14_Impeller_Loss_Investigation.md)** | Sprint 2A: loss accounting, incidence, feasibility, transonic limits, proposed framework. Nothing implemented |
 | **[15 Aungier 1995 against 2000](docs/15_Primary_Source_Verification.md)** | Sprint 2A: primary-source check, inlet station, metal, shock, incidence, mixing; corrected throat ratios. Nothing implemented |
+| **[17 Inlet, blade count, stations](docs/17_Inlet_Blade_Count_and_Stations.md)** | Sprint 2A: continuity on the generated blade, fixed-count maps, averaging, correction factor, station of each loss |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it

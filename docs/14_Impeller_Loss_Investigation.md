@@ -346,9 +346,9 @@ Received and read: Aungier (1995b), Eckardt (1976), Krain, Hoffmann & Pak (1995)
 | # | Question | State |
 |---|---|---|
 | 1 | One complete published set, or the best relation for each loss? | **decided by you:** A's complete set, subject to the check of the original equations in [15](15_Primary_Source_Verification.md) |
-| 2 | Inlet state for the losses | open. My advice is now **between the blades** ([15](15_Primary_Source_Verification.md), section 3), not ahead |
-| 3 | Metal term of (5-27) | open. Keep it, on its own line: 0.65 to 1.1 points |
-| 4 | Mixing at the tip | **decided by you:** A's formulation, not D5. Open: his version of 1995 or of 2000 ([15](15_Primary_Source_Verification.md), section 7) |
+| 2 | Inlet state for the losses | **provisionally accepted by you:** between the blades. Loss by loss: [17](17_Inlet_Blade_Count_and_Stations.md), section 7 |
+| 3 | Metal term of (5-27) | **decided by you:** part of Aungier (2000), kept. Shown on its own line: 0.65 to 1.1 points |
+| 4 | Mixing at the tip | **decided by you:** A's formulation of 2000, not D5; 1995 for comparison only |
 | 5 | Reynolds part of the size correction | open. Leave it until step 2B-2, then remove it with $\eta_I$ |
 | 6 | Requested incidence | **decided by you:** zero stays the reference |
 

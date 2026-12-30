@@ -180,7 +180,7 @@ D5, the balance in the present solver, gives 0.14 to 0.16 points for the same de
 
 **Recommendation: A00.** It is his later version, it gives a reason, and the same step changed the loss definition for the whole set. A95 serves as a cross-check. With (5-39) active, **D5 must not add its own loss**: the step from the passage exit to the diffuser inlet is then isentropic (A00 p. 80-81).
 
-**The two sets give similar totals** [N], choking left out:
+**The two sets give similar totals** [N], choking left out. This is two differences cancelling: A95 has no metal term, and its correction factor is about 19 % larger ([17](17_Inlet_Blade_Count_and_Stations.md), section 6).
 
 | Points | A95 set, his 1995 factor | A00 set | Package today, $\eta_I$ and size rows |
 |---|---|---|---|
@@ -217,6 +217,8 @@ The missing parts are probably in:
 - Pak, Krain & Hoffmann 1992, AGARD CP-537, paper 17 (not read in full): the same main dimensions **with full blades only**. A better match for this package than the splitter version.
 
 ## 10. Decisions for you
+
+**Answered on 29 December 2026:** 1 and 3 accepted; 2 and 5 accepted provisionally. Continued in [17](17_Inlet_Blade_Count_and_Stations.md).
 
 | # | Question | My recommendation |
 |---|---|---|
