@@ -1,4 +1,4 @@
-# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 3bbbcfe83a480002332522d8f963dfd449395bf9, 2026-12-29 21:58:31, 101 s
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 9c960e3ea2b87a8b737340f33179844311773e9e, 2026-12-30 00:54:45, 227 s
 # testBladeGenExport();   full default options, no baseline update
 
 === BLADEGEN EXPORT TESTS ===
@@ -33,14 +33,47 @@
   pass  mm and reversed wrap: same blade (3.0e-10 m)
   pass  2, 3, 11 and 21 layers: the count asked for, all on the blade
   pass  one layer is refused
-  pass  nearest-element distance: 5.6e-09 m now, 0.928 mm with the earlier blend
+  pass  nearest-element distance: 6.0e-09 m now, 0.928 mm with the earlier blend
   pass  wrap of 200 deg: theta runs through 180 deg without a jump, end value kept
   pass  hub and shroud half a turn apart: refused, no file with a jump
+  pass  return check: the own 15-layer file passes as camber, stays unverified as a whole
+  pass  return check fails: one blade missing
+  pass  return check fails: splitter in the count
+  pass  return check fails: thickness 20 % too large
+  pass  return check fails: tangential thickness
+  pass  return check fails: shroud layer missing
+  pass  return check fails: inner layer missing
+  pass  return check fails: chord cut short at the exit
+  pass  return check fails: chord cut short at the inlet
+  pass  return check fails: gap in the middle
+  pass  return check fails: mirrored blade
+  pass  return check fails: one layer turned by 0.1 deg
+  pass  return check fails: metres read as millimetres
+  pass  return check: a blade turned as a whole is the same blade
+  pass  return check: thickness on the layer surface is recognised
+  pass  mode 1: both flanks end at r2 = 63.5000 mm in every layer (1.4e-17 m)
+  pass  mode 1: uncut flanks end at 62.8970 and 64.1225 mm, closed form 62.8932 and 64.1262
+  pass  mode 1: ends agree with Aungier (7-48), (7-49) to second order in t (9.9 um)
+  pass  mode 1: metal on r2 is t/cos(beta2), the blockage of Schiff (3.60) (2.9058 mm)
+  pass  mode 1: mean angle of the two flanks at r2 is beta2 (-30.038 and -28.044 deg)
+  pass  mode 1: upstream of the cut the flanks are those of the design, digit for digit
+  pass  mode 3: both flanks end at r2 = 74.2721 mm in every layer (1.4e-17 m)
+  pass  mode 3: uncut flanks end at 73.5422 and 75.0242 mm, closed form 73.5376 and 75.0287
+  pass  mode 3: ends agree with Aungier (7-48), (7-49) to second order in t (11.8 um)
+  pass  mode 3: metal on r2 is t/cos(beta2), the blockage of Schiff (3.60) (3.4354 mm)
+  pass  mode 3: mean angle of the two flanks at r2 is beta2 (-31.113 and -29.140 deg)
+  pass  mode 3: upstream of the cut the flanks are those of the design, digit for digit
+  pass  constantRadius writes three extra files and leaves the others the same, byte for byte
+  pass  profiles of the cut blade: flanks, edge radius and throat area pass, only the nose stays open
+  pass  the same profiles fail when the uncut edge is expected
+  pass  profiles 0.2 % too large in radius fail
+  pass  the extended camber is longer than the blade and is reported so
   pass  tapered blade: hub and shroud thickness kept, linear between them
   pass  ThicknessAs layerNormal: thickness times sec(lean), 1.0000 to 1.0482
   pass  sec(lean) from the angle between surface normal and layer meanline, by finite differences
   pass  meanlineSolve with 5 layers: the BladeGen file and the surfaces CSV both have 5, same mean surface
-  pass  meanlineSolve with 9 layers: the BladeGen file and the surfaces CSV both have 9, same mean surface
+  pass  meanlineSolve with 15 layers: the BladeGen file and the surfaces CSV both have 15, same mean surface
+  pass  meanlineSolve with opts.export.trailingEdge = constantRadius writes the extra files, results unchanged
   pass  hub and shroud .curve files hold z, r of the contours of the .rtzt file
   pass  reader: cut file, extra value, text in place of a number and 13.5 blades are all refused
   pass  reader: optional flags and a splitter blade

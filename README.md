@@ -38,7 +38,7 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[11 Solver verification](docs/11_Solver_Verification.md)** | published forms D1 to D7, Schiff's example, JetCat modes 1 and 3, what was run |
 | **[12 Inlet verification](docs/12_Inlet_Verification.md)** | requested against generated incidence, its two terms, separated status, comparison rule, throat ratios, baseline checks |
 | **[13 Default migration](docs/13_Default_Migration_Plan.md)** | D1 to D4 as defaults: before and after, evidence, open points, back out |
-| **[16 BladeGen export](docs/16_BladeGen_Export.md)** | one camber surface for analysis and CAD: before and after, edges in BladeGen, MATLAB procedure |
+| **[16 BladeGen export](docs/16_BladeGen_Export.md)** | one camber surface for analysis and CAD, trailing edge at constant radius, ANSYS controls with sections, check of a returned blade, MATLAB procedure; answers to the independent review |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it

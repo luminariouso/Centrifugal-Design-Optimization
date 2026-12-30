@@ -1,5 +1,5 @@
-# commit 3bbbcfe83a480002332522d8f963dfd449395bf9, verification/bladeGenEvidence.m
-BladeGen export, before and after. Octave 8.4.0, 29-Dec-2026 22:08:08
+# commit 9c960e3ea2b87a8b737340f33179844311773e9e, bladeGenEvidence without the test suite (results/85)
+BladeGen export, before and after. Octave 8.4.0, 30-Dec-2026 00:32:59
 JetCat mode 1, D1 to D4, 80000 rpm, 14 blades, r2 63.5000 mm
 wrap at the trailing edge: hub -78.7802 deg, shroud -78.7802 deg; largest hub-shroud difference 10.4900 deg
 
@@ -12,20 +12,24 @@ wrap at the trailing edge: hub -78.7802 deg, shroud -78.7802 deg; largest hub-sh
    1.000 |     0.0000       0.00   0.0000 |    6.6e-06    4.3e-16 |   -69.7880   -69.7880   -69.7883
 largest: distance 1.4933 mm before, 6.9e-06 mm after; leading-edge angle 5.6998 deg before, 0.0003 deg after
 
-11 layers
+15 layers
     span |  before mm    at zeta     in r |   after mm thk err mm |    surface     before  after deg
    0.000 |     0.0000       0.00   0.0000 |    6.3e-06    4.3e-16 |   -42.1780   -42.1780   -42.1777
-   0.100 |     0.5369       0.14   0.0559 |    6.4e-06    4.9e-16 |   -45.6916   -49.0498   -45.6919
-   0.200 |     0.9549       0.14   0.0836 |    6.6e-06    5.4e-16 |   -49.0474   -54.2451   -49.0474
-   0.300 |     1.2537       0.14   0.0947 |    6.7e-06    3.3e-16 |   -52.2345   -58.2212   -52.2344
-   0.400 |     1.4332       0.14   0.0951 |    7.1e-06    4.3e-16 |   -55.2471   -61.3052   -55.2469
+   0.071 |     0.3956       0.14   0.0436 |    6.4e-06    4.3e-16 |   -44.7031   -47.2809   -44.7035
+   0.143 |     0.7306       0.14   0.0704 |    7.0e-06    6.5e-16 |   -47.1499   -51.4518   -47.1500
+   0.214 |     1.0048       0.14   0.0860 |    6.7e-06    4.3e-16 |   -49.5132   -54.8789   -49.5134
+   0.286 |     1.2183       0.14   0.0938 |    6.9e-06    4.3e-16 |   -51.7898   -57.7142   -51.7899
+   0.357 |     1.3708       0.14   0.0959 |    6.3e-06    2.2e-16 |   -53.9775   -60.0763   -53.9773
+   0.429 |     1.4625       0.14   0.0938 |    6.0e-06    4.3e-16 |   -56.0755   -62.0562   -56.0752
    0.500 |     1.4933       0.14   0.0883 |    6.9e-06    4.3e-16 |   -58.0838   -63.7234   -58.0841
-   0.600 |     1.4339       0.14   0.0766 |    7.0e-06    4.3e-16 |   -60.7468   -65.6307   -60.7470
-   0.700 |     1.2549       0.14   0.0611 |    6.7e-06    4.3e-16 |   -63.2413   -67.1327   -63.2413
-   0.800 |     0.9563       0.14   0.0428 |    6.7e-06    4.3e-16 |   -65.5740   -68.3000   -65.5739
-   0.900 |     0.5380       0.14   0.0223 |    6.2e-06    4.3e-16 |   -67.7533   -69.1774   -67.7529
+   0.571 |     1.4630       0.14   0.0804 |    6.8e-06    4.3e-16 |   -60.0034   -65.1310   -60.0037
+   0.643 |     1.3718       0.14   0.0704 |    7.0e-06    4.3e-16 |   -61.8361   -66.3192   -61.8363
+   0.714 |     1.2196       0.14   0.0587 |    6.8e-06    4.3e-16 |   -63.5842   -67.3186   -63.5841
+   0.786 |     1.0063       0.14   0.0456 |    6.8e-06    4.3e-16 |   -65.2503   -68.1518   -65.2502
+   0.857 |     0.7319       0.14   0.0313 |    6.4e-06    4.3e-16 |   -66.8375   -68.8349   -66.8373
+   0.929 |     0.3965       0.14   0.0161 |    7.0e-06    4.3e-16 |   -68.3489   -69.3786   -68.3485
    1.000 |     0.0000       0.00   0.0000 |    6.6e-06    4.3e-16 |   -69.7880   -69.7880   -69.7883
-largest: distance 1.4933 mm before, 7.1e-06 mm after; leading-edge angle 6.0581 deg before, 0.0004 deg after
+largest: distance 1.4933 mm before, 7.0e-06 mm after; leading-edge angle 6.0987 deg before, 0.0004 deg after
 
 21 layers
     span |  before mm    at zeta     in r |   after mm thk err mm |    surface     before  after deg
@@ -52,3 +56,14 @@ largest: distance 1.4933 mm before, 7.1e-06 mm after; leading-edge angle 6.0581 
    1.000 |     0.0000       0.00   0.0000 |    6.6e-06    4.3e-16 |   -69.7880   -69.7880   -69.7883
 largest: distance 1.4933 mm before, 7.1e-06 mm after; leading-edge angle 6.0958 deg before, 0.0004 deg after
 
+TRAILING EDGE, 15 layers: flanks end at r 64.1225 to 64.1241 mm and 62.8954 to 62.8970 mm; cut blade: both at r2 = 63.5000 mm within 4.7e-06 mm
+  camber beyond r2 that the short flank needs 0.6942 mm (first order 0.7053); metal on r2 per blade 2.9058 mm, uncut blade 1.4600 mm; from Aungier (7-49) 0.0099 mm
+
+EXIT SECTION on r2 (Cm2 from continuity with the design density; work: sigma (1 + lambda Cm2 tan(beta2)/U2), all else kept)
+  design equation  metal per blade 2.9054 mm, blocked 10.19 %, open area 2002.19 mm2 (+0.00 %), Cm2 210.20 m/s, work coefficient 0.6490 (+0.00 %)
+  cut at r2        metal per blade 2.9056 mm, blocked 10.20 %, open area 2002.17 mm2 (-0.00 %), Cm2 210.20 m/s, work coefficient 0.6490 (-0.00 %)
+  uncut            metal per blade 1.4598 mm, blocked 5.12 %, open area 2115.28 mm2 (+5.65 %), Cm2 198.96 m/s, work coefficient 0.6598 (+1.68 %)
+  uncut blade: largest radius 64.1241 mm (+0.983 %), blade speed there 537.2 against 532.0 m/s, squared +1.98 %
+  metal angle at r2: camber -29.046 deg, flanks of the cut blade -30.038 and -28.044 deg, mean -29.041 deg
+
+FILES FROM BLADEGEN: none given. Transfer through BladeGen UNVERIFIED.

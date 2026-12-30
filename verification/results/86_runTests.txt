@@ -1,4 +1,4 @@
-# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 3bbbcfe83a480002332522d8f963dfd449395bf9, 2026-12-29 21:55:51, 310 s
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 9c960e3ea2b87a8b737340f33179844311773e9e, 2026-12-30 00:49:57, 322 s
 # runTests();   full default options, no baseline update
 
 === REGRESSION TESTS ===

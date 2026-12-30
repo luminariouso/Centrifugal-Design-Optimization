@@ -28,8 +28,10 @@ Written for the December 2026 audit ([docs](../docs)). They check the package fr
 | `check_terms.py` | endwall and flow-angle term of the requested incidence, 11 stored designs, plain Python | `results/50` |
 | `matlabEvidence.m` | all three suites with full defaults, environment, commit, expected completion, counts, skipped tests and known failures of each suite, `MISS` findings by name, ER-18, seven baselines, file list, conditions of [docs/13](../docs/13_Default_Migration_Plan.md); **meant for native MATLAB** | a fresh folder `results/matlab_<time>`; earlier user-reported run, commit unknown: `results/61` |
 | `bladeGenEvidence.m` | BladeGen file before and after the correction of [docs/16](../docs/16_BladeGen_Export.md): writes both, reads them back, compares them with the analysed blade; also a file that BladeGen has exported | `results/83` |
-| `rtztAgainstSurface.m` | distance of every point of an `.rtzt` file from the straight-line-element blade, no common point numbering needed | |
-| `exported_blade_check.py` | the exported blade in Python: throat area before and after, number of layers, corners of the blunt edges, rounded leading edge, ruled flanks | `results/84` |
+| `checkBladeGenReturn.m` | a blade that came back from BladeGen: every item pass, fail or unverified; meanline file and profile file ([docs/16](../docs/16_BladeGen_Export.md), section 8) | |
+| `rtztAgainstSurface.m` | meanline file against the analysed blade in both directions: distance, coverage, edges, metal angles, thickness; no common point numbering needed | |
+| `projectOnBlade.m` | nearest point of the camber surface for any set of points | |
+| `exported_blade_check.py` | the exported blade in Python: throat area before and after, number of layers, corners of the blunt edges, rounded leading edge, ruled flanks, the constant-radius trailing edge built a second time | `results/84` |
 | `suiteEvidence.m` | reads one suite log: last line, counts, skipped tests, each known failure exactly once | |
 | `mode3Reference.m` | the 14 values of the Mode 3 baseline and their comparison | `results/76` |
 | `baselineCheck.m` | the seven stored baselines by name and SHA-256: missing, added, changed | |

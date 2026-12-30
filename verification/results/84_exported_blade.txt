@@ -1,4 +1,4 @@
-# commit 3bbbcfe83a480002332522d8f963dfd449395bf9, verification/exported_blade_check.py
+# commit 9c960e3ea2b87a8b737340f33179844311773e9e, verification/exported_blade_check.py impeller_after_21.rtzt impeller_te_r2_surfaces.csv
 impeller_after_21.rtzt: 14 blades, 21 layers, 101 points
 
 1 layers of the file against the straight-line elements: largest distance 1.2e-05 mm
@@ -34,3 +34,13 @@ impeller_after_21.rtzt: 14 blades, 21 layers, 101 points
   span 0.50: thickness 0.9711 of nominal at the leading edge, least 0.9333 at zeta 0.21; flank moves by up to 0.1187 mm
   span 0.75: thickness 0.9784 of nominal at the leading edge, least 0.9504 at zeta 0.21; flank moves by up to 0.0835 mm
   throat area +1.44 %
+
+7 throat area if a program interpolates between the layers of the file; reference: all 21 spans exact, 2382.297 mm2
+   5 layers: linear in r, theta, z: area -0.2810 %, spacing within 0.0589 mm, camber within 0.1913 mm; cubic in r, theta, z: area -0.0170 %, spacing within 0.0203 mm, camber within 0.0416 mm
+  15 layers: linear in r, theta, z: area -0.0196 %, spacing within 0.0123 mm, camber within 0.0187 mm; cubic in r, theta, z: area +0.0001 %, spacing within 0.0007 mm, camber within 0.0006 mm
+  21 layers: linear in r, theta, z: area -0.0000 %, spacing within 0.0000 mm, camber within 0.0000 mm; cubic in r, theta, z: area -0.0000 %, spacing within 0.0000 mm, camber within 0.0000 mm
+
+8 constant-radius trailing edge, r2 = 63.5000 mm. From the camber end alone: radial exit, blade angle and thickness constant beyond r2
+  blade angle at the exit -29.0525 deg; uncut corners 62.8931 and 64.1263 mm; camber beyond r2 for the short flank 0.6944 mm (first order t/2 tan 0.7055 mm)
+  metal on r2: 2.9058 mm; Aungier (7-48) t/cos(beta) 2.9056 mm; his (7-49) puts the ends at +-1.31085 deg, exact -1.30459 and 1.31733 deg
+  file impeller_te_r2_surfaces.csv: 15 layers, both flanks end at r2 within 0.0e+00 mm, and within 0.0002 mm of the ends found here
