@@ -1,81 +1,81 @@
-# feasibilityMap.m, package blade, D1 to D4, 73576.15382 rpm; GNU Octave 8.4.0, package files of 35dfa2d. alpha1p [deg], requested incidence [deg]
-46.00  0.00 ok 1 Z 13 BL 0.894 PR 3.5995 margin -0.0881 Cr 0.9049 i -6.46 -0.23 -1.63 Ms 1.221
-46.00  2.00 ok 1 Z 13 BL 0.898 PR 3.5994 margin -0.0746 Cr 0.9142 i -2.62 +1.67 -0.67 Ms 1.219
-46.00  4.00 ok 1 Z 14 BL 0.836 PR 3.6010 margin -0.0787 Cr 0.8994 i +1.20 +3.61 +0.29 Ms 1.222
-46.00  6.00 ok 1 Z 14 BL 0.840 PR 3.6009 margin -0.0632 Cr 0.9101 i +5.04 +5.56 +1.25 Ms 1.220
-46.00  8.00 ok 1 Z 14 BL 0.843 PR 3.6009 margin -0.0475 Cr 0.9215 i +8.87 +7.53 +2.21 Ms 1.218
-46.00 10.00 ok 1 Z 14 BL 0.847 PR 3.6008 margin -0.0323 Cr 0.9328 i +12.70 +9.54 +3.17 Ms 1.216
-46.00 12.00 ok 1 Z 14 BL 0.850 PR 3.6008 margin -0.0174 Cr 0.9441 i +16.53 +11.59 +4.13 Ms 1.215
-46.00 14.00 ok 1 Z 14 BL 0.853 PR 3.6007 margin -0.0031 Cr 0.9553 i +20.37 +13.70 +5.09 Ms 1.214
-48.00  0.00 ok 1 Z 13 BL 0.897 PR 3.5996 margin -0.0860 Cr 0.9077 i -7.12 -0.45 -1.80 Ms 1.205
-48.00  2.00 ok 1 Z 14 BL 0.835 PR 3.6012 margin -0.0869 Cr 0.8986 i -3.30 +1.45 -0.84 Ms 1.208
-48.00  4.00 ok 1 Z 14 BL 0.840 PR 3.6011 margin -0.0743 Cr 0.9044 i +0.55 +3.34 +0.12 Ms 1.205
-48.00  6.00 ok 1 Z 14 BL 0.844 PR 3.6010 margin -0.0585 Cr 0.9144 i +4.39 +5.25 +1.08 Ms 1.203
-48.00  8.00 ok 1 Z 14 BL 0.848 PR 3.6010 margin -0.0418 Cr 0.9263 i +8.23 +7.20 +2.05 Ms 1.201
-48.00 10.00 ok 1 Z 14 BL 0.852 PR 3.6009 margin -0.0251 Cr 0.9387 i +12.06 +9.18 +3.01 Ms 1.200
-48.00 12.00 ok 1 Z 14 BL 0.855 PR 3.6008 margin -0.0087 Cr 0.9511 i +15.90 +11.20 +3.97 Ms 1.198
-48.00 14.00 ok 1 Z 14 BL 0.858 PR 3.6008 margin +0.0071 Cr 0.9634 i +19.73 +13.27 +4.93 Ms 1.197
-50.00  0.00 ok 1 Z 13 BL 0.898 PR 3.5997 margin -0.0846 Cr 0.9094 i -7.81 -0.68 -1.97 Ms 1.194
-50.00  2.00 ok 1 Z 14 BL 0.837 PR 3.6013 margin -0.0804 Cr 0.9066 i -3.98 +1.19 -1.01 Ms 1.197
-50.00  4.00 ok 1 Z 14 BL 0.842 PR 3.6012 margin -0.0657 Cr 0.9147 i -0.13 +3.06 -0.05 Ms 1.194
-50.00  6.00 ok 1 Z 14 BL 0.847 PR 3.6011 margin -0.0522 Cr 0.9207 i +3.72 +4.94 +0.92 Ms 1.192
-50.00  8.00 ok 1 Z 14 BL 0.851 PR 3.6010 margin -0.0346 Cr 0.9326 i +7.56 +6.85 +1.88 Ms 1.190
-50.00 10.00 ok 1 Z 14 BL 0.855 PR 3.6010 margin -0.0167 Cr 0.9455 i +11.40 +8.80 +2.84 Ms 1.188
-50.00 12.00 ok 1 Z 14 BL 0.859 PR 3.6009 margin +0.0012 Cr 0.9589 i +15.24 +10.79 +3.80 Ms 1.186
-50.00 14.00 ok 1 Z 14 BL 0.862 PR 3.6008 margin +0.0186 Cr 0.9724 i +19.08 +12.83 +4.76 Ms 1.185
-52.00  0.00 ok 1 Z 13 BL 0.898 PR 3.5998 margin -0.0856 Cr 0.9084 i -8.51 -0.91 -2.15 Ms 1.188
-52.00  2.00 ok 1 Z 14 BL 0.837 PR 3.6014 margin -0.0758 Cr 0.9118 i -4.67 +0.93 -1.18 Ms 1.190
-52.00  4.00 ok 1 Z 14 BL 0.842 PR 3.6013 margin -0.0567 Cr 0.9253 i -0.81 +2.77 -0.22 Ms 1.187
-52.00  6.00 ok 1 Z 14 BL 0.848 PR 3.6012 margin -0.0419 Cr 0.9321 i +3.04 +4.62 +0.75 Ms 1.185
-52.00  8.00 ok 1 Z 14 BL 0.852 PR 3.6011 margin -0.0255 Cr 0.9411 i +6.89 +6.51 +1.71 Ms 1.182
-52.00 10.00 ok 1 Z 14 BL 0.857 PR 3.6011 margin -0.0066 Cr 0.9542 i +10.73 +8.42 +2.67 Ms 1.180
-52.00 12.00 ok 1 Z 14 BL 0.861 PR 3.6010 margin +0.0126 Cr 0.9682 i +14.58 +10.38 +3.63 Ms 1.179
-52.00 14.00 ok 1 Z 14 BL 0.865 PR 3.6009 margin +0.0312 Cr 0.9821 i +18.43 +12.39 +4.60 Ms 1.177
-54.00  0.00 ok 1 Z 13 BL 0.895 PR 3.6000 margin -0.0884 Cr 0.9052 i -9.22 -1.15 -2.32 Ms 1.185
-54.00  2.00 ok 1 Z 14 BL 0.836 PR 3.6015 margin -0.0741 Cr 0.9134 i -5.38 +0.66 -1.36 Ms 1.187
-54.00  4.00 ok 1 Z 14 BL 0.842 PR 3.6014 margin -0.0492 Cr 0.9336 i -1.51 +2.47 -0.39 Ms 1.184
-54.00  6.00 ok 1 Z 14 BL 0.847 PR 3.6013 margin -0.0301 Cr 0.9456 i +2.35 +4.30 +0.57 Ms 1.182
-54.00  8.00 ok 1 Z 14 BL 0.852 PR 3.6012 margin -0.0145 Cr 0.9520 i +6.20 +6.15 +1.54 Ms 1.179
-54.00 10.00 ok 1 Z 14 BL 0.857 PR 3.6012 margin +0.0055 Cr 0.9652 i +10.06 +8.04 +2.50 Ms 1.177
-54.00 12.00 ok 1 Z 14 BL 0.862 PR 3.6011 margin +0.0252 Cr 0.9785 i +13.91 +9.97 +3.47 Ms 1.175
-54.00 14.00 ok 1 Z 14 BL 0.866 PR 3.6010 margin +0.0455 Cr 0.9934 i +17.76 +11.94 +4.43 Ms 1.174
-56.00  0.00 ok 1 Z 13 BL 0.892 PR 3.6001 margin -0.0941 Cr 0.8987 i -9.93 -1.40 -2.50 Ms 1.187
-56.00  2.00 ok 1 Z 13 BL 0.899 PR 3.6000 margin -0.0603 Cr 0.9297 i -6.05 +0.36 -1.53 Ms 1.183
-56.00  4.00 ok 1 Z 14 BL 0.839 PR 3.6016 margin -0.0453 Cr 0.9372 i -2.21 +2.16 -0.57 Ms 1.185
-56.00  6.00 ok 1 Z 14 BL 0.845 PR 3.6015 margin -0.0209 Cr 0.9552 i +1.66 +3.97 +0.40 Ms 1.182
-56.00  8.00 ok 1 Z 14 BL 0.851 PR 3.6014 margin -0.0005 Cr 0.9672 i +5.52 +5.79 +1.37 Ms 1.180
-56.00 10.00 ok 1 Z 14 BL 0.856 PR 3.6013 margin +0.0180 Cr 0.9763 i +9.38 +7.65 +2.33 Ms 1.178
-56.00 12.00 ok 1 Z 14 BL 0.861 PR 3.6012 margin +0.0393 Cr 0.9904 i +13.24 +9.55 +3.30 Ms 1.176
-56.00 14.00 ok 1 Z 14 BL 0.866 PR 3.6011 margin +0.0613 Cr 1.0061 i +17.10 +11.48 +4.26 Ms 1.174
-58.00  0.00 ok 1 Z 13 BL 0.886 PR 3.6003 margin -0.1033 Cr 0.8881 i -10.64 -1.66 -2.68 Ms 1.192
-58.00  2.00 ok 1 Z 13 BL 0.894 PR 3.6002 margin -0.0646 Cr 0.9239 i -6.75 +0.08 -1.71 Ms 1.188
-58.00  4.00 ok 1 Z 14 BL 0.835 PR 3.6017 margin -0.0445 Cr 0.9366 i -2.91 +1.86 -0.74 Ms 1.190
-58.00  6.00 ok 1 Z 14 BL 0.842 PR 3.6016 margin -0.0141 Cr 0.9615 i +0.97 +3.63 +0.23 Ms 1.187
-58.00  8.00 ok 1 Z 14 BL 0.848 PR 3.6015 margin +0.0112 Cr 0.9789 i +4.84 +5.44 +1.19 Ms 1.184
-58.00 10.00 ok 1 Z 14 BL 0.854 PR 3.6014 margin +0.0331 Cr 0.9910 i +8.71 +7.27 +2.16 Ms 1.182
-58.00 12.00 ok 1 Z 14 BL 0.859 PR 3.6013 margin +0.0552 Cr 1.0041 i +12.57 +9.13 +3.13 Ms 1.180
-58.00 14.00 ok 1 Z 14 BL 0.864 PR 3.6012 margin +0.0789 Cr 1.0204 i +16.44 +11.03 +4.10 Ms 1.178
-60.00  0.00 ok 1 Z 13 BL 0.879 PR 3.6005 margin -0.1158 Cr 0.8736 i -11.34 -1.92 -2.85 Ms 1.202
-60.00  2.00 ok 1 Z 13 BL 0.888 PR 3.6004 margin -0.0732 Cr 0.9129 i -7.44 -0.20 -1.88 Ms 1.197
-60.00  4.00 ok 1 Z 13 BL 0.896 PR 3.6002 margin -0.0314 Cr 0.9515 i -3.56 +1.53 -0.91 Ms 1.194
-60.00  6.00 ok 1 Z 14 BL 0.838 PR 3.6018 margin -0.0108 Cr 0.9626 i +0.30 +3.30 +0.06 Ms 1.196
-60.00  8.00 ok 1 Z 14 BL 0.844 PR 3.6017 margin +0.0215 Cr 0.9881 i +4.18 +5.08 +1.03 Ms 1.192
-60.00 10.00 ok 1 Z 14 BL 0.851 PR 3.6016 margin +0.0471 Cr 1.0039 i +8.05 +6.88 +2.00 Ms 1.190
-60.00 12.00 ok 1 Z 14 BL 0.856 PR 3.6015 margin +0.0714 Cr 1.0176 i +11.93 +8.71 +2.97 Ms 1.187
-60.00 14.00 ok 1 Z 14 BL 0.862 PR 3.6014 margin +0.0961 Cr 1.0332 i +15.80 +10.59 +3.94 Ms 1.185
-62.00  0.00 ok 1 Z 13 BL 0.869 PR 3.6008 margin -0.1313 Cr 0.8555 i -12.02 -2.18 -3.02 Ms 1.215
-62.00  2.00 ok 1 Z 13 BL 0.880 PR 3.6006 margin -0.0861 Cr 0.8962 i -8.11 -0.49 -2.04 Ms 1.210
-62.00  4.00 ok 1 Z 13 BL 0.889 PR 3.6004 margin -0.0396 Cr 0.9391 i -4.21 +1.22 -1.07 Ms 1.206
-62.00  6.00 ok 1 Z 13 BL 0.898 PR 3.6003 margin +0.0050 Cr 0.9800 i -0.32 +2.95 -0.10 Ms 1.203
-62.00  8.00 ok 1 Z 14 BL 0.839 PR 3.6018 margin +0.0263 Cr 0.9894 i +3.53 +4.72 +0.87 Ms 1.204
-62.00 10.00 ok 1 Z 14 BL 0.846 PR 3.6017 margin +0.0598 Cr 1.0142 i +7.42 +6.50 +1.84 Ms 1.201
-62.00 12.00 ok 1 Z 14 BL 0.852 PR 3.6016 margin +0.0884 Cr 1.0317 i +11.31 +8.31 +2.81 Ms 1.199
-62.00 14.00 ok 1 Z 14 BL 0.858 PR 3.6015 margin +0.1166 Cr 1.0495 i +15.19 +10.15 +3.79 Ms 1.196
-64.00  0.00 ok 1 Z 13 BL 0.858 PR 3.6011 margin -0.1558 Cr 0.8255 i -12.67 -2.44 -3.18 Ms 1.233
-64.00  2.00 ok 1 Z 13 BL 0.870 PR 3.6009 margin -0.1047 Cr 0.8715 i -8.75 -0.77 -2.20 Ms 1.228
-64.00  4.00 ok 1 Z 13 BL 0.880 PR 3.6007 margin -0.0526 Cr 0.9198 i -4.84 +0.92 -1.22 Ms 1.223
-64.00  6.00 ok 1 Z 13 BL 0.890 PR 3.6005 margin -0.0021 Cr 0.9664 i -0.93 +2.62 -0.24 Ms 1.219
-64.00  8.00 ok 1 Z 13 BL 0.899 PR 3.6004 margin +0.0462 Cr 1.0106 i +2.96 +4.35 +0.73 Ms 1.215
-64.00 10.00 ok 1 Z 14 BL 0.840 PR 3.6019 margin +0.0675 Cr 1.0164 i +6.83 +6.12 +1.70 Ms 1.217
-64.00 12.00 ok 1 Z 14 BL 0.847 PR 3.6018 margin +0.1042 Cr 1.0434 i +10.72 +7.91 +2.67 Ms 1.214
-64.00 14.00 ok 1 Z 14 BL 0.853 PR 3.6017 margin +0.1352 Cr 1.0619 i +14.61 +9.72 +3.64 Ms 1.212
+# feasibilityMap.m, package blade, GNU Octave 8.4.0, package files of commit 35dfa2d. Replaces the first version, whose generated ratios were missing.
+ 46.0   0.0 conv 1 Z 13 BL 0.894 PR 3.5995 | ratio geometric 0.91188 sizing 0.90492 generated 0.90540 (x 1.0874 1.0843) | W1s/Wth NaN NaN NaN | i -6.46 -0.23 -1.63 Ms 1.221
+ 46.0   2.0 conv 1 Z 13 BL 0.898 PR 3.5994 | ratio geometric 0.92538 sizing 0.91423 generated 0.91508 (x 1.1098 1.1055) | W1s/Wth NaN NaN NaN | i -2.62 +1.67 -0.67 Ms 1.219
+ 46.0   4.0 conv 1 Z 14 BL 0.836 PR 3.6010 | ratio geometric 0.92134 sizing 0.89938 generated 0.90073 (x 1.1544 1.1496) | W1s/Wth NaN NaN NaN | i +1.20 +3.61 +0.29 Ms 1.222
+ 46.0   6.0 conv 1 Z 14 BL 0.840 PR 3.6009 | ratio geometric 0.93681 sizing 0.91007 generated 0.91169 (x 1.1690 1.1638) | W1s/Wth NaN NaN NaN | i +5.04 +5.56 +1.25 Ms 1.220
+ 46.0   8.0 conv 1 Z 14 BL 0.843 PR 3.6009 | ratio geometric 0.95246 sizing 0.92145 generated 0.92318 (x 1.1804 1.1753) | W1s/Wth NaN NaN NaN | i +8.87 +7.53 +2.21 Ms 1.218
+ 46.0  10.0 conv 1 Z 14 BL 0.847 PR 3.6008 | ratio geometric 0.96773 sizing 0.93279 generated 0.93447 (x 1.1900 1.1854) | W1s/Wth NaN NaN NaN | i +12.70 +9.54 +3.17 Ms 1.216
+ 46.0  12.0 conv 1 Z 14 BL 0.850 PR 3.6008 | ratio geometric 0.98255 sizing 0.94407 generated 0.94552 (x 1.1979 1.1941) | W1s/Wth NaN NaN NaN | i +16.53 +11.59 +4.13 Ms 1.215
+ 46.0  14.0 conv 1 Z 14 BL 0.853 PR 3.6007 | ratio geometric 0.99688 sizing 0.95533 generated 0.95638 (x 1.2042 1.2016) | W1s/Wth NaN NaN NaN | i +20.37 +13.70 +5.09 Ms 1.214
+ 48.0   0.0 conv 1 Z 13 BL 0.897 PR 3.5996 | ratio geometric 0.91402 sizing 0.90771 generated 0.90872 (x 1.0830 1.0761) | W1s/Wth NaN NaN NaN | i -7.12 -0.45 -1.80 Ms 1.205
+ 48.0   2.0 conv 1 Z 14 BL 0.835 PR 3.6012 | ratio geometric 0.91313 sizing 0.89862 generated 0.90045 (x 1.1261 1.1178) | W1s/Wth NaN NaN NaN | i -3.30 +1.45 -0.84 Ms 1.208
+ 48.0   4.0 conv 1 Z 14 BL 0.840 PR 3.6011 | ratio geometric 0.92570 sizing 0.90441 generated 0.90694 (x 1.1517 1.1424) | W1s/Wth NaN NaN NaN | i +0.55 +3.34 +0.12 Ms 1.205
+ 48.0   6.0 conv 1 Z 14 BL 0.844 PR 3.6010 | ratio geometric 0.94147 sizing 0.91443 generated 0.91747 (x 1.1695 1.1597) | W1s/Wth NaN NaN NaN | i +4.39 +5.25 +1.08 Ms 1.203
+ 48.0   8.0 conv 1 Z 14 BL 0.848 PR 3.6010 | ratio geometric 0.95818 sizing 0.92627 generated 0.92961 (x 1.1825 1.1727) | W1s/Wth NaN NaN NaN | i +8.23 +7.20 +2.05 Ms 1.201
+ 48.0  10.0 conv 1 Z 14 BL 0.852 PR 3.6009 | ratio geometric 0.97495 sizing 0.93868 generated 0.94210 (x 1.1929 1.1835) | W1s/Wth NaN NaN NaN | i +12.06 +9.18 +3.01 Ms 1.200
+ 48.0  12.0 conv 1 Z 14 BL 0.855 PR 3.6008 | ratio geometric 0.99130 sizing 0.95108 generated 0.95435 (x 1.2014 1.1930) | W1s/Wth NaN NaN NaN | i +15.90 +11.20 +3.97 Ms 1.198
+ 48.0  14.0 conv 1 Z 14 BL 0.858 PR 3.6008 | ratio geometric 1.00714 sizing 0.96343 generated 0.96634 (x 1.2083 1.2013) | W1s/Wth 1.300 NaN NaN | i +19.73 +13.27 +4.93 Ms 1.197
+ 50.0   0.0 conv 1 Z 13 BL 0.898 PR 3.5997 | ratio geometric 0.91535 sizing 0.90941 generated 0.91099 (x 1.0806 1.0690) | W1s/Wth NaN NaN NaN | i -7.81 -0.68 -1.97 Ms 1.194
+ 50.0   2.0 conv 1 Z 14 BL 0.837 PR 3.6013 | ratio geometric 0.91963 sizing 0.90660 generated 0.90934 (x 1.1190 1.1058) | W1s/Wth NaN NaN NaN | i -3.98 +1.19 -1.01 Ms 1.197
+ 50.0   4.0 conv 1 Z 14 BL 0.842 PR 3.6012 | ratio geometric 0.93426 sizing 0.91470 generated 0.91845 (x 1.1447 1.1301) | W1s/Wth NaN NaN NaN | i -0.13 +3.06 -0.05 Ms 1.194
+ 50.0   6.0 conv 1 Z 14 BL 0.847 PR 3.6011 | ratio geometric 0.94779 sizing 0.92069 generated 0.92539 (x 1.1691 1.1537) | W1s/Wth NaN NaN NaN | i +3.72 +4.94 +0.92 Ms 1.192
+ 50.0   8.0 conv 1 Z 14 BL 0.851 PR 3.6010 | ratio geometric 0.96537 sizing 0.93258 generated 0.93785 (x 1.1843 1.1688) | W1s/Wth NaN NaN NaN | i +7.56 +6.85 +1.88 Ms 1.190
+ 50.0  10.0 conv 1 Z 14 BL 0.855 PR 3.6010 | ratio geometric 0.98332 sizing 0.94553 generated 0.95108 (x 1.1960 1.1811) | W1s/Wth NaN NaN NaN | i +11.40 +8.80 +2.84 Ms 1.188
+ 50.0  12.0 conv 1 Z 14 BL 0.859 PR 3.6009 | ratio geometric 1.00116 sizing 0.95889 generated 0.96444 (x 1.2055 1.1915) | W1s/Wth 1.232 NaN NaN | i +15.24 +10.79 +3.80 Ms 1.186
+ 50.0  14.0 conv 1 Z 14 BL 0.862 PR 3.6008 | ratio geometric 1.01863 sizing 0.97239 generated 0.97765 (x 1.2131 1.2006) | W1s/Wth 1.360 NaN NaN | i +19.08 +12.83 +4.76 Ms 1.185
+ 52.0   0.0 conv 1 Z 13 BL 0.898 PR 3.5998 | ratio geometric 0.91441 sizing 0.90841 generated 0.91068 (x 1.0811 1.0639) | W1s/Wth NaN NaN NaN | i -8.51 -0.91 -2.15 Ms 1.188
+ 52.0   2.0 conv 1 Z 14 BL 0.837 PR 3.6014 | ratio geometric 0.92417 sizing 0.91184 generated 0.91561 (x 1.1155 1.0963) | W1s/Wth NaN NaN NaN | i -4.67 +0.93 -1.18 Ms 1.190
+ 52.0   4.0 conv 1 Z 14 BL 0.842 PR 3.6013 | ratio geometric 0.94332 sizing 0.92535 generated 0.93036 (x 1.1380 1.1172) | W1s/Wth NaN NaN NaN | i -0.81 +2.77 -0.22 Ms 1.187
+ 52.0   6.0 conv 1 Z 14 BL 0.848 PR 3.6012 | ratio geometric 0.95810 sizing 0.93209 generated 0.93853 (x 1.1648 1.1429) | W1s/Wth NaN NaN NaN | i +3.04 +4.62 +0.75 Ms 1.185
+ 52.0   8.0 conv 1 Z 14 BL 0.852 PR 3.6011 | ratio geometric 0.97450 sizing 0.94108 generated 0.94858 (x 1.1852 1.1631) | W1s/Wth NaN NaN NaN | i +6.89 +6.51 +1.71 Ms 1.182
+ 52.0  10.0 conv 1 Z 14 BL 0.857 PR 3.6011 | ratio geometric 0.99339 sizing 0.95417 generated 0.96224 (x 1.1987 1.1771) | W1s/Wth NaN NaN NaN | i +10.73 +8.42 +2.67 Ms 1.180
+ 52.0  12.0 conv 1 Z 14 BL 0.861 PR 3.6010 | ratio geometric 1.01255 sizing 0.96817 generated 0.97645 (x 1.2094 1.1888) | W1s/Wth 1.325 NaN NaN | i +14.58 +10.38 +3.63 Ms 1.179
+ 52.0  14.0 conv 1 Z 14 BL 0.865 PR 3.6009 | ratio geometric 1.03120 sizing 0.98209 generated 0.99025 (x 1.2182 1.1993) | W1s/Wth 1.413 NaN NaN | i +18.43 +12.39 +4.60 Ms 1.177
+ 54.0   0.0 conv 1 Z 13 BL 0.895 PR 3.6000 | ratio geometric 0.91162 sizing 0.90523 generated 0.90835 (x 1.0837 1.0599) | W1s/Wth NaN NaN NaN | i -9.22 -1.15 -2.32 Ms 1.185
+ 54.0   2.0 conv 1 Z 14 BL 0.836 PR 3.6015 | ratio geometric 0.92588 sizing 0.91345 generated 0.91847 (x 1.1159 1.0895) | W1s/Wth NaN NaN NaN | i -5.38 +0.66 -1.36 Ms 1.187
+ 54.0   4.0 conv 1 Z 14 BL 0.842 PR 3.6014 | ratio geometric 0.95075 sizing 0.93364 generated 0.94006 (x 1.1342 1.1060) | W1s/Wth NaN NaN NaN | i -1.51 +2.47 -0.39 Ms 1.184
+ 54.0   6.0 conv 1 Z 14 BL 0.847 PR 3.6013 | ratio geometric 0.96987 sizing 0.94559 generated 0.95375 (x 1.1582 1.1289) | W1s/Wth NaN NaN NaN | i +2.35 +4.30 +0.57 Ms 1.182
+ 54.0   8.0 conv 1 Z 14 BL 0.852 PR 3.6012 | ratio geometric 0.98549 sizing 0.95195 generated 0.96192 (x 1.1845 1.1547) | W1s/Wth NaN NaN NaN | i +6.20 +6.15 +1.54 Ms 1.179
+ 54.0  10.0 conv 1 Z 14 BL 0.857 PR 3.6012 | ratio geometric 1.00550 sizing 0.96516 generated 0.97614 (x 1.2003 1.1709) | W1s/Wth 1.278 NaN NaN | i +10.06 +8.04 +2.50 Ms 1.177
+ 54.0  12.0 conv 1 Z 14 BL 0.862 PR 3.6011 | ratio geometric 1.02516 sizing 0.97852 generated 0.99008 (x 1.2133 1.1850) | W1s/Wth 1.388 NaN NaN | i +13.91 +9.97 +3.47 Ms 1.175
+ 54.0  14.0 conv 1 Z 14 BL 0.866 PR 3.6010 | ratio geometric 1.04546 sizing 0.99339 generated 1.00505 (x 1.2232 1.1966) | W1s/Wth 1.467 NaN 1.270 | i +17.76 +11.94 +4.43 Ms 1.174
+ 56.0   0.0 conv 1 Z 13 BL 0.892 PR 3.6001 | ratio geometric 0.90586 sizing 0.89866 generated 0.90289 (x 1.0892 1.0573) | W1s/Wth NaN NaN NaN | i -9.93 -1.40 -2.50 Ms 1.187
+ 56.0   2.0 conv 1 Z 13 BL 0.899 PR 3.6000 | ratio geometric 0.93967 sizing 0.92972 generated 0.93528 (x 1.1029 1.0684) | W1s/Wth NaN NaN NaN | i -6.05 +0.36 -1.53 Ms 1.183
+ 56.0   4.0 conv 1 Z 14 BL 0.839 PR 3.6016 | ratio geometric 0.95467 sizing 0.93719 generated 0.94541 (x 1.1353 1.0985) | W1s/Wth NaN NaN NaN | i -2.21 +2.16 -0.57 Ms 1.185
+ 56.0   6.0 conv 1 Z 14 BL 0.845 PR 3.6015 | ratio geometric 0.97906 sizing 0.95522 generated 0.96544 (x 1.1560 1.1180) | W1s/Wth NaN NaN NaN | i +1.66 +3.97 +0.40 Ms 1.182
+ 56.0   8.0 conv 1 Z 14 BL 0.851 PR 3.6014 | ratio geometric 0.99952 sizing 0.96718 generated 0.97959 (x 1.1799 1.1412) | W1s/Wth NaN NaN NaN | i +5.52 +5.79 +1.37 Ms 1.180
+ 56.0  10.0 conv 1 Z 14 BL 0.856 PR 3.6013 | ratio geometric 1.01798 sizing 0.97627 generated 0.99062 (x 1.2024 1.1640) | W1s/Wth 1.359 NaN NaN | i +9.38 +7.65 +2.33 Ms 1.178
+ 56.0  12.0 conv 1 Z 14 BL 0.861 PR 3.6012 | ratio geometric 1.03933 sizing 0.99043 generated 1.00581 (x 1.2169 1.1796) | W1s/Wth 1.450 NaN 1.281 | i +13.24 +9.55 +3.30 Ms 1.176
+ 56.0  14.0 conv 1 Z 14 BL 0.866 PR 3.6011 | ratio geometric 1.06126 sizing 1.00606 generated 1.02189 (x 1.2281 1.1926) | W1s/Wth 1.525 1.282 1.374 | i +17.10 +11.48 +4.26 Ms 1.174
+ 58.0   0.0 conv 1 Z 13 BL 0.886 PR 3.6003 | ratio geometric 0.89672 sizing 0.88812 generated 0.89389 (x 1.0980 1.0563) | W1s/Wth NaN NaN NaN | i -10.64 -1.66 -2.68 Ms 1.192
+ 58.0   2.0 conv 1 Z 13 BL 0.894 PR 3.6002 | ratio geometric 0.93537 sizing 0.92394 generated 0.93130 (x 1.1105 1.0660) | W1s/Wth NaN NaN NaN | i -6.75 +0.08 -1.71 Ms 1.188
+ 58.0   4.0 conv 1 Z 14 BL 0.835 PR 3.6017 | ratio geometric 0.95551 sizing 0.93661 generated 0.94717 (x 1.1407 1.0934) | W1s/Wth NaN NaN NaN | i -2.91 +1.86 -0.74 Ms 1.190
+ 58.0   6.0 conv 1 Z 14 BL 0.842 PR 3.6016 | ratio geometric 0.98587 sizing 0.96148 generated 0.97418 (x 1.1573 1.1089) | W1s/Wth NaN NaN NaN | i +0.97 +3.63 +0.23 Ms 1.187
+ 58.0   8.0 conv 1 Z 14 BL 0.848 PR 3.6015 | ratio geometric 1.01120 sizing 0.97885 generated 0.99414 (x 1.1789 1.1299) | W1s/Wth 1.331 NaN NaN | i +4.84 +5.44 +1.19 Ms 1.184
+ 58.0  10.0 conv 1 Z 14 BL 0.854 PR 3.6014 | ratio geometric 1.03307 sizing 0.99103 generated 1.00892 (x 1.2017 1.1529) | W1s/Wth 1.435 NaN 1.313 | i +8.71 +7.27 +2.16 Ms 1.182
+ 58.0  12.0 conv 1 Z 14 BL 0.859 PR 3.6013 | ratio geometric 1.05521 sizing 1.00405 generated 1.02383 (x 1.2202 1.1725) | W1s/Wth 1.515 1.272 1.392 | i +12.57 +9.13 +3.13 Ms 1.180
+ 58.0  14.0 conv 1 Z 14 BL 0.864 PR 3.6012 | ratio geometric 1.07885 sizing 1.02038 generated 1.04109 (x 1.2328 1.1871) | W1s/Wth 1.589 1.374 1.462 | i +16.44 +11.03 +4.10 Ms 1.178
+ 60.0   0.0 conv 1 Z 13 BL 0.879 PR 3.6005 | ratio geometric 0.88424 sizing 0.87357 generated 0.88145 (x 1.1098 1.0561) | W1s/Wth NaN NaN NaN | i -11.34 -1.92 -2.85 Ms 1.202
+ 60.0   2.0 conv 1 Z 13 BL 0.888 PR 3.6004 | ratio geometric 0.92681 sizing 0.91291 generated 0.92280 (x 1.1225 1.0658) | W1s/Wth NaN NaN NaN | i -7.44 -0.20 -1.88 Ms 1.197
+ 60.0   4.0 conv 1 Z 13 BL 0.896 PR 3.6002 | ratio geometric 0.96862 sizing 0.95151 generated 0.96327 (x 1.1329 1.0743) | W1s/Wth NaN NaN NaN | i -3.56 +1.53 -0.91 Ms 1.194
+ 60.0   6.0 conv 1 Z 14 BL 0.838 PR 3.6018 | ratio geometric 0.98919 sizing 0.96260 generated 0.97865 (x 1.1639 1.1032) | W1s/Wth NaN NaN NaN | i +0.30 +3.30 +0.06 Ms 1.196
+ 60.0   8.0 conv 1 Z 14 BL 0.844 PR 3.6017 | ratio geometric 1.02147 sizing 0.98812 generated 1.00685 (x 1.1807 1.1196) | W1s/Wth 1.398 NaN 1.312 | i +4.18 +5.08 +1.03 Ms 1.192
+ 60.0  10.0 conv 1 Z 14 BL 0.851 PR 3.6016 | ratio geometric 1.04711 sizing 1.00391 generated 1.02591 (x 1.2031 1.1423) | W1s/Wth 1.501 1.284 1.416 | i +8.05 +6.88 +2.00 Ms 1.190
+ 60.0  12.0 conv 1 Z 14 BL 0.856 PR 3.6015 | ratio geometric 1.07142 sizing 1.01762 generated 1.04248 (x 1.2241 1.1644) | W1s/Wth 1.580 1.373 1.480 | i +11.93 +8.71 +2.97 Ms 1.187
+ 60.0  14.0 conv 1 Z 14 BL 0.862 PR 3.6014 | ratio geometric 1.09610 sizing 1.03324 generated 1.05984 (x 1.2395 1.1819) | W1s/Wth 1.653 1.442 1.540 | i +15.80 +10.59 +3.94 Ms 1.185
+ 62.0   0.0 conv 1 Z 13 BL 0.869 PR 3.6008 | ratio geometric 0.86874 sizing 0.85553 generated 0.86610 (x 1.1233 1.0550) | W1s/Wth NaN NaN NaN | i -12.02 -2.18 -3.02 Ms 1.215
+ 62.0   2.0 conv 1 Z 13 BL 0.880 PR 3.6006 | ratio geometric 0.91394 sizing 0.89620 generated 0.90974 (x 1.1393 1.0678) | W1s/Wth NaN NaN NaN | i -8.11 -0.49 -2.04 Ms 1.210
+ 62.0   4.0 conv 1 Z 13 BL 0.889 PR 3.6004 | ratio geometric 0.96039 sizing 0.93910 generated 0.95489 (x 1.1489 1.0757) | W1s/Wth NaN NaN NaN | i -4.21 +1.22 -1.07 Ms 1.206
+ 62.0   6.0 conv 1 Z 13 BL 0.898 PR 3.6003 | ratio geometric 1.00499 sizing 0.97999 generated 0.99793 (x 1.1577 1.0838) | W1s/Wth 1.310 NaN NaN | i -0.32 +2.95 -0.10 Ms 1.203
+ 62.0   8.0 conv 1 Z 14 BL 0.839 PR 3.6018 | ratio geometric 1.02628 sizing 0.98937 generated 1.01289 (x 1.1896 1.1142) | W1s/Wth 1.436 NaN 1.368 | i +3.53 +4.72 +0.87 Ms 1.204
+ 62.0  10.0 conv 1 Z 14 BL 0.846 PR 3.6017 | ratio geometric 1.05984 sizing 1.01422 generated 1.04118 (x 1.2075 1.1327) | W1s/Wth 1.562 1.372 1.495 | i +7.42 +6.50 +1.84 Ms 1.201
+ 62.0  12.0 conv 1 Z 14 BL 0.852 PR 3.6016 | ratio geometric 1.08839 sizing 1.03170 generated 1.06232 (x 1.2282 1.1547) | W1s/Wth 1.650 1.453 1.567 | i +11.31 +8.31 +2.81 Ms 1.199
+ 62.0  14.0 conv 1 Z 14 BL 0.858 PR 3.6015 | ratio geometric 1.11658 sizing 1.04954 generated 1.08282 (x 1.2450 1.1739) | W1s/Wth 1.729 1.519 1.630 | i +15.19 +10.15 +3.79 Ms 1.196
+ 64.0   0.0 conv 1 Z 13 BL 0.858 PR 3.6011 | ratio geometric 0.84420 sizing 0.82552 generated 0.84097 (x 1.1488 1.0618) | W1s/Wth NaN NaN NaN | i -12.67 -2.44 -3.18 Ms 1.233
+ 64.0   2.0 conv 1 Z 13 BL 0.870 PR 3.6009 | ratio geometric 0.89526 sizing 0.87153 generated 0.89049 (x 1.1628 1.0730) | W1s/Wth NaN NaN NaN | i -8.75 -0.77 -2.20 Ms 1.228
+ 64.0   4.0 conv 1 Z 13 BL 0.880 PR 3.6007 | ratio geometric 0.94744 sizing 0.91982 generated 0.94144 (x 1.1707 1.0796) | W1s/Wth NaN NaN NaN | i -4.84 +0.92 -1.22 Ms 1.223
+ 64.0   6.0 conv 1 Z 13 BL 0.890 PR 3.6005 | ratio geometric 0.99790 sizing 0.96642 generated 0.99046 (x 1.1776 1.0863) | W1s/Wth NaN NaN NaN | i -0.93 +2.62 -0.24 Ms 1.219
+ 64.0   8.0 conv 1 Z 13 BL 0.899 PR 3.6004 | ratio geometric 1.04618 sizing 1.01059 generated 1.03695 (x 1.1844 1.0939) | W1s/Wth 1.533 1.367 1.497 | i +2.96 +4.35 +0.73 Ms 1.215
+ 64.0  10.0 conv 1 Z 14 BL 0.840 PR 3.6019 | ratio geometric 1.06752 sizing 1.01644 generated 1.05017 (x 1.2187 1.1275) | W1s/Wth 1.610 1.403 1.549 | i +6.83 +6.12 +1.70 Ms 1.217
+ 64.0  12.0 conv 1 Z 14 BL 0.847 PR 3.6018 | ratio geometric 1.10422 sizing 1.04342 generated 1.08089 (x 1.2346 1.1453) | W1s/Wth 1.720 1.520 1.649 | i +10.72 +7.91 +2.67 Ms 1.214
+ 64.0  14.0 conv 1 Z 14 BL 0.853 PR 3.6017 | ratio geometric 1.13517 sizing 1.06192 generated 1.10343 (x 1.2540 1.1672) | W1s/Wth 1.804 1.583 1.714 | i +14.61 +9.72 +3.64 Ms 1.212

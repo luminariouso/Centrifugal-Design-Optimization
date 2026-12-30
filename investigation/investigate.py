@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every number of docs/14, from the designs written by dumpDesigns.m and feasibilityMap.m. Prints one section per question.
 
-    python3 investigate.py designs1.json designs3.json points.json > results/s2a_numbers.txt
+    python3 investigate.py designs1.json check.json > results/s2a_numbers.txt
 
 Read only: no package file is used or changed, no constant is fitted. Relations and their sources: impeller1d.py."""
 import math
@@ -56,7 +56,7 @@ def incidence(n, d):
     for k, r in (('hub', p.rh), ('RMS', p.rrms), ('area', p.rm), ('shroud', p.rs)):
         b = float(p.beta_le(r)); a, v = float(p.flow(r)['alpha']), float(u.flow(r)['alpha'])
         print(f"  {k:6s} blade {b/deg:8.3f}  flow {a/deg:8.3f} / {v/deg:8.3f}  incidence {(b-a)/deg:+7.3f} / {(b-v)/deg:+7.3f}  Mach {float(p.flow(r)['M']):.4f} / {float(u.flow(r)['M']):.4f}"
-              f"  Aungier {float(p.aungier(r, b)):8.2f} / {float(u.aungier(r, b)):8.2f}  metal term {float(u.aungier(r, b, metal=True) - u.aungier(r, b)):8.1f}"
+              f"  Aungier {float(p.aungier(r, b)):8.2f} / {float(u.aungier(r, b)):8.2f}  metal term {float(p.aungier(r, b, metal=True) - p.aungier(r, b)):8.1f} / {float(u.aungier(r, b, metal=True) - u.aungier(r, b)):8.1f}"
               f"  Stanitz {float(p.stanitz(r, b, 'none')):7.2f} / {float(u.stanitz(r, b, 'tangential')):7.2f}  optimum {(b - float(u.optimum(r, b, 'tangential')))/deg:+6.2f}")
     T = p.aungier_total()[0]; e = f' (external {EXT[c]}, difference {T - EXT[c]:+.3f})' if n in ('M1_A', 'M1_B', 'M1_C') else ''
     print(f"  J/kg, 1:10:1: Aungier as Kovar (14)-(17), between {T:.3f}{e}; with the equal-area radius {p.aungier_total('area')[0]:.3f}; with the requested angle {p.aungier_total('rms', 'requested')[0]:.3f}; ahead {u.aungier_total()[0]:.2f}; (5-27) with metal, ahead {u.aungier_total(metal=True)[0]:.1f}")
@@ -93,11 +93,15 @@ def transonic(n, d):
 def budget(n, d):
     p = I.Impeller(d); s = p.k*math.log(d['stage']['tau']); lt = d['lossTrace']
     print(f"\n{n}: package rows, points of eta_p: " + ', '.join(f'{a} {b:.2f}' for a, b in zip(lt['name'], np.ravel(lt['points']))) + f"; stage eta_p {d['stage']['eta_p_stage']:.4f}")
-    r = I.lossBudget(p); print('  explicit set, points: ' + ', '.join(f'{a} {100*b/s:.2f}' for a, b in r['ds'].items()) + f"; total {100*r['total']/s:.2f}")
-    print('  incidence row alone: ' + ', '.join(f"{i} {'ahead' if h else 'between'} {100*I.lossBudget(p, i, h)['ds']['incidence']/s:.3f}" for h in (True, False) for i in ('aungier2000', 'kovar14', 'stanitz')))
-    print('  total with another incidence relation or inlet state: ' + ', '.join(f"{i} {'ahead' if h else 'between'} {100*I.lossBudget(p, i, h)['total']/s:.2f}" for h in (True, False) for i in ('aungier2000', 'kovar14', 'stanitz')))
-    print(f"  apart: choking coefficient (5-32) {r['choking']:.3g} at X {r['X']:.2f}, {r['choking']/sum(r['w'].values()):.2f} times the sum of the others; W1s/Wth {r['W1sWth']:.3f}; Deq {r['Deq']:.3f}; leakage work {r['IL']:.5f} against I_par {d['coeff']['I_par']:.5f}")
-
+    r = I.lossBudget(p); print('  explicit set, points: ' + ', '.join(f'{a} {100*b/s:.2f}' for a, b in r['ds'].items()) + f"; total {100*r['total']/s:.2f} (velocities between the blades, generated contraction ratio)")
+    for h in (False, True):
+        t = 'ahead' if h else 'between'
+        print(f'  {t}: incidence row alone ' + ', '.join(f"{i} {100*I.lossBudget(p, i, h)['ds']['incidence']/s:.3f}" for i in ('aungier2000', 'kovar14', 'stanitz')) + '; total with it ' + ', '.join(f"{i} {100*I.lossBudget(p, i, h)['total']/s:.2f}" for i in ('aungier2000', 'kovar14', 'stanitz')))
+    T = I.Throat(p)
+    for a in ('geometric', 'sizing', 'generated'):
+        c, q = T.capacity(a), I.lossBudget(p, area=a)
+        print(f"  {a:9s} throat: capacity over need {c['ratio']:.5f}, " + ('chokes' if q['choked'] else f"Wth {c['Wth']:.2f} m/s, W1s/Wth {c['stall']:.4f}, entrance diffusion {100*q['ds']['entrance diffusion']/s:.3f}, choking loss {100*q['dsChoking']/s:.3f} points at X {q['X']:.3f}"))
+    print(f"  Deq {r['Deq']:.3f}; leakage work {r['IL']:.5f} against I_par {d['coeff']['I_par']:.5f}")
 
 if __name__ == '__main__':
     D = I.load(*sys.argv[1:])

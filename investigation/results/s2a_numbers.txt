@@ -1,5 +1,5 @@
-# investigate.py designs1.json points.json; designs from dumpDesigns.m, GNU Octave 8.4.0, package files of commit 35dfa2d. M1: mode 1, 80 000 rpm, 14 blades. P_a_i: 73 576 rpm, flow angle a, requested incidence i; P_54.2_0 is the mode 3 reference design.
-# D6: sensitivity case. Calculated values; nothing here is compared with a measurement.
+# investigate.py designs1.json check.json; designs from dumpDesigns.m, GNU Octave 8.4.0, package files of commit 35dfa2d. M1: mode 1, 80 000 rpm, 14 blades. P_a_i: 73 576 rpm, flow angle a, requested incidence i; P_54p2304_0 is the mode 3 reference design.
+# D6: sensitivity case. Calculated values; nothing here is compared with a measurement. Regenerated 29 December 2026: section 5 with the corrected factor (5-25), docs/15 section 8.
 ==== 1 the two work coefficients of calibrationStudy.m
 U2 531.98 m/s, flow coefficient 0.1090, U2/a01 1.5634
 required    I = cp T01 (PR^(1/3.5) - 1)/(eta_s U2^2) = 0.5442: 154005 J/kg, 138.6 kW
@@ -12,90 +12,98 @@ required with eta_s 0.76 (GT60 map): 0.5950, ratio 0.884
 ==== 2 incidence. Columns "between / ahead": velocities for the annulus less metal (package) and for the open annulus
 
 M1_A: Z 14, 80000.0 rpm; radii [mm] hub 12.000, RMS 34.267, equal net area 34.548, shroud 46.952; metal at the leading edge 18.0 %; Cm1 between the blades 167.10, ahead 130.48 m/s; angle against leadingEdgeIncidence.m 2e-16 rad
-  hub    blade  -42.178  flow  -31.032 /  -37.614  incidence -11.146 /  -4.564  Mach 0.5887 / 0.4924  Aungier   371.56 /    51.55  metal term   1373.6  Stanitz  710.57 /  959.62  optimum +10.86
-  RMS    blade  -61.691  flow  -59.797 /  -65.558  incidence  -1.894 /  +3.867  Mach 1.0027 / 0.9426  Aungier   163.21 /   646.47  metal term   1507.6  Stanitz   60.26 /    3.20  optimum  +4.33
-  area   blade  -61.893  flow  -60.000 /  -65.734  incidence  -1.893 /  +3.841  Mach 1.0089 / 0.9490  Aungier   167.82 /   657.21  metal term   1523.3  Stanitz   60.91 /    3.20  optimum  +4.30
-  shroud blade  -69.788  flow  -66.983 /  -71.649  incidence  -2.805 /  +1.861  Mach 1.2901 / 1.2388  Aungier  1267.48 /   540.85  metal term   2613.1  Stanitz  218.68 /   54.60  optimum  +3.31
+  hub    blade  -42.178  flow  -31.032 /  -37.614  incidence -11.146 /  -4.564  Mach 0.5887 / 0.4924  Aungier   371.56 /    51.55  metal term   1925.4 /   1373.6  Stanitz  710.57 /  959.62  optimum +10.86
+  RMS    blade  -61.691  flow  -59.797 /  -65.558  incidence  -1.894 /  +3.867  Mach 1.0027 / 0.9426  Aungier   163.21 /   646.47  metal term   1672.9 /   1507.6  Stanitz   60.26 /    3.20  optimum  +4.33
+  area   blade  -61.893  flow  -60.000 /  -65.734  incidence  -1.893 /  +3.841  Mach 1.0089 / 0.9490  Aungier   167.82 /   657.21  metal term   1688.0 /   1523.3  Stanitz   60.91 /    3.20  optimum  +4.30
+  shroud blade  -69.788  flow  -66.983 /  -71.649  incidence  -2.805 /  +1.861  Mach 1.2901 / 1.2388  Aungier  1267.48 /   540.85  metal term   2779.0 /   2613.1  Stanitz  218.68 /   54.60  optimum  +3.31
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 272.591 (external 272.59, difference +0.001); with the equal-area radius 276.435; with the requested angle 136.265; ahead 588.09; (5-27) with metal, ahead 2176.7
   J/kg, RMS radius: Stanitz compressible 60.26, incompressible after Galvas 3.20, as printed in Kovar (12) with t 52.11; Conrad 0.5/0.6/0.7 of the second [1.6  1.92 2.24]
 
 M1_B: Z 14, 80000.0 rpm; radii [mm] hub 12.000, RMS 34.136, equal net area 34.386, shroud 46.761; metal at the leading edge 17.0 %; Cm1 between the blades 166.32, ahead 131.83 m/s; angle against leadingEdgeIncidence.m 2e-16 rad
-  hub    blade  -37.997  flow  -31.151 /  -37.329  incidence  -6.846 /  -0.668  Mach 0.5865 / 0.4957  Aungier   111.72 /     0.90  metal term   1230.6  Stanitz  268.34 /  480.62  optimum +10.11
-  RMS    blade  -59.800  flow  -59.819 /  -65.252  incidence  +0.019 /  +5.452  Mach 0.9984 / 0.9416  Aungier     0.01 /  1116.35  metal term   1346.5  Stanitz    0.01 /   20.89  optimum  +4.28
-  area   blade  -60.000  flow  -60.000 /  -65.410  incidence  -0.000 /  +5.410  Mach 1.0039 / 0.9473  Aungier     0.00 /  1129.76  metal term   1359.4  Stanitz    0.00 /   20.54  optimum  +4.25
-  shroud blade  -68.725  flow  -66.996 /  -71.401  incidence  -1.729 /  +2.676  Mach 1.2844 / 1.2359  Aungier   429.71 /  1000.70  metal term   2376.0  Stanitz   82.41 /   10.11  optimum  +3.30
+  hub    blade  -37.997  flow  -31.151 /  -37.329  incidence  -6.846 /  -0.668  Mach 0.5865 / 0.4957  Aungier   111.72 /     0.90  metal term   1691.0 /   1230.6  Stanitz  268.34 /  480.62  optimum +10.11
+  RMS    blade  -59.800  flow  -59.819 /  -65.252  incidence  +0.019 /  +5.452  Mach 0.9984 / 0.9416  Aungier     0.01 /  1116.35  metal term   1486.2 /   1346.5  Stanitz    0.01 /   20.89  optimum  +4.28
+  area   blade  -60.000  flow  -60.000 /  -65.410  incidence  -0.000 /  +5.410  Mach 1.0039 / 0.9473  Aungier     0.00 /  1129.76  metal term   1498.7 /   1359.4  Stanitz    0.00 /   20.54  optimum  +4.25
+  shroud blade  -68.725  flow  -66.996 /  -71.401  incidence  -1.729 /  +2.676  Mach 1.2844 / 1.2359  Aungier   429.71 /  1000.70  metal term   2519.0 /   2376.0  Stanitz   82.41 /   10.11  optimum  +3.30
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 45.131 (external 45.13, difference +0.001); with the equal-area radius 45.119; with the requested angle 187.161; ahead 1013.76; (5-27) with metal, ahead 2436.4
   J/kg, RMS radius: Stanitz compressible 0.01, incompressible after Galvas 20.89, as printed in Kovar (12) with t 168.66; Conrad 0.5/0.6/0.7 of the second [10.44 12.53 14.62]
 
 M1_C: Z 14, 80000.0 rpm; radii [mm] hub 12.000, RMS 34.226, equal net area 34.482, shroud 46.892; metal at the leading edge 17.6 %; Cm1 between the blades 166.78, ahead 130.90 m/s; angle against leadingEdgeIncidence.m 0e+00 rad
-  hub    blade  -37.920  flow  -31.080 /  -37.525  incidence  -6.840 /  -0.395  Mach 0.5878 / 0.4934  Aungier   111.31 /     0.31  metal term   1217.1  Stanitz  268.94 /  451.53  optimum +10.10
-  RMS    blade  -59.795  flow  -59.815 /  -65.462  incidence  +0.020 /  +5.667  Mach 1.0013 / 0.9423  Aungier     0.02 /  1210.46  metal term   1341.6  Stanitz    0.01 /   29.80  optimum  +4.26
-  area   blade  -60.000  flow  -60.000 /  -65.623  incidence  -0.000 /  +5.623  Mach 1.0069 / 0.9481  Aungier     0.00 /  1225.64  metal term   1354.8  Stanitz    0.00 /   29.38  optimum  +4.24
-  shroud blade  -68.722  flow  -66.996 /  -71.571  incidence  -1.726 /  +2.849  Mach 1.2882 / 1.2379  Aungier   430.90 /  1139.00  metal term   2370.8  Stanitz   82.66 /    5.09  optimum  +3.29
+  hub    blade  -37.920  flow  -31.080 /  -37.525  incidence  -6.840 /  -0.395  Mach 0.5878 / 0.4934  Aungier   111.31 /     0.31  metal term   1694.4 /   1217.1  Stanitz  268.94 /  451.53  optimum +10.10
+  RMS    blade  -59.795  flow  -59.815 /  -65.462  incidence  +0.020 /  +5.667  Mach 1.0013 / 0.9423  Aungier     0.02 /  1210.46  metal term   1485.9 /   1341.6  Stanitz    0.01 /   29.80  optimum  +4.26
+  area   blade  -60.000  flow  -60.000 /  -65.623  incidence  -0.000 /  +5.623  Mach 1.0069 / 0.9481  Aungier     0.00 /  1225.64  metal term   1498.7 /   1354.8  Stanitz    0.00 /   29.38  optimum  +4.24
+  shroud blade  -68.722  flow  -66.996 /  -71.571  incidence  -1.726 /  +2.849  Mach 1.2882 / 1.2379  Aungier   430.90 /  1139.00  metal term   2518.5 /   2370.8  Stanitz   82.66 /    5.09  optimum  +3.29
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 45.197 (external 45.2, difference -0.003); with the equal-area radius 45.184; with the requested angle 190.250; ahead 1103.66; (5-27) with metal, ahead 2520.7
   J/kg, RMS radius: Stanitz compressible 0.01, incompressible after Galvas 29.80, as printed in Kovar (12) with t 192.02; Conrad 0.5/0.6/0.7 of the second [14.9  17.88 20.86]
 
 M1_A_D6: Z 14, 80000.0 rpm; radii [mm] hub 12.000, RMS 33.045, equal net area 33.515, shroud 45.166; metal at the leading edge 8.8 %; Cm1 between the blades 162.10, ahead 144.22 m/s; angle against leadingEdgeIncidence.m 1e-16 rad
-  hub    blade  -42.454  flow  -31.806 /  -34.880  incidence -10.649 /  -7.574  Mach 0.5750 / 0.5273  Aungier   335.50 /   154.70  metal term    887.9  Stanitz  621.17 / 1088.62  optimum  +7.82
-  RMS    blade  -61.555  flow  -59.649 /  -62.483  incidence  -1.906 /  +0.929  Mach 0.9670 / 0.9362  Aungier   152.36 /    35.20  metal term    294.9  Stanitz   56.91 /   13.99  optimum  +1.90
-  area   blade  -61.901  flow  -60.000 /  -62.813  incidence  -1.901 /  +0.913  Mach 0.9772 / 0.9467  Aungier   159.35 /    35.76  metal term    290.0  Stanitz   57.80 /   13.25  optimum  +1.85
-  shroud blade  -69.491  flow  -66.809 /  -69.136  incidence  -2.682 /  -0.355  Mach 1.2408 / 1.2145  Aungier  1042.44 /    17.97  metal term    163.9  Stanitz  185.55 /   35.98  optimum  +0.85
+  hub    blade  -42.454  flow  -31.806 /  -34.880  incidence -10.649 /  -7.574  Mach 0.5750 / 0.5273  Aungier   335.50 /   154.70  metal term   1045.3 /    887.9  Stanitz  621.17 / 1088.62  optimum  +7.82
+  RMS    blade  -61.555  flow  -59.649 /  -62.483  incidence  -1.906 /  +0.929  Mach 0.9670 / 0.9362  Aungier   152.36 /    35.20  metal term    311.4 /    294.9  Stanitz   56.91 /   13.99  optimum  +1.90
+  area   blade  -61.901  flow  -60.000 /  -62.813  incidence  -1.901 /  +0.913  Mach 0.9772 / 0.9467  Aungier   159.35 /    35.76  metal term    306.0 /    290.0  Stanitz   57.80 /   13.25  optimum  +1.85
+  shroud blade  -69.491  flow  -66.809 /  -69.136  incidence  -2.682 /  -0.355  Mach 1.2408 / 1.2145  Aungier  1042.44 /    17.97  metal term    169.3 /    163.9  Stanitz  185.55 /   35.98  optimum  +0.85
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 241.798; with the equal-area radius 247.619; with the requested angle 114.354; ahead 43.72; (5-27) with metal, ahead 377.1
   J/kg, RMS radius: Stanitz compressible 56.91, incompressible after Galvas 13.99, as printed in Kovar (12) with t 0.02; Conrad 0.5/0.6/0.7 of the second [7.   8.39 9.79]
 
 M1_B_D6: Z 14, 80000.0 rpm; radii [mm] hub 12.000, RMS 32.991, equal net area 33.425, shroud 45.087; metal at the leading edge 8.3 %; Cm1 between the blades 161.67, ahead 144.89 m/s; angle against leadingEdgeIncidence.m 1e-16 rad
-  hub    blade  -38.150  flow  -31.874 /  -34.755  incidence  -6.275 /  -3.394  Mach 0.5738 / 0.5290  Aungier    92.48 /    24.92  metal term    786.5  Stanitz  216.52 /  528.77  optimum  +7.23
-  RMS    blade  -59.642  flow  -59.675 /  -62.336  incidence  +0.032 /  +2.693  Mach 0.9650 / 0.9361  Aungier     0.04 /   257.66  metal term    262.7  Stanitz    0.02 /   10.06  optimum  +1.87
-  area   blade  -60.000  flow  -60.000 /  -62.642  incidence  -0.000 /  +2.642  Mach 0.9745 / 0.9458  Aungier     0.00 /   260.34  metal term    258.9  Stanitz    0.00 /   10.17  optimum  +1.82
-  shroud blade  -68.416  flow  -66.828 /  -69.014  incidence  -1.587 /  +0.599  Mach 1.2383 / 1.2136  Aungier   327.41 /    45.84  metal term    148.9  Stanitz   64.76 /    1.46  optimum  +0.84
+  hub    blade  -38.150  flow  -31.874 /  -34.755  incidence  -6.275 /  -3.394  Mach 0.5738 / 0.5290  Aungier    92.48 /    24.92  metal term    916.6 /    786.5  Stanitz  216.52 /  528.77  optimum  +7.23
+  RMS    blade  -59.642  flow  -59.675 /  -62.336  incidence  +0.032 /  +2.693  Mach 0.9650 / 0.9361  Aungier     0.04 /   257.66  metal term    276.6 /    262.7  Stanitz    0.02 /   10.06  optimum  +1.87
+  area   blade  -60.000  flow  -60.000 /  -62.642  incidence  -0.000 /  +2.642  Mach 0.9745 / 0.9458  Aungier     0.00 /   260.34  metal term    272.3 /    258.9  Stanitz    0.00 /   10.17  optimum  +1.82
+  shroud blade  -68.416  flow  -66.828 /  -69.014  incidence  -1.587 /  +0.599  Mach 1.2383 / 1.2136  Aungier   327.41 /    45.84  metal term    153.6 /    148.9  Stanitz   64.76 /    1.46  optimum  +0.84
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 35.022; with the equal-area radius 34.990; with the requested angle 174.497; ahead 220.61; (5-27) with metal, ahead 517.5
   J/kg, RMS radius: Stanitz compressible 0.02, incompressible after Galvas 10.06, as printed in Kovar (12) with t 45.77; Conrad 0.5/0.6/0.7 of the second [5.03 6.03 7.04]
 
 M1_C_D6: Z 14, 80000.0 rpm; radii [mm] hub 12.000, RMS 33.026, equal net area 33.474, shroud 45.138; metal at the leading edge 8.6 %; Cm1 between the blades 161.91, ahead 144.45 m/s; angle against leadingEdgeIncidence.m 1e-16 rad
-  hub    blade  -38.107  flow  -31.837 /  -34.836  incidence  -6.271 /  -3.271  Mach 0.5744 / 0.5279  Aungier    92.25 /    23.04  metal term    782.4  Stanitz  216.66 /  514.01  optimum  +7.23
-  RMS    blade  -59.631  flow  -59.665 /  -62.432  incidence  +0.033 /  +2.801  Mach 0.9662 / 0.9362  Aungier     0.04 /   278.76  metal term    262.0  Stanitz    0.02 /   12.92  optimum  +1.87
-  area   blade  -60.000  flow  -60.000 /  -62.747  incidence  -0.000 /  +2.747  Mach 0.9760 / 0.9462  Aungier     0.00 /   281.99  metal term    258.1  Stanitz    0.00 /   13.06  optimum  +1.82
-  shroud blade  -68.407  flow  -66.821 /  -69.094  incidence  -1.586 /  +0.686  Mach 1.2398 / 1.2142  Aungier   327.40 /    60.32  metal term    148.6  Stanitz   64.81 /    0.59  optimum  +0.84
+  hub    blade  -38.107  flow  -31.837 /  -34.836  incidence  -6.271 /  -3.271  Mach 0.5744 / 0.5279  Aungier    92.25 /    23.04  metal term    917.5 /    782.4  Stanitz  216.66 /  514.01  optimum  +7.23
+  RMS    blade  -59.631  flow  -59.665 /  -62.432  incidence  +0.033 /  +2.801  Mach 0.9662 / 0.9362  Aungier     0.04 /   278.76  metal term    276.4 /    262.0  Stanitz    0.02 /   12.92  optimum  +1.87
+  area   blade  -60.000  flow  -60.000 /  -62.747  incidence  -0.000 /  +2.747  Mach 0.9760 / 0.9462  Aungier     0.00 /   281.99  metal term    272.0 /    258.1  Stanitz    0.00 /   13.06  optimum  +1.82
+  shroud blade  -68.407  flow  -66.821 /  -69.094  incidence  -1.586 /  +0.686  Mach 1.2398 / 1.2142  Aungier   327.40 /    60.32  metal term    153.5 /    148.6  Stanitz   64.81 /    0.59  optimum  +0.84
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 35.005; with the equal-area radius 34.971; with the requested angle 175.609; ahead 239.24; (5-27) with metal, ahead 535.2
   J/kg, RMS radius: Stanitz compressible 0.02, incompressible after Galvas 12.92, as printed in Kovar (12) with t 51.60; Conrad 0.5/0.6/0.7 of the second [6.46 7.75 9.05]
 
 P_54p2304_0: Z 13, 73576.2 rpm; radii [mm] hub 12.000, RMS 32.761, equal net area 33.042, shroud 44.751; metal at the leading edge 15.0 %; Cm1 between the blades 183.41, ahead 147.81 m/s; angle against leadingEdgeIncidence.m 2e-16 rad
-  hub    blade  -36.051  flow  -26.753 /  -32.027  incidence  -9.298 /  -4.024  Mach 0.6233 / 0.5234  Aungier   184.17 /    28.74  metal term   1114.8  Stanitz  550.62 /  760.26  optimum  +8.90
-  RMS    blade  -55.181  flow  -53.998 /  -59.648  incidence  -1.183 /  +4.467  Mach 0.9468 / 0.8782  Aungier    33.82 /   452.79  metal term    844.2  Stanitz   20.75 /    3.52  optimum  +3.95
-  area   blade  -55.414  flow  -54.230 /  -59.861  incidence  -1.183 /  +4.447  Mach 0.9522 / 0.8838  Aungier    34.82 /   462.20  metal term    850.4  Stanitz   20.99 /    3.64  optimum  +3.92
-  shroud blade  -64.334  flow  -61.990 /  -66.796  incidence  -2.344 /  +2.461  Mach 1.1851 / 1.1263  Aungier   433.34 /   459.01  metal term   1293.3  Stanitz  127.57 /    8.97  optimum  +3.11
+  hub    blade  -36.051  flow  -26.753 /  -32.027  incidence  -9.298 /  -4.024  Mach 0.6233 / 0.5234  Aungier   184.17 /    28.74  metal term   1547.3 /   1114.8  Stanitz  550.62 /  760.26  optimum  +8.90
+  RMS    blade  -55.181  flow  -53.998 /  -59.648  incidence  -1.183 /  +4.467  Mach 0.9468 / 0.8782  Aungier    33.82 /   452.79  metal term    960.5 /    844.2  Stanitz   20.75 /    3.52  optimum  +3.95
+  area   blade  -55.414  flow  -54.230 /  -59.861  incidence  -1.183 /  +4.447  Mach 0.9522 / 0.8838  Aungier    34.82 /   462.20  metal term    966.1 /    850.4  Stanitz   20.99 /    3.64  optimum  +3.92
+  shroud blade  -64.334  flow  -61.990 /  -66.796  incidence  -2.344 /  +2.461  Mach 1.1851 / 1.1263  Aungier   433.34 /   459.01  metal term   1401.6 /   1293.3  Stanitz  127.57 /    8.97  optimum  +3.11
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 79.644; with the equal-area radius 80.475; with the requested angle 51.285; ahead 417.97; (5-27) with metal, ahead 1322.1
   J/kg, RMS radius: Stanitz compressible 20.75, incompressible after Galvas 3.52, as printed in Kovar (12) with t 66.30; Conrad 0.5/0.6/0.7 of the second [1.76 2.11 2.46]
 
 P_62_6: Z 13, 73576.2 rpm; radii [mm] hub 12.000, RMS 35.313, equal net area 35.499, shroud 48.477; metal at the leading edge 14.6 %; Cm1 between the blades 145.43, ahead 120.52 m/s; angle against leadingEdgeIncidence.m 5e-15 rad
-  hub    blade  -32.768  flow  -32.447 /  -37.494  incidence  -0.322 /  +4.726  Mach 0.5170 / 0.4531  Aungier     0.15 /    29.39  metal term    782.4  Stanitz    0.47 /   43.97  optimum  +8.27
-  RMS    blade  -58.891  flow  -61.875 /  -66.108  incidence  +2.984 /  +7.218  Mach 0.9256 / 0.8876  Aungier   292.36 /  1654.57  metal term    918.4  Stanitz  129.00 /  158.23  optimum  +3.79
-  area   blade  -59.054  flow  -62.000 /  -66.220  incidence  +2.946 /  +7.166  Mach 0.9294 / 0.8915  Aungier   290.84 /  1665.11  metal term    925.5  Stanitz  126.76 /  156.21  optimum  +3.78
-  shroud blade  -68.821  flow  -68.726 /  -72.116  incidence  -0.095 /  +3.295  Mach 1.2026 / 1.1706  Aungier     1.18 /  1386.51  metal term   1733.7  Stanitz    0.22 /    2.78  optimum  +2.95
+  hub    blade  -32.768  flow  -32.447 /  -37.494  incidence  -0.322 /  +4.726  Mach 0.5170 / 0.4531  Aungier     0.15 /    29.39  metal term   1007.0 /    782.4  Stanitz    0.47 /   43.97  optimum  +8.27
+  RMS    blade  -58.891  flow  -61.875 /  -66.108  incidence  +2.984 /  +7.218  Mach 0.9256 / 0.8876  Aungier   292.36 /  1654.57  metal term    987.1 /    918.4  Stanitz  129.00 /  158.23  optimum  +3.79
+  area   blade  -59.054  flow  -62.000 /  -66.220  incidence  +2.946 /  +7.166  Mach 0.9294 / 0.8915  Aungier   290.84 /  1665.11  metal term    994.1 /    925.5  Stanitz  126.76 /  156.21  optimum  +3.78
+  shroud blade  -68.821  flow  -68.726 /  -72.116  incidence  -0.095 /  +3.295  Mach 1.2026 / 1.1706  Aungier     1.18 /  1386.51  metal term   1808.2 /   1733.7  Stanitz    0.22 /    2.78  optimum  +2.95
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 243.745; with the equal-area radius 242.479; with the requested angle 822.354; ahead 1496.80; (5-27) with metal, ahead 2471.8
   J/kg, RMS radius: Stanitz compressible 129.00, incompressible after Galvas 158.23, as printed in Kovar (12) with t 376.98; Conrad 0.5/0.6/0.7 of the second [ 79.12  94.94 110.76]
 
+P_62_8: Z 14, 73576.2 rpm; radii [mm] hub 12.000, RMS 35.362, equal net area 35.555, shroud 48.549; metal at the leading edge 15.0 %; Cm1 between the blades 145.66, ahead 120.08 m/s; angle against leadingEdgeIncidence.m 2e-16 rad
+  hub    blade  -28.871  flow  -32.405 /  -37.595  incidence  +3.535 /  +8.724  Mach 0.5177 / 0.4520  Aungier    15.34 /    83.26  metal term   1079.2 /    832.8  Stanitz   56.58 /    1.09  optimum  +8.17
+  RMS    blade  -57.096  flow  -61.871 /  -66.215  incidence  +4.775 /  +9.120  Mach 0.9270 / 0.8880  Aungier   666.46 /  2353.11  metal term   1035.6 /    961.9  Stanitz  330.69 /  350.52  optimum  +4.02
+  area   blade  -57.279  flow  -62.000 /  -66.330  incidence  +4.721 /  +9.051  Mach 0.9309 / 0.8920  Aungier   665.67 /  2369.05  metal term   1043.5 /    969.8  Stanitz  325.99 /  346.39  optimum  +4.00
+  shroud blade  -67.854  flow  -68.724 /  -72.202  incidence  +0.870 /  +4.348  Mach 1.2045 / 1.1716  Aungier    90.22 /  2208.92  metal term   1926.3 /   1845.0  Stanitz   18.57 /   33.20  optimum  +3.16
+  J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 564.183; with the equal-area radius 563.520; with the requested angle 1305.037; ahead 2151.94; (5-27) with metal, ahead 3176.7
+  J/kg, RMS radius: Stanitz compressible 330.69, incompressible after Galvas 350.52, as printed in Kovar (12) with t 654.39; Conrad 0.5/0.6/0.7 of the second [175.26 210.31 245.37]
+
 P_64_8: Z 13, 73576.2 rpm; radii [mm] hub 12.000, RMS 36.109, equal net area 36.268, shroud 49.636; metal at the leading edge 14.4 %; Cm1 between the blades 136.29, ahead 113.81 m/s; angle against leadingEdgeIncidence.m 2e-16 rad
-  hub    blade  -31.189  flow  -34.152 /  -39.089  incidence  +2.963 /  +7.900  Mach 0.4930 / 0.4367  Aungier    11.55 /    73.90  metal term    704.4  Stanitz   36.23 /    0.01  optimum  +7.94
-  RMS    blade  -59.512  flow  -63.901 /  -67.751  incidence  +4.389 /  +8.239  Mach 0.9274 / 0.8953  Aungier   678.09 /  2326.76  metal term    929.4  Stanitz  281.00 /  279.82  optimum  +3.73
-  area   blade  -59.653  flow  -64.000 /  -67.839  incidence  +4.347 /  +8.186  Mach 0.9307 / 0.8987  Aungier   677.20 /  2338.53  metal term    936.1  Stanitz  277.66 /  276.89  optimum  +3.71
-  shroud blade  -69.655  flow  -70.385 /  -73.427  incidence  +0.730 /  +3.772  Mach 1.2153 / 1.1884  Aungier    78.17 /  2053.61  metal term   1845.7  Stanitz   13.37 /   18.65  optimum  +2.89
+  hub    blade  -31.189  flow  -34.152 /  -39.089  incidence  +2.963 /  +7.900  Mach 0.4930 / 0.4367  Aungier    11.55 /    73.90  metal term    888.6 /    704.4  Stanitz   36.23 /    0.01  optimum  +7.94
+  RMS    blade  -59.512  flow  -63.901 /  -67.751  incidence  +4.389 /  +8.239  Mach 0.9274 / 0.8953  Aungier   678.09 /  2326.76  metal term    987.2 /    929.4  Stanitz  281.00 /  279.82  optimum  +3.73
+  area   blade  -59.653  flow  -64.000 /  -67.839  incidence  +4.347 /  +8.186  Mach 0.9307 / 0.8987  Aungier   677.20 /  2338.53  metal term    993.9 /    936.1  Stanitz  277.66 /  276.89  optimum  +3.71
+  shroud blade  -69.655  flow  -70.385 /  -73.427  incidence  +0.730 /  +3.772  Mach 1.2153 / 1.1884  Aungier    78.17 /  2053.61  metal term   1910.9 /   1845.7  Stanitz   13.37 /   18.65  optimum  +2.89
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 572.554; with the equal-area radius 571.808; with the requested angle 1508.070; ahead 2116.26; (5-27) with metal, ahead 3103.3
   J/kg, RMS radius: Stanitz compressible 281.00, incompressible after Galvas 279.82, as printed in Kovar (12) with t 558.25; Conrad 0.5/0.6/0.7 of the second [139.91 167.89 195.88]
 
 P_62_10: Z 14, 73576.2 rpm; radii [mm] hub 12.000, RMS 35.282, equal net area 35.469, shroud 48.432; metal at the leading edge 14.4 %; Cm1 between the blades 145.31, ahead 120.79 m/s; angle against leadingEdgeIncidence.m 6e-15 rad
-  hub    blade  -25.047  flow  -32.469 /  -37.432  incidence  +7.421 / +12.385  Mach 0.5167 / 0.4537  Aungier    56.06 /   141.17  metal term    783.9  Stanitz  247.44 /   93.20  optimum  +7.24
-  RMS    blade  -55.310  flow  -61.875 /  -66.043  incidence  +6.565 / +10.733  Mach 0.9248 / 0.8873  Aungier  1120.75 /  2906.32  metal term    878.7  Stanitz  620.91 /  616.65  optimum  +3.95
-  area   blade  -55.502  flow  -62.000 /  -66.155  incidence  +6.498 / +10.653  Mach 0.9286 / 0.8912  Aungier  1121.71 /  2925.30  metal term    885.7  Stanitz  613.41 /  609.96  optimum  +3.94
-  shroud blade  -66.883  flow  -68.725 /  -72.064  incidence  +1.842 /  +5.181  Mach 1.2015 / 1.1699  Aungier   368.75 /  2861.27  metal term   1703.5  Stanitz   82.86 /   96.84  optimum  +3.15
+  hub    blade  -25.047  flow  -32.469 /  -37.432  incidence  +7.421 / +12.385  Mach 0.5167 / 0.4537  Aungier    56.06 /   141.17  metal term   1004.9 /    783.9  Stanitz  247.44 /   93.20  optimum  +7.24
+  RMS    blade  -55.310  flow  -61.875 /  -66.043  incidence  +6.565 / +10.733  Mach 0.9248 / 0.8873  Aungier  1120.75 /  2906.32  metal term    943.5 /    878.7  Stanitz  620.91 /  616.65  optimum  +3.95
+  area   blade  -55.502  flow  -62.000 /  -66.155  incidence  +6.498 / +10.653  Mach 0.9286 / 0.8912  Aungier  1121.71 /  2925.30  metal term    950.4 /    885.7  Stanitz  613.41 /  609.96  optimum  +3.94
+  shroud blade  -66.883  flow  -68.725 /  -72.064  incidence  +1.842 /  +5.181  Mach 1.2015 / 1.1699  Aungier   368.75 /  2861.27  metal term   1775.7 /   1703.5  Stanitz   82.86 /   96.84  optimum  +3.15
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 969.362; with the equal-area radius 970.156; with the requested angle 1828.872; ahead 2672.14; (5-27) with metal, ahead 3611.6
   J/kg, RMS radius: Stanitz compressible 620.91, incompressible after Galvas 616.65, as printed in Kovar (12) with t 972.55; Conrad 0.5/0.6/0.7 of the second [308.32 369.99 431.65]
 
 P_64_14: Z 14, 73576.2 rpm; radii [mm] hub 12.000, RMS 36.007, equal net area 36.171, shroud 49.487; metal at the leading edge 13.6 %; Cm1 between the blades 135.93, ahead 114.64 m/s; angle against leadingEdgeIncidence.m 1e-16 rad
-  hub    blade  -19.610  flow  -34.223 /  -38.887  incidence +14.613 / +19.276  Mach 0.4921 / 0.4387  Aungier   161.52 /   261.73  metal term    679.6  Stanitz  860.07 /  588.19  optimum  +5.81
-  RMS    blade  -54.093  flow  -63.897 /  -67.549  incidence  +9.804 / +13.456  Mach 0.9247 / 0.8942  Aungier  2381.69 /  4385.53  metal term    809.0  Stanitz 1383.65 / 1262.86  optimum  +3.82
-  area   blade  -54.277  flow  -64.000 /  -67.641  incidence  +9.723 / +13.363  Mach 0.9281 / 0.8977  Aungier  2388.11 /  4410.66  metal term    815.2  Stanitz 1371.08 / 1251.35  optimum  +3.81
-  shroud blade  -66.735  flow  -70.379 /  -73.266  incidence  +3.644 /  +6.531  Mach 1.2116 / 1.1861  Aungier  1471.75 /  4658.37  metal term   1661.2  Stanitz  330.96 /  287.81  optimum  +3.08
+  hub    blade  -19.610  flow  -34.223 /  -38.887  incidence +14.613 / +19.276  Mach 0.4921 / 0.4387  Aungier   161.52 /   261.73  metal term    846.8 /    679.6  Stanitz  860.07 /  588.19  optimum  +5.81
+  RMS    blade  -54.093  flow  -63.897 /  -67.549  incidence  +9.804 / +13.456  Mach 0.9247 / 0.8942  Aungier  2381.69 /  4385.53  metal term    856.9 /    809.0  Stanitz 1383.65 / 1262.86  optimum  +3.82
+  area   blade  -54.277  flow  -64.000 /  -67.641  incidence  +9.723 / +13.363  Mach 0.9281 / 0.8977  Aungier  2388.11 /  4410.66  metal term    863.1 /    815.2  Stanitz 1371.08 / 1251.35  optimum  +3.81
+  shroud blade  -66.735  flow  -70.379 /  -73.266  incidence  +3.644 /  +6.531  Mach 1.2116 / 1.1861  Aungier  1471.75 /  4658.37  metal term   1717.1 /   1661.2  Stanitz  330.96 /  287.81  optimum  +3.08
   J/kg, 1:10:1: Aungier as Kovar (14)-(17), between 2120.848; with the equal-area radius 2126.200; with the requested angle 3362.189; ahead 4064.62; (5-27) with metal, ahead 4933.9
   J/kg, RMS radius: Stanitz compressible 1383.65, incompressible after Galvas 1262.86, as printed in Kovar (12) with t 1717.28; Conrad 0.5/0.6/0.7 of the second [631.43 757.72 884.  ]
 
@@ -181,6 +189,16 @@ P_62_6: throat margin +0.50 %, contracted capacity 0.9800, contraction x 1.158
     RMS    largest Mach 0.818 at 0.10; loading dW/W at 0.05, 0.2, 0.5, 0.7: [-0.39  0.38  0.75  1.22]
     shroud largest Mach 1.209 at 0.10; loading dW/W at 0.05, 0.2, 0.5, 0.7: [-0.56  0.41  0.56  1.14]
 
+P_62_8: throat margin +2.63 %, contracted capacity 0.9894, contraction x 1.190
+  sections along the blade: area 3305 at the leading edge, 2801 at 0.10, largest 3305, smallest 1948 mm2 at 0.93; capacity over duty 1.103 at the leading edge, smallest 0.929 at 0.10
+  what if, thickness kept at the leading-edge value: smallest capacity over duty 1.103 at 0.00
+  what if, no metal: smallest capacity over duty 1.314 at 0.00
+  shroud radius 48.549 at the leading edge, smallest 46.490 mm at 0.39 of the length: 2.059 mm lower
+  local values at 0.8196 kg/s (0.911 of duty):
+    hub    largest Mach 0.532 at 0.85; loading dW/W at 0.05, 0.2, 0.5, 0.7: [0.01 0.23 0.77 1.04]
+    RMS    largest Mach 0.816 at 0.10; loading dW/W at 0.05, 0.2, 0.5, 0.7: [-0.41  0.34  0.67  1.06]
+    shroud largest Mach 1.207 at 0.10; loading dW/W at 0.05, 0.2, 0.5, 0.7: [-0.57  0.38  0.5   0.99]
+
 P_64_8: throat margin +4.62 %, contracted capacity 1.0106, contraction x 1.184
   sections along the blade: area 3283 at the leading edge, 2813 at 0.10, largest 3403, smallest 1964 mm2 at 0.94; capacity over duty 1.101 at the leading edge, smallest 0.933 at 0.10
   what if, thickness kept at the leading-edge value: smallest capacity over duty 1.101 at 0.00
@@ -261,6 +279,12 @@ P_62_6: shroud Mach number between 1.2026, ahead 1.1706; share of the flow above
   suction side at the foot of a normal shock from the next blade (22.3 mm, 0.18 of the length): turned 6.75 deg from the flow ahead, Mach 1.421, p0 ratio there 0.9527
   half wedge of the blade behind the leading edge 2.80 deg; largest turn with an attached shock 3.18 deg
 
+P_62_8: shroud Mach number between 1.2045, ahead 1.1716; share of the flow above Mach 1 (ahead) 0.319
+  normal shock at the inlet Mach number: p0 ratio at the shroud 0.9952, mass average 0.99958; ds/R mass average 0.00042, hub:mean:shroud 1:10:1 0.00040
+  width ratio at f 0, .25, .5, .75, 1: [0.666 0.961 1.08  1.07  0.992]; passes the flow [0.693 0.844 0.956 0.999 0.978]; swallows the shock [  nan   nan   nan   nan 0.983]
+  suction side at the foot of a normal shock from the next blade (20.7 mm, 0.18 of the length): turned 7.65 deg from the flow ahead, Mach 1.453, p0 ratio there 0.9439
+  half wedge of the blade behind the leading edge 2.94 deg; largest turn with an attached shock 3.21 deg
+
 P_64_8: shroud Mach number between 1.2153, ahead 1.1884; share of the flow above Mach 1 (ahead) 0.338
   normal shock at the inlet Mach number: p0 ratio at the shroud 0.9939, mass average 0.99942; ds/R mass average 0.00058, hub:mean:shroud 1:10:1 0.00051
   width ratio at f 0, .25, .5, .75, 1: [0.707 0.991 1.097 1.079 0.996]; passes the flow [0.675 0.839 0.957 1.    0.974]; swallows the shock [ nan  nan  nan  nan 0.98]
@@ -282,67 +306,109 @@ P_64_14: shroud Mach number between 1.2116, ahead 1.1861; share of the flow abov
 ==== 5 loss accounting
 
 M1_A: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.56, tip transition: mixedout 0.14, vaneless wall friction 7.23; stage eta_p 0.8319
-  explicit set, points: normal shock 0.03, incidence 0.97, entrance diffusion 0.00, skin friction 2.48, blade loading 0.57, hub to shroud 1.00, distortion 0.07, wake mixing 0.09, clearance 0.39, supercritical Mach 0.44; total 6.04
-  incidence row alone: aungier2000 ahead 0.969, kovar14 ahead 0.235, stanitz ahead 0.001, aungier2000 between 0.911, kovar14 between 0.115, stanitz between 0.024
-  total with another incidence relation or inlet state: aungier2000 ahead 6.04, kovar14 ahead 5.28, stanitz ahead 5.05, aungier2000 between 6.21, kovar14 between 5.37, stanitz between 5.28
-  apart: choking coefficient (5-32) 418 at X 2.61, 1399.81 times the sum of the others; W1s/Wth 1.259; Deq 1.531; leakage work 0.00552 against I_par 0.01720
+  explicit set, points: normal shock 0.07, incidence 1.21, entrance diffusion 0.00, skin friction 3.29, blade loading 0.75, hub to shroud 1.38, distortion 0.09, wake mixing 0.12, clearance 0.53, supercritical Mach 0.79; total 8.22 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.207, kovar14 0.152, stanitz 0.031; total with it aungier2000 8.22, kovar14 7.10, stanitz 6.97
+  ahead: incidence row alone aungier2000 1.282, kovar14 0.311, stanitz 0.002; total with it aungier2000 8.02, kovar14 6.99, stanitz 6.69
+  geometric throat: capacity over need 0.85451, chokes
+  sizing    throat: capacity over need 0.83836, chokes
+  generated throat: capacity over need 0.84873, chokes
+  Deq 1.561; leakage work 0.00552 against I_par 0.01720
 
 M1_B: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.14, vaneless wall friction 7.23; stage eta_p 0.8319
-  explicit set, points: normal shock 0.03, incidence 1.05, entrance diffusion 0.00, skin friction 2.38, blade loading 0.59, hub to shroud 0.99, distortion 0.07, wake mixing 0.09, clearance 0.39, supercritical Mach 0.45; total 6.05
-  incidence row alone: aungier2000 ahead 1.050, kovar14 ahead 0.396, stanitz ahead 0.008, aungier2000 between 0.723, kovar14 between 0.019, stanitz between 0.000
-  total with another incidence relation or inlet state: aungier2000 ahead 6.05, kovar14 ahead 5.36, stanitz ahead 4.97, aungier2000 between 5.91, kovar14 between 5.17, stanitz between 5.15
-  apart: choking coefficient (5-32) 138 at X 2.23, 460.31 times the sum of the others; W1s/Wth 1.256; Deq 1.534; leakage work 0.00556 against I_par 0.01720
+  explicit set, points: normal shock 0.07, incidence 0.96, entrance diffusion 0.00, skin friction 3.15, blade loading 0.76, hub to shroud 1.36, distortion 0.09, wake mixing 0.12, clearance 0.53, supercritical Mach 0.79; total 7.83 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.958, kovar14 0.025, stanitz 0.000; total with it aungier2000 7.83, kovar14 6.84, stanitz 6.81
+  ahead: incidence row alone aungier2000 1.392, kovar14 0.523, stanitz 0.011; total with it aungier2000 8.03, kovar14 7.11, stanitz 6.59
+  geometric throat: capacity over need 0.89823, chokes
+  sizing    throat: capacity over need 0.87721, chokes
+  generated throat: capacity over need 0.89025, chokes
+  Deq 1.562; leakage work 0.00556 against I_par 0.01720
 
 M1_C: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.14, vaneless wall friction 7.23; stage eta_p 0.8319
-  explicit set, points: normal shock 0.03, incidence 1.08, entrance diffusion 0.00, skin friction 2.38, blade loading 0.59, hub to shroud 1.00, distortion 0.07, wake mixing 0.09, clearance 0.39, supercritical Mach 0.45; total 6.09
-  incidence row alone: aungier2000 ahead 1.083, kovar14 ahead 0.430, stanitz ahead 0.012, aungier2000 between 0.723, kovar14 between 0.019, stanitz between 0.000
-  total with another incidence relation or inlet state: aungier2000 ahead 6.09, kovar14 ahead 5.40, stanitz ahead 4.98, aungier2000 between 5.93, kovar14 between 5.19, stanitz between 5.17
-  apart: choking coefficient (5-32) 76.6 at X 2.05, 254.35 times the sum of the others; W1s/Wth 1.258; Deq 1.535; leakage work 0.00553 against I_par 0.01720
+  explicit set, points: normal shock 0.07, incidence 0.96, entrance diffusion 0.00, skin friction 3.15, blade loading 0.76, hub to shroud 1.37, distortion 0.09, wake mixing 0.12, clearance 0.53, supercritical Mach 0.80; total 7.85 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.957, kovar14 0.025, stanitz 0.000; total with it aungier2000 7.85, kovar14 6.86, stanitz 6.84
+  ahead: incidence row alone aungier2000 1.435, kovar14 0.569, stanitz 0.016; total with it aungier2000 8.08, kovar14 7.16, stanitz 6.59
+  geometric throat: capacity over need 0.90354, chokes
+  sizing    throat: capacity over need 0.88156, chokes
+  generated throat: capacity over need 0.89509, chokes
+  Deq 1.564; leakage work 0.00553 against I_par 0.01720
 
 M1_A_D6: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.04, vaneless wall friction 7.59; stage eta_p 0.8293
-  explicit set, points: normal shock 0.02, incidence 0.22, entrance diffusion 0.00, skin friction 2.41, blade loading 0.55, hub to shroud 0.85, distortion 0.07, wake mixing 0.02, clearance 0.42, supercritical Mach 0.40; total 4.97
-  incidence row alone: aungier2000 ahead 0.223, kovar14 ahead 0.029, stanitz ahead 0.006, aungier2000 between 0.309, kovar14 between 0.105, stanitz between 0.023
-  total with another incidence relation or inlet state: aungier2000 ahead 4.97, kovar14 ahead 4.77, stanitz ahead 4.77, aungier2000 between 5.14, kovar14 between 4.92, stanitz between 4.84
-  apart: choking coefficient (5-32) 56.1 at X 1.96, 223.86 times the sum of the others; W1s/Wth 1.233; Deq 1.518; leakage work 0.00588 against I_par 0.01720
+  explicit set, points: normal shock 0.04, incidence 0.41, entrance diffusion 0.00, skin friction 3.19, blade loading 0.72, hub to shroud 1.16, distortion 0.09, wake mixing 0.03, clearance 0.57, supercritical Mach 0.63; total 6.85 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.411, kovar14 0.140, stanitz 0.030; total with it aungier2000 6.85, kovar14 6.57, stanitz 6.45
+  ahead: incidence row alone aungier2000 0.297, kovar14 0.038, stanitz 0.008; total with it aungier2000 6.63, kovar14 6.36, stanitz 6.36
+  geometric throat: capacity over need 0.90966, chokes
+  sizing    throat: capacity over need 0.90356, chokes
+  generated throat: capacity over need 0.90860, chokes
+  Deq 1.533; leakage work 0.00588 against I_par 0.01720
 
 M1_B_D6: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.04, vaneless wall friction 7.59; stage eta_p 0.8293
-  explicit set, points: normal shock 0.02, incidence 0.26, entrance diffusion 0.00, skin friction 2.31, blade loading 0.56, hub to shroud 0.85, distortion 0.07, wake mixing 0.02, clearance 0.43, supercritical Mach 0.41; total 4.94
-  incidence row alone: aungier2000 ahead 0.262, kovar14 ahead 0.090, stanitz ahead 0.004, aungier2000 between 0.195, kovar14 between 0.015, stanitz between 0.000
-  total with another incidence relation or inlet state: aungier2000 ahead 4.94, kovar14 ahead 4.76, stanitz ahead 4.69, aungier2000 between 4.94, kovar14 between 4.75, stanitz between 4.74
-  apart: choking coefficient (5-32) 8.81 at X 1.51, 35.30 times the sum of the others; W1s/Wth 1.233; Deq 1.522; leakage work 0.00590 against I_par 0.01720
+  explicit set, points: normal shock 0.04, incidence 0.26, entrance diffusion 0.00, skin friction 3.07, blade loading 0.73, hub to shroud 1.15, distortion 0.09, wake mixing 0.03, clearance 0.58, supercritical Mach 0.64; total 6.59 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.259, kovar14 0.020, stanitz 0.000; total with it aungier2000 6.59, kovar14 6.34, stanitz 6.32
+  ahead: incidence row alone aungier2000 0.349, kovar14 0.119, stanitz 0.005; total with it aungier2000 6.59, kovar14 6.35, stanitz 6.26
+  geometric throat: capacity over need 0.95770, chokes
+  sizing    throat: capacity over need 0.94904, chokes
+  generated throat: capacity over need 0.95588, chokes
+  Deq 1.536; leakage work 0.00590 against I_par 0.01720
 
 M1_C_D6: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.04, vaneless wall friction 7.59; stage eta_p 0.8293
-  explicit set, points: normal shock 0.02, incidence 0.27, entrance diffusion 0.00, skin friction 2.31, blade loading 0.56, hub to shroud 0.85, distortion 0.07, wake mixing 0.02, clearance 0.43, supercritical Mach 0.42; total 4.95
-  incidence row alone: aungier2000 ahead 0.269, kovar14 ahead 0.097, stanitz ahead 0.005, aungier2000 between 0.195, kovar14 between 0.015, stanitz between 0.000
-  total with another incidence relation or inlet state: aungier2000 ahead 4.95, kovar14 ahead 4.77, stanitz ahead 4.69, aungier2000 between 4.95, kovar14 between 4.76, stanitz between 4.75
-  apart: choking coefficient (5-32) 5.56 at X 1.41, 22.26 times the sum of the others; W1s/Wth 1.233; Deq 1.522; leakage work 0.00589 against I_par 0.01720
+  explicit set, points: normal shock 0.04, incidence 0.26, entrance diffusion 0.00, skin friction 3.06, blade loading 0.73, hub to shroud 1.16, distortion 0.09, wake mixing 0.03, clearance 0.57, supercritical Mach 0.65; total 6.60 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.259, kovar14 0.020, stanitz 0.000; total with it aungier2000 6.60, kovar14 6.34, stanitz 6.33
+  ahead: incidence row alone aungier2000 0.358, kovar14 0.129, stanitz 0.007; total with it aungier2000 6.60, kovar14 6.36, stanitz 6.26
+  geometric throat: capacity over need 0.96055, chokes
+  sizing    throat: capacity over need 0.95174, chokes
+  generated throat: capacity over need 0.95868, chokes
+  Deq 1.537; leakage work 0.00589 against I_par 0.01720
 
 P_54p2304_0: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.53, tip transition: mixedout 0.14, vaneless wall friction 6.45; stage eta_p 0.8421
-  explicit set, points: normal shock 0.01, incidence 0.72, entrance diffusion 0.00, skin friction 2.34, blade loading 0.70, hub to shroud 0.95, distortion 0.08, wake mixing 0.09, clearance 0.45, supercritical Mach 0.33; total 5.66
-  incidence row alone: aungier2000 ahead 0.721, kovar14 ahead 0.205, stanitz ahead 0.002, aungier2000 between 0.615, kovar14 between 0.042, stanitz between 0.010
-  total with another incidence relation or inlet state: aungier2000 ahead 5.66, kovar14 ahead 5.12, stanitz ahead 5.10, aungier2000 between 5.71, kovar14 between 5.12, stanitz between 5.10
-  apart: choking coefficient (5-32) 54.9 at X 1.96, 208.43 times the sum of the others; W1s/Wth 1.153; Deq 1.539; leakage work 0.00573 against I_par 0.01582
+  explicit set, points: normal shock 0.03, incidence 0.79, entrance diffusion 0.00, skin friction 2.98, blade loading 0.88, hub to shroud 1.27, distortion 0.10, wake mixing 0.11, clearance 0.60, supercritical Mach 0.63; total 7.39 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.792, kovar14 0.055, stanitz 0.013; total with it aungier2000 7.39, kovar14 6.61, stanitz 6.59
+  ahead: incidence row alone aungier2000 0.929, kovar14 0.264, stanitz 0.002; total with it aungier2000 7.31, kovar14 6.61, stanitz 6.59
+  geometric throat: capacity over need 0.91043, chokes
+  sizing    throat: capacity over need 0.90390, chokes
+  generated throat: capacity over need 0.90715, chokes
+  Deq 1.576; leakage work 0.00573 against I_par 0.01582
 
 P_62_6: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.52, tip transition: mixedout 0.14, vaneless wall friction 6.45; stage eta_p 0.8422
-  explicit set, points: normal shock 0.02, incidence 1.28, entrance diffusion 0.00, skin friction 2.39, blade loading 0.69, hub to shroud 1.23, distortion 0.07, wake mixing 0.09, clearance 0.37, supercritical Mach 0.34; total 6.47
-  incidence row alone: aungier2000 ahead 1.279, kovar14 ahead 0.725, stanitz ahead 0.079, aungier2000 between 0.700, kovar14 between 0.118, stanitz between 0.063
-  total with another incidence relation or inlet state: aungier2000 ahead 6.47, kovar14 ahead 5.90, stanitz ahead 5.31, aungier2000 between 5.97, kovar14 between 5.36, stanitz between 5.31
-  apart: choking coefficient (5-32) 1.82 at X 1.20, 6.25 times the sum of the others; W1s/Wth 1.200; Deq 1.546; leakage work 0.00510 against I_par 0.01582
+  explicit set, points: normal shock 0.03, incidence 0.89, entrance diffusion 0.00, skin friction 3.01, blade loading 0.86, hub to shroud 1.59, distortion 0.09, wake mixing 0.11, clearance 0.47, supercritical Mach 0.53; total 7.60 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.888, kovar14 0.149, stanitz 0.080; total with it aungier2000 7.60, kovar14 6.82, stanitz 6.75
+  ahead: incidence row alone aungier2000 1.623, kovar14 0.919, stanitz 0.100; total with it aungier2000 8.25, kovar14 7.51, stanitz 6.75
+  geometric throat: capacity over need 1.00519, Wth 305.63 m/s, W1s/Wth 1.3115, entrance diffusion 0.000, choking loss 12.731 points at X 0.948
+  sizing    throat: capacity over need 0.98021, chokes
+  generated throat: capacity over need 0.99813, chokes
+  Deq 1.566; leakage work 0.00510 against I_par 0.01582
+
+P_62_8: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.52, tip transition: mixedout 0.16, vaneless wall friction 6.40; stage eta_p 0.8424
+  explicit set, points: normal shock 0.03, incidence 1.13, entrance diffusion 0.00, skin friction 2.93, blade loading 0.76, hub to shroud 1.62, distortion 0.09, wake mixing 0.13, clearance 0.45, supercritical Mach 0.42; total 7.55 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.127, kovar14 0.347, stanitz 0.205; total with it aungier2000 7.55, kovar14 6.73, stanitz 6.58
+  ahead: incidence row alone aungier2000 2.068, kovar14 1.323, stanitz 0.220; total with it aungier2000 8.31, kovar14 7.53, stanitz 6.37
+  geometric throat: capacity over need 1.02656, Wth 279.22 m/s, W1s/Wth 1.4377, entrance diffusion 0.000, choking loss 2.445 points at X 0.734
+  sizing    throat: capacity over need 0.98969, chokes
+  generated throat: capacity over need 1.01317, Wth 293.17 m/s, W1s/Wth 1.3692, entrance diffusion 0.000, choking loss 6.912 points at X 0.868
+  Deq 1.536; leakage work 0.00508 against I_par 0.01582
 
 P_64_8: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.52, tip transition: mixedout 0.14, vaneless wall friction 6.45; stage eta_p 0.8422
-  explicit set, points: normal shock 0.02, incidence 1.59, entrance diffusion 0.00, skin friction 2.20, blade loading 0.70, hub to shroud 1.33, distortion 0.07, wake mixing 0.09, clearance 0.35, supercritical Mach 0.35; total 6.70
-  incidence row alone: aungier2000 ahead 1.585, kovar14 ahead 1.026, stanitz ahead 0.139, aungier2000 between 0.860, kovar14 between 0.278, stanitz between 0.138
-  total with another incidence relation or inlet state: aungier2000 ahead 6.70, kovar14 ahead 6.12, stanitz ahead 5.19, aungier2000 between 6.10, kovar14 between 5.50, stanitz between 5.35
-  apart: choking coefficient (5-32) 0.251 at X 0.89, 0.85 times the sum of the others; W1s/Wth 1.344; Deq 1.552; leakage work 0.00493 against I_par 0.01582
+  explicit set, points: normal shock 0.04, incidence 1.08, entrance diffusion 0.00, skin friction 2.82, blade loading 0.87, hub to shroud 1.71, distortion 0.09, wake mixing 0.11, clearance 0.44, supercritical Mach 0.54; total 7.70 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.084, kovar14 0.351, stanitz 0.174; total with it aungier2000 7.70, kovar14 6.96, stanitz 6.96
+  ahead: incidence row alone aungier2000 2.001, kovar14 1.294, stanitz 0.174; total with it aungier2000 8.46, kovar14 7.71, stanitz 6.60
+  geometric throat: capacity over need 1.04597, Wth 264.97 m/s, W1s/Wth 1.5323, entrance diffusion 0.000, choking loss 0.643 points at X 0.540
+  sizing    throat: capacity over need 1.01026, Wth 297.49 m/s, W1s/Wth 1.3648, entrance diffusion 0.000, choking loss 8.676 points at X 0.897
+  generated throat: capacity over need 1.03666, Wth 271.43 m/s, W1s/Wth 1.4958, entrance diffusion 0.000, choking loss 1.158 points at X 0.633
+  Deq 1.570; leakage work 0.00493 against I_par 0.01582
 
 P_62_10: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.53, tip transition: mixedout 0.16, vaneless wall friction 6.40; stage eta_p 0.8424
-  explicit set, points: normal shock 0.02, incidence 1.84, entrance diffusion 0.00, skin friction 2.21, blade loading 0.62, hub to shroud 1.24, distortion 0.07, wake mixing 0.10, clearance 0.36, supercritical Mach 0.26; total 6.72
-  incidence row alone: aungier2000 ahead 1.841, kovar14 ahead 1.301, stanitz ahead 0.306, aungier2000 between 1.037, kovar14 between 0.472, stanitz between 0.305
-  total with another incidence relation or inlet state: aungier2000 ahead 6.72, kovar14 ahead 6.16, stanitz ahead 5.13, aungier2000 between 6.06, kovar14 between 5.47, stanitz between 5.30
-  apart: choking coefficient (5-32) 0.192 at X 0.86, 0.64 times the sum of the others; W1s/Wth 1.344; Deq 1.517; leakage work 0.00510 against I_par 0.01582
+  explicit set, points: normal shock 0.03, incidence 1.32, entrance diffusion 0.00, skin friction 2.86, blade loading 0.77, hub to shroud 1.61, distortion 0.09, wake mixing 0.13, clearance 0.46, supercritical Mach 0.42; total 7.68 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.315, kovar14 0.598, stanitz 0.386; total with it aungier2000 7.68, kovar14 6.93, stanitz 6.75
+  ahead: incidence row alone aungier2000 2.338, kovar14 1.650, stanitz 0.388; total with it aungier2000 8.54, kovar14 7.82, stanitz 6.49
+  geometric throat: capacity over need 1.05972, Wth 256.37 m/s, W1s/Wth 1.5620, entrance diffusion 0.000, choking loss 0.346 points at X 0.403
+  sizing    throat: capacity over need 1.01419, Wth 291.94 m/s, W1s/Wth 1.3717, entrance diffusion 0.000, choking loss 6.377 points at X 0.858
+  generated throat: capacity over need 1.04108, Wth 267.97 m/s, W1s/Wth 1.4944, entrance diffusion 0.000, choking loss 0.859 points at X 0.589
+  Deq 1.537; leakage work 0.00510 against I_par 0.01582
 
 P_64_14: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.53, tip transition: mixedout 0.16, vaneless wall friction 6.40; stage eta_p 0.8424
-  explicit set, points: normal shock 0.02, incidence 2.49, entrance diffusion 0.00, skin friction 2.18, blade loading 0.63, hub to shroud 1.34, distortion 0.07, wake mixing 0.10, clearance 0.34, supercritical Mach 0.29; total 7.47
-  incidence row alone: aungier2000 ahead 2.493, kovar14 ahead 1.987, stanitz ahead 0.627, aungier2000 between 1.556, kovar14 between 1.033, stanitz between 0.681
-  total with another incidence relation or inlet state: aungier2000 ahead 7.47, kovar14 ahead 6.94, stanitz ahead 5.53, aungier2000 between 6.64, kovar14 between 6.09, stanitz between 5.73
-  apart: choking coefficient (5-32) 0.0101 at X 0.38, 0.03 times the sum of the others; W1s/Wth 1.557; Deq 1.526; leakage work 0.00494 against I_par 0.01582
+  explicit set, points: normal shock 0.04, incidence 1.97, entrance diffusion 0.00, skin friction 2.79, blade loading 0.78, hub to shroud 1.72, distortion 0.09, wake mixing 0.13, clearance 0.43, supercritical Mach 0.44; total 8.38 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.966, kovar14 1.305, stanitz 0.862; total with it aungier2000 8.38, kovar14 7.75, stanitz 7.75
+  ahead: incidence row alone aungier2000 3.155, kovar14 2.512, stanitz 0.792; total with it aungier2000 9.45, kovar14 8.77, stanitz 7.26
+  geometric throat: capacity over need 1.13581, Wth 224.12 m/s, W1s/Wth 1.8061, entrance diffusion 0.000, choking loss 0.000 points at X -0.358
+  sizing    throat: capacity over need 1.06279, Wth 255.20 m/s, W1s/Wth 1.5862, entrance diffusion 0.000, choking loss 0.313 points at X 0.372
+  generated throat: capacity over need 1.10418, Wth 235.86 m/s, W1s/Wth 1.7163, entrance diffusion 0.000, choking loss 0.000 points at X -0.042
+  Deq 1.543; leakage work 0.00494 against I_par 0.01582

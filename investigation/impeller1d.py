@@ -182,6 +182,65 @@ class Impeller:
         return (optimize.brentq(F, 1e-6, 1) if branch == 'sub' else optimize.brentq(F, 1, 6)), q
 
 
+# =================================================================== throat, independent of impellerThroat.m
+class Throat:
+    """[D] The throat of the generated blade, written from the definitions and not translated: smallest spacing of adjacent
+    blades, CR p. 355-356. Surfaces are the camber surface +- t/2 along its normal (A section 7.5); the distance is minimised on
+    splines instead of polylines. The leading-edge area is integrated by Gauss points instead of strips."""
+
+    def __init__(self, p, zmax=0.6):
+        from scipy.interpolate import CubicSpline
+        self.p, th = p, p.d['throat']
+        nl = int(th['Nlayers']); F = np.linspace(0, 1, nl); B = p.XS - p.XH; B = B/np.linalg.norm(B, axis=1)[:, None]
+        dz = 2*math.pi/p.Z; Rz = np.array([[math.cos(dz), -math.sin(dz), 0], [math.sin(dz), math.cos(dz), 0], [0, 0, 1]])
+        z = p.zeta; P, Q, e, w = [], [], [], []
+        for f in F:
+            X = (1 - f)*p.XH + f*p.XS; S = np.gradient(X, z, axis=0, edge_order=2)
+            T = np.cross(S, B); T = T/np.linalg.norm(T, axis=1)[:, None]; t = ((1 - f)*p.tH + f*p.tS)[:, None]
+            a, b, tan = CubicSpline(z, X + t/2*T), CubicSpline(z, X - t/2*T), CubicSpline(z, S)
+            le = lambda u: (1 - u)*a(0.) + u*b(0.)                                     # the blunt leading edge
+            best = None; u = np.linspace(0, zmax, 241); v = np.linspace(0, 1, 41)
+            curves = {'a': (a, zmax, u), 'b': (b, zmax, u), 'le': (le, 1.0, v)}
+            for i, (c0, m0, g0) in curves.items():
+                for j, (c1, m1, g1) in curves.items():
+                    A0 = np.array([c0(x) for x in g0]); A1 = np.array([c1(x) for x in g1])@Rz.T
+                    D = np.linalg.norm(A0[:, None] - A1[None], axis=2); k = np.unravel_index(D.argmin(), D.shape)
+                    r = optimize.minimize(lambda q: float(np.sum((c0(q[0]) - Rz@c1(q[1]))**2)), [g0[k[0]], g1[k[1]]], bounds=[(0, m0), (0, m1)], method='L-BFGS-B', options=dict(ftol=1e-18, gtol=1e-14))
+                    q = r.x if r.fun <= D[k]**2 else np.array([g0[k[0]], g1[k[1]]]); d = math.sqrt(float(np.sum((c0(q[0]) - Rz@c1(q[1]))**2)))
+                    if best is None or d < best[0] - 1e-12:
+                        best = (d, c0(q[0]), Rz@c1(q[1]), 0. if i == 'le' else q[0], 0. if j == 'le' else q[1])
+            t0, t1 = tan(best[3]), Rz@tan(best[4]); n = t0/np.linalg.norm(t0) + t1/np.linalg.norm(t1)
+            w.append(best[0]); P.append(best[1]); Q.append(best[2]); e.append(n/np.linalg.norm(n))
+        P, Q, e = map(np.array, (P, Q, e)); self.width = np.array(w)
+        V = 0.5*np.cross(Q[1:] - P[:-1], P[1:] - Q[:-1]); m = e[1:] + e[:-1]; m = m/np.linalg.norm(m, axis=1)[:, None]
+        strip = np.abs(np.sum(V*m, axis=1)); C = 0.25*(P[1:] + Q[1:] + P[:-1] + Q[:-1])
+        self.A = p.Z*strip.sum(); self.r = math.sqrt(np.sum(strip*(C[:, 0]**2 + C[:, 1]**2))/strip.sum())
+        self.rs, self.as_ = map(float, p.sonic(self.r)); self.Astar = p.m/(self.rs*self.as_)
+
+    def edgeArea(self, law='generated', metal=True):
+        """[P] CR (11.29), p. 355: the leading-edge area normal to the blade, 2 pi r cos(beta) - Z t over the span. A writes it A1 sin(beta1)."""
+        p = self.p; x, w = np.polynomial.legendre.leggauss(60); r = 0.5*(p.rs - p.rh)*x + 0.5*(p.rs + p.rh); f = p.span(r)
+        b = np.array([float(p.beta_le(q)) for q in r]) if law == 'generated' else p.beta_req(r)
+        t = p.tH[0] + f*(p.tS[0] - p.tH[0])
+        return float(0.5*(p.rs - p.rh)*np.sum(w*np.maximum(2*math.pi*r*np.cos(b) - (p.Z*t if metal else 0), 0)))
+
+    def capacity(self, area='generated'):
+        """Capacity over need and the throat velocity for one area definition.
+        'geometric' A_th                     CR (11.30) to (11.34), no blockage
+        'sizing'    Cr A_th, A (5-31), (1995b) eq (20): leading-edge area with the requested, linear blade angle
+        'generated' the same with the angle of the generated surface
+        'open'      the same without subtracting blade metal from A1: a sensitivity case
+        Wth: subsonic root of mass and rothalpy at the mass-averaged throat radius, A p. 82. NaN: the area chokes."""
+        p = self.p
+        x = float('nan') if area == 'geometric' else self.edgeArea('sizing' if area == 'sizing' else 'generated', area != 'open')/self.A
+        Cr = 1.0 if area == 'geometric' else max(min(math.sqrt(x), 1 - (x - 1)**2), 0)
+        q = self.Astar/(Cr*self.A); W = float('nan')
+        if q < 1:
+            u = p.om*self.r; T = lambda W: (p.Irot + 0.5*u*u - 0.5*W*W)/p.cp
+            W = optimize.brentq(lambda W: p.P01/(p.R*p.T01)*(T(W)/p.T01)**(1/(p.g - 1))*W*Cr*self.A/p.m - 1, 1e-3*self.as_, self.as_)
+        return dict(x=x, Cr=Cr, ratio=1/q, Wth=W, a_star=self.as_, stall=float(p.flow(p.rs)['W'])/W)
+
+
 # =================================================================== passage sections along the blade
 class Passage:
     """[D] Sections at constant zeta: the straight blade line from hub to shroud, swept around the axis.
@@ -249,15 +308,20 @@ def viscosity(T):
     return 1.716e-5*((273.15 + 110.4)/(T + 110.4))*(T/273.15)**1.5
 
 
-def lossBudget(p, incidence='aungier2000', ahead=True):
+def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing='aungier2000'):
     """[P] Aungier (2000) section 5.3, p. 79-85, evaluated on the velocity triangles of a FINISHED design. Not a performance
-    prediction: tip state, blockage and flow are those of the design, nothing is iterated. The choking loss (5-32) is left
-    out and returned apart, because at the JetCat duty the throat is beyond choke and the relation then has no meaning.
-    ahead=True takes the inlet velocities ahead of the leading edge (upstream()), so that the metal is counted once, by the
-    second term of (5-27); ahead=False takes the package's velocities between the leading edges.
+    prediction: tip state, blockage and flow are those of the design, nothing is iterated. The choking loss (5-32) is left out
+    of the total and returned apart: it grows with the seventh power and has no meaning once the throat chokes.
+    ahead=False (A's definition, docs/15 section 2): velocities between the leading edges, as the package sizes the inlet.
+    ahead=True: velocities ahead of the leading edge, upstream(); a sensitivity case.
+    area: throat area used for Wth and the choking argument, 'geometric', 'sizing' or 'generated' (class Throat).
+    mixing: 'aungier2000' (5-37) to (5-39), meridional component only; 'aungier1995' eq (26), whole relative velocity.
     Coefficients refer to p01' - p1 at the inlet mean radius. Read from a scanned text layer: check signs and constants on the page.
     Returns coefficients and, for each, ds/R of the sum split in proportion."""
     d, o, th, c = p.d, p.d['outer'], p.d['throat'], p.d['coeff']
+    if '_throat' not in p.__dict__:
+        p._throat = Throat(p)
+    T = p._throat.capacity(area)                                            # W1s and W1 below follow the chosen inlet state
     p = p.upstream() if ahead else p
     W1, W2, Cm2, lam, Z = float(p.flow(p.rm)['W']), o['W2'], o['Cm2'], o['lambda'], p.Z
     IB, LB = c['I_B'], o['LB']
@@ -277,12 +341,12 @@ def lossBudget(p, incidence='aungier2000', ahead=True):
     elif incidence == 'stanitz':
         f = [float(p.stanitz(p.rrms, float(p.beta_le(p.rrms)), 'tangential' if ahead else 'none')/(p.flow(p.rrms)['W']**2/2))]*3
     w['incidence'] = p.weigh(*f)
-    Wth = th['Wth'] if isinstance(th['Wth'], (int, float)) and th['Wth'] == th['Wth'] else th['a_star']   # choked: sonic
+    Wth = T['Wth'] if T['Wth'] == T['Wth'] else T['a_star']                  # choked: sonic
     w['entrance diffusion'] = max(0.8*(1 - Wth/W1)**2 - w['incidence'], 0)  # (5-28)
     # friction (5-33) with the pipe correlation (5-2), smooth wall
     h = b1; o_ = th['A_th']/Z/h; dth = 4*th['A_th']/Z/(2*(o_ + h))
     w2 = 2*math.pi*p.r2*math.cos(o['beta2'])/Z - d['geom']['tB2']; dt = 2*w2*b2/(w2 + b2)
-    dH = 0.5*(dth + dt); Wb = max(math.sqrt((W1**2 + W2**2)/2), (Wth + W2)/2)
+    dH = 0.5*(dth + dt); Wb = math.sqrt(max(W1**2, Wth**2)/2 + W2**2/2)   # (5-33); squares as printed in Aungier (1995b) eq (22)
     Tm = 0.5*(p.T1 + o['T2']); rho = 0.5*(p.rho1 + o['rho2']); Re = rho*Wb*dH/viscosity(Tm)
     x = optimize.brentq(lambda x: x + 2*math.log10(2.51*x/Re), 1, 60); cf = 1/x**2/4
     w['skin friction'] = 4*cf*(Wb/W1)**2*LB/dH
@@ -295,7 +359,8 @@ def lossBudget(p, incidence='aungier2000', ahead=True):
     Wmax = (W1 + W2 + dW)/2; Deq = Wmax/W2                                  # (4-41), p. 66
     Wsep = W2 if Deq <= 2 else W2*Deq/2; Wu2 = p.U2 - o['Cu2']
     mix = Cm2*o['A2']/(2*math.pi*p.r2*b2)
-    w['wake mixing'] = ((math.sqrt(max(Wsep**2 - Wu2**2, 0)) - mix)/W1)**2   # (5-37) to (5-39)
+    w['wake mixing'] = (((math.sqrt(max(Wsep**2 - Wu2**2, 0)) - mix)/W1)**2 if mixing == 'aungier2000'   # (5-37) to (5-39)
+                        else ((Wsep - math.hypot(mix, Wu2))/W1)**2)         # Aungier (1995b) eq (26), p. 363
     s = d['duty']['clearance']; dp = p.m*(p.r2*o['Cu2'] - p.rm*p.Cu1)/(Z*(p.rm + p.r2)/2*(b1 + b2)/2*LB)   # (4-18)
     Ucl = 0.816*math.sqrt(2*dp/o['rho2']); mcl = o['rho2']*Z*s*LB*Ucl        # (4-17), (4-19)
     w['clearance'] = 2*mcl*dp/(p.m*p.rho1*W1**2)                            # (5-40)
@@ -304,8 +369,10 @@ def lossBudget(p, incidence='aungier2000', ahead=True):
     M1 = W1/p.a1; Mcr = M1*a_/Wmax
     w['supercritical Mach'] = 0.4*((M1 - Mcr)*Wmax/W1)**2 if M1 > Mcr else 0.0   # (5-41), (5-42)
     p01r = p.p1*(T01r/p.T1)**p.k; T02r = T01r + (U2**2 - U1**2)/(2*p.cp); p02i = p01r*(T02r/T01r)**p.k
-    fc = p02i*T01r/(p01r*T02r)                                              # (5-25)
+    fc = p02i/p01r                                                          # (5-25): (rho02' T02')/(rho01' T01') = p02'/p01' for a perfect gas
     tot = sum(w.values()); ds = -math.log(1 - fc*(p01r - p.p1)*tot/p02i)     # (5-24)
-    X = 11 - 10*th['CrRatio']; chi = 0.5*(0.05*X + X**7) if X > 0 else 0.0   # (5-32)
+    X = 11 - 10*T['ratio']; chi = 0.5*(0.05*X + X**7) if X > 0 else 0.0   # (5-32)
     return dict(w=w, ds={a: ds*b/tot for a, b in w.items()}, total=ds, choking=chi, X=X, Deq=Deq, dW=dW, cf=cf, Re=Re, dH=dH, Wmax=Wmax, Mcr=Mcr,
-                IL=mcl*Ucl/(2*U2*p.m), W1sWth=float(p.flow(p.rs)['W'])/Wth, Wth=Wth, fc=fc, L=L)
+                IL=mcl*Ucl/(2*U2*p.m), W1sWth=float(p.flow(p.rs)['W'])/Wth, Wth=Wth, fc=fc, L=L, choked=T['Wth'] != T['Wth'],
+                dsChoking=-math.log(max(1 - fc*(p01r - p.p1)*(tot + chi)/p02i, 1e-300)) - ds, W1=W1, W2=W2, Cm2=Cm2, mix=mix, Wu2=Wu2, Wsep=Wsep, LB=LB,
+                T01r=T01r, T02r=T02r, p01r=p01r, p02i=p02i, state=p)
