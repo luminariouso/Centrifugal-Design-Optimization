@@ -14,7 +14,10 @@ function out = bladeGenEvidence(outDir, varargin)
 %     X = (1-f) X_h + f X_s (Aungier 2000, eq 7-42): distance, leading-edge
 %     metal angle, thickness;
 %   4 writes the blade cut at r2 as extra files (bladeTrailingEdge.m) and
-%     checks that both flanks end there;
+%     checks
+%     that both flanks end there, once at constant span fraction (the reference
+%     file, impeller_te_r2_*) and once on surfaces of revolution (impeller_te_r2_rev_*):
+%     position of the corners, metal, blockage, throat over the number of spans;
 %   5 runs testBladeGenExport;
 %   6 with 'FromBladeGen' (meanline file) and 'Profile' (profiles for
 %     TurboGrid): checks what BladeGen has exported (checkBladeGenReturn.m).
@@ -72,6 +75,19 @@ for k = 1:3, say('  %-16s metal per blade %.4f mm, blocked %.2f %%, open area %.
 say('  uncut blade: largest radius %.4f mm (%+.3f %%), blade speed there %.1f against %.1f m/s, squared %+.2f %%\n', 1e3*max(te.rCorner(:)), 100*(max(te.rCorner(:))/te.r2 - 1), d.duty.omega*max(te.rCorner(:)), U2, 100*((max(te.rCorner(:))/te.r2)^2 - 1));
 say('  metal angle at r2: camber %.3f deg, flanks of the cut blade %.3f and %.3f deg, mean %.3f deg\n\n', u.beta2/deg, te.betaFlank(1,1)/deg, te.betaFlank(2,1)/deg, mean(te.betaFlank(:,1))/deg);
 out.exit = struct('metal', q, 'area', A, 'Cm2', Cm, 'work', I);
+% where the two corners of each section are, for both ways to run the sections
+fr = exportBladeGen(g, Z, 'Dir', outDir, 'Name', 'impeller', 'Nlayers', 15, 'TrailingEdge', 'constantRadius', 'Sections', 'revolution', 'Verbose', false);
+fr = {files{~cellfun(@isempty, regexp(files, '_te_r2_profile'))}, fr{~cellfun(@isempty, regexp(fr, '_te_r2_rev_profile'))}};  nm = {'SPAN FRACTION (reference file)', 'REVOLUTION'};
+for k = 1:2
+    q = profileAgainstBlade(readProfileCurve(fr{k}), g, Z, 'Edge', 'constantRadius');  out.station(k) = q;
+    say('CORNERS OF THE CUT EDGE, sections of %s: radius within %.1e mm, axial gap up to %.5f mm (section %d), metal %.5f to %.5f mm, blocked %.4f %%\n', nm{k}, 1e3*max(max(abs(q.r - q.r2))), 1e3*max(q.pairZ), find(q.pairZ == max(q.pairZ), 1), 1e3*min(q.metal), 1e3*max(q.metal), q.blockage);
+    say('  edge from hub to shroud %.5f and %.5f mm (design %.5f); hub section up to %.4f mm, shroud section up to %.4f mm away from the contour; throat on %d spans %.3f mm2 (blade %.3f)\n', 1e3*q.width, 1e3*q.widthRef, 1e3*q.wall, q.spans, 1e6*q.A, 1e6*q.Aref);
+    [C, a] = deal(checkBladeGenReturn('', g, Z, 'Layers', 15, 'Profile', fr{k}, 'Edge', 'constantRadius'), '');  j = [C.item.part] == 's' & ~strcmp({C.item.status}, 'pass');
+    for i = find(j), a = [a, sprintf('%s (%s); ', C.item(i).name, C.item(i).status)]; end %#ok<AGROW>
+    say('  not passed: %s\n', a);
+end
+NL = [5 15 21 41 81 161];  a = zeros(size(NL));  for k = 1:numel(NL), b = bladeSurface(g, 'Nlayers', NL(k));  t = throatGeometry(b.pres_xyz, b.suct_xyz, Z, 'Zeta', g.zeta(:));  a(k) = t.A; end
+say('THROAT AREA of one and the same blade over the number of spans: %s\n\n', strjoin(arrayfun(@(n, v) sprintf('%d: %.3f mm2 (%+.4f %%)', n, 1e6*v, 100*(v/a(end)-1)), NL, a, 'UniformOutput', false), ', '));
 if ~isempty(o.FromBladeGen) || ~isempty(o.Profile)
     [~, nm] = fileparts([o.FromBladeGen o.Profile]);  if ~isempty(o.FromBladeGen), [~, nm] = fileparts(o.FromBladeGen); end
     rep = newName(outDir, ['return_' nm]);

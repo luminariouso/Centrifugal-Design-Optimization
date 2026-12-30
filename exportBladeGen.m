@@ -87,7 +87,18 @@ function [files, E] = exportBladeGen(geo, ZI, varargin)
 %         <name>_te_r2_surfaces.csv    the same points
 %         <name>_te_r2_extended.rtzt   camber continued beyond r2, for a cut
 %                        at r2 in BladeGen. NOT a blade: it is too long
-%    The ordinary .rtzt file stays the same. docs/16, section 6.
+%    The ordinary .rtzt file stays the same. docs/16, section 5.
+%    'Sections' chooses along which lines the final flanks are written, on the
+%    same surface (bladeTrailingEdge.m):
+%      'spanFraction'  (default) the files above, unchanged
+%      'revolution'    each profile on a surface of revolution. Both edge points
+%                      share r and z, hub and shroud profile lie on the
+%                      contours, all profiles have the same number of points.
+%                      Files <name>_te_r2_rev_profile.curve, _surfaces.csv, 12
+%                      decimals
+%    AXES  profile files have the shaft along z. The older <name>_hub.curve and
+%    <name>_shroud.curve have it along x and run only from edge to edge: do not
+%    load them together with a profile file.
 %
 % Inputs
 %   geo   struct returned by impellerGeometry.m (uses zeta, hub_r, hub_z,
@@ -106,6 +117,7 @@ function [files, E] = exportBladeGen(geo, ZI, varargin)
 %   'PitchFrac'  splitter pitch fraction, used only if Splitters=1 (0.5)
 %   'TurboGrid'  also write hub.curve/shroud.curve for TurboGrid (default true)
 %   'TrailingEdge' 'normal' or 'constantRadius', note 5   (default 'normal')
+%   'Sections'   'spanFraction' or 'revolution', note 5 (default 'spanFraction')
 %   'Verbose'    print a summary                            (default true)
 %
 % Output
@@ -126,6 +138,7 @@ p.addParameter('Splitters', 0);
 p.addParameter('PitchFrac', 0.5);
 p.addParameter('TurboGrid', true);
 p.addParameter('TrailingEdge', 'normal');
+p.addParameter('Sections', 'spanFraction');
 p.addParameter('Verbose', true);
 p.parse(varargin{:});
 outDir  = p.Results.Dir;      base = p.Results.Name;
@@ -138,6 +151,7 @@ splitF  = p.Results.Splitters;
 pitchF  = p.Results.PitchFrac;
 doTG    = p.Results.TurboGrid;
 teMode  = p.Results.TrailingEdge;
+secMode = p.Results.Sections;
 chatty  = p.Results.Verbose;
 
 if NL < 2, error('exportBladeGen: Nlayers must be >= 2 (hub and shroud).'); end
@@ -155,6 +169,9 @@ if ~any(strcmp(tAs,{'camberNormal','layerNormal'})) || (strcmp(tAs,'layerNormal'
 end
 if ~any(strcmp(teMode, {'normal','constantRadius'}))
     error('exportBladeGen: TrailingEdge must be ''normal'' or ''constantRadius''.');
+end
+if ~any(strcmp(secMode, {'spanFraction','revolution'}))
+    error('exportBladeGen: Sections must be ''spanFraction'' or ''revolution''.');
 end
 if ~exist(outDir,'dir'), mkdir(outDir); end
 
@@ -262,8 +279,9 @@ end
 
 % ================ 4) the blade cut at r2, in extra files ================
 if strcmp(teMode, 'constantRadius')
-    te = bladeTrailingEdge(geo, 'Nlayers', NL);
-    files = [files, writeCutBlade(te, fullfile(outDir, [base '_te_r2']), sc, tSign, unitStr)];
+    te = bladeTrailingEdge(geo, 'Nlayers', NL, 'Sections', secMode);
+    stem = '_te_r2';  if strcmp(secMode, 'revolution'), stem = '_te_r2_rev'; end
+    files = [files, writeCutBlade(te, fullfile(outDir, [base stem]), sc, tSign, unitStr)];
     gx = te.geo;
     if isfield(gx, 'beta_h'), gx = rmfield(gx, 'beta_h'); end      % no angle table for the long blade
     files = [files, exportBladeGen(gx, ZI, 'Dir', outDir, 'Name', [base '_te_r2_extended'], 'Nlayers', NL, 'Units', unitStr, ...
@@ -295,18 +313,19 @@ function files = writeCutBlade(te, stem, sc, tSign, unitStr)
 % 2024 R2, sec 10.3.6.3.1.2.1 and 10.3.6.3.1.4: a line with # before each
 % profile, hub to shroud, points x y z in a closed loop, edge points marked
 % in a fourth field. Order: along pres to r2, back along suct.
-files = {[stem '_profile.curve'], [stem '_surfaces.csv']};  fid = [0 0];
+files = {[stem '_profile.curve'], [stem '_surfaces.csv']};  fid = [0 0];  v = '%.8f %.8f %.8f';  w = '%.8f,%.8f,%.8f,%.8f\n';
+if strcmp(te.sections, 'revolution'), v = strrep(v, '.8', '.12');  w = strrep(w, '.8', '.12'); end
 for k = 1:2, fid(k) = fopen(files{k}, 'w');  if fid(k) < 0, error('exportBladeGen: cannot open %s for writing.', files{k}); end, end
 fprintf(fid(2), 'layer_frac,point,side,x_%s,y_%s,z_%s,r_%s\n', unitStr, unitStr, unitStr, unitStr);
 for k = 1:numel(te.f)
     P = te.pres{k}*sc;  S = te.suct{k}*sc;  P(:,2) = tSign*P(:,2);  S(:,2) = tSign*S(:,2);
     fprintf(fid(1), '# Profile %d at span %.6f, %s\n', k, te.f(k), unitStr);
-    fprintf(fid(1), '%.8f %.8f %.8f le1\n', P(1,:));  fprintf(fid(1), '%.8f %.8f %.8f\n', P(2:end-1,:).');  fprintf(fid(1), '%.8f %.8f %.8f te1\n', P(end,:));
-    fprintf(fid(1), '%.8f %.8f %.8f te2\n', S(end,:));  fprintf(fid(1), '%.8f %.8f %.8f\n', flipud(S(2:end-1,:)).');  fprintf(fid(1), '%.8f %.8f %.8f le2\n', S(1,:));
-    fprintf(fid(1), '%.8f %.8f %.8f\n', P(1,:));
+    fprintf(fid(1), [v ' le1\n'], P(1,:));  fprintf(fid(1), [v '\n'], P(2:end-1,:).');  fprintf(fid(1), [v ' te1\n'], P(end,:));
+    fprintf(fid(1), [v ' te2\n'], S(end,:));  fprintf(fid(1), [v '\n'], flipud(S(2:end-1,:)).');  fprintf(fid(1), [v ' le2\n'], S(1,:));
+    fprintf(fid(1), [v '\n'], P(1,:));
     for q = 1:2
         if q == 1, F = P;  c = 'P'; else, F = S;  c = 'S'; end
-        for j = 1:size(F, 1), fprintf(fid(2), '%.6f,%d,%s,%.8f,%.8f,%.8f,%.8f\n', te.f(k), j, c, F(j,:), hypot(F(j,1), F(j,2))); end
+        for j = 1:size(F, 1), fprintf(fid(2), ['%.6f,%d,%s,' w], te.f(k), j, c, F(j,:), hypot(F(j,1), F(j,2))); end
     end
 end
 fclose(fid(1));  fclose(fid(2));

@@ -3,6 +3,7 @@ function te = bladeTrailingEdge(geo, varargin)
 %
 %   te = bladeTrailingEdge(geo)                       % 21 span layers
 %   te = bladeTrailingEdge(geo, 'Nlayers', 15)
+%   te = bladeTrailingEdge(geo, 'Sections', 'revolution')   % common station
 %
 % STATUS  A proposal, for review. Nothing in the solver calls it. The export
 %   writes it only with opts.export.trailingEdge = 'constantRadius'; the
@@ -30,11 +31,32 @@ function te = bladeTrailingEdge(geo, varargin)
 %   The cut flanks end where (7-48), (7-49) put them, to second order in t:
 %   te.vsAungier holds the difference.
 %
+% SECTIONS  Along which line of the flank does a layer run? Same surface, same
+%   thickness in both cases; only the sampling differs.
+%   'spanFraction'  constant span fraction f of the camber, as bladeSurface.m
+%      (default). The cylinder fixes r of both ends, not z: the flank that
+%      ends upstream on the camber takes the axial position the contour has
+%      there. JetCat mode 1: the two ends differ by up to 0.0047 mm in z.
+%   'revolution'    the flank where it meets the surface of revolution through
+%      the camber line of the layer. PUBLISHED: Aungier (2000) p. 144-146
+%      finds blade points on a stream surface r_c(z) by moving along the line
+%      element, and (7-49) puts both flanks at the same radius of the same
+%      meridional surface. DERIVED here: the same search on the finished
+%      flanks. Per station two unknowns, the span parameter a on the flank
+%      and the position s on the meridional trace (r,z)_m of the camber:
+%          r(F(zeta,a)) = r_m(s),   z(F(zeta,a)) = z_m(s)     (Newton)
+%      Both ends then lie at r2 and at the exit point of that trace, and the
+%      hub and shroud sections lie on the contours. Close to the walls a runs
+%      a little outside 0..1 (bladeFlankAt.m). Upstream of the leading edge
+%      the trace goes on along its tangent: the blunt corner lies there.
+%      Every profile gets the same number of points.
+%
 % NEEDS  hub and shroud camber lines that both end at r2, and an exit that is
 %   not axial. Otherwise it stops with an error.
 %
 % OPTIONS 'Nlayers' span layers (21); 'Reach' how far the camber is continued,
-%   as a multiple of t sin|beta2| in radius (1.5; the short flank needs 0.5)
+%   as a multiple of t sin|beta2| in radius (1.5; the short flank needs 0.5);
+%   'Sections' as above
 % OUTPUT  struct te
 %   f          (1 x NL) span fractions
 %   pres,suct  cells {layer}: flank points (n x 3) from the leading edge to r2.
@@ -51,7 +73,12 @@ function te = bladeTrailingEdge(geo, varargin)
 %   vsAungier  largest distance of a flank end from (7-49) [m]
 %   onR2       (1 x NL) metal per blade on r2 with the uncut blade [m]
 %   betaFlank  (2 x NL) metal angle of the two flanks at r2 [rad]
-p = inputParser;  p.addParameter('Nlayers', 21);  p.addParameter('Reach', 1.5);  p.parse(varargin{:});
+%   zEnd       (2 x NL) axial position of the ends of pres and suct on r2 [m]
+%   span       (N+nExtra x 2 x NL) span fraction of the points, pres and suct
+%   zMiss      'revolution': largest axial distance between the interpolated
+%              end and the common station that replaces it [m]
+p = inputParser;  p.addParameter('Nlayers', 21);  p.addParameter('Reach', 1.5);  p.addParameter('Sections', 'spanFraction');  p.parse(varargin{:});
+if ~any(strcmp(p.Results.Sections, {'spanFraction', 'revolution'})), error('bladeTrailingEdge: Sections must be ''spanFraction'' or ''revolution''.'); end
 NL = p.Results.Nlayers;  z = geo.zeta(:);  N = numel(z);
 if isfield(geo, 'thick_hub'), tk = [geo.thick_hub(:), geo.thick_shr(:)]; else, tk = [geo.thick(:), geo.thick(:)]; end
 X = {geo.camber3D_hub, geo.camber3D_shr};  C = {[geo.hub_r(:), geo.hub_z(:)], [geo.shr_r(:), geo.shr_z(:)]};
@@ -77,6 +104,16 @@ g.beta_h = [geo.beta_h(:); b(1)*ones(K,1)];  g.beta_s = [geo.beta_s(:); b(2)*one
 L = bladeSurface(g, 'Nlayers', NL);  D = bladeSurface(geo, 'Nlayers', NL);
 te = struct('f', L.f, 'pres', {cell(1, NL)}, 'suct', {cell(1, NL)}, 'geo', g, 'nExtra', K, 'r2', r2);
 te.rCorner = zeros(2, NL);  te.tTheta = zeros(1, NL);  te.tThetaA = zeros(1, NL);  te.vsAungier = 0;  te.onR2 = zeros(1, NL);  te.betaFlank = zeros(2, NL);  mS = 0;
+te.zEnd = zeros(2, NL);  te.span = repmat(reshape(L.f, 1, 1, NL), N+K, 2);  te.zMiss = 0;  te.sections = p.Results.Sections;  rev = strcmp(te.sections, 'revolution');  J = [N + K, N + K];
+if rev                                                     % the same flanks, sampled on surfaces of revolution
+    for k = 1:NL
+        [L.pres_xyz(:,:,k), L.suct_xyz(:,:,k), te.span(:,:,k)] = onRevolution(g, L.f(k));
+        for s = 1:2                                              % last point of each flank that every profile can keep, a quarter step inside r2
+            if s == 1, F = L.pres_xyz(:,:,k); else, F = L.suct_xyz(:,:,k); end
+            r = hypot(F(:,1), F(:,2));  J(s) = min(J(s), find(r < r2 - 0.25*[0; diff(r)], 1, 'last'));
+        end
+    end
+end
 
 % ---- 3 the cut ------------------------------------------------------------
 for k = 1:NL
@@ -89,7 +126,8 @@ for k = 1:NL
         if isempty(j) || j < 3 || j > N+K-2, error('bladeTrailingEdge: a flank does not cross r2; raise ''Reach''.'); end
         i = j-1:j+2;  a = atan2(F(i,2), F(i,1)) - th0;  a = th0 + atan2(sin(a), cos(a));    % four points around the crossing
         w = lagrange(r(i), r2);  th(s) = w*a;  zc = w*F(i,3);
-        P = [F(1:j,:); r2*cos(th(s)), r2*sin(th(s)), zc];
+        if rev, te.zMiss = max(te.zMiss, abs(zc - c(3)));  zc = c(3); end    % the trace ends there exactly
+        te.zEnd(s,k) = zc;  P = [F(1:min(j, J(s)),:); r2*cos(th(s)), r2*sin(th(s)), zc];
         dw = lagrangeSlope(r(i), r2);  te.betaFlank(s,k) = atan(r2*(dw*a)/sqrt(1 + (dw*F(i,3))^2));
         sg = sign((G - c)*eT.');  A = [r2*cos(th0 + sg*te.tThetaA(k)/(2*r2)), r2*sin(th0 + sg*te.tThetaA(k)/(2*r2)), c(3)];
         te.vsAungier = max(te.vsAungier, norm(P(end,:) - A));
@@ -115,4 +153,29 @@ for i = 1:4
     o = [1:i-1, i+1:4];  q = prod(x(i) - x(o));
     w(i) = ((x0-x(o(1)))*(x0-x(o(2))) + (x0-x(o(1)))*(x0-x(o(3))) + (x0-x(o(2)))*(x0-x(o(3))))/q;
 end
+end
+
+function [P, S, a] = onRevolution(g, f)
+% the section of both flanks with the surface of revolution through the camber line of span fraction f
+X = (1-f)*g.camber3D_hub + f*g.camber3D_shr;  Y = [hypot(X(:,1), X(:,2)), X(:,3)];
+z = [0; cumsum(sqrt(sum(diff(Y).^2, 2)))];  M = spline(z.', Y.');          % the trace over its own length
+[b, c, l, k, d] = unmkpp(M);  D = mkpp(b, c(:,1:k-1).*(k-1:-1:1), d);  a = f*ones(numel(z), 2);  h = 1e-6;  Q = cell(1, 2);
+for q = 1:2
+    s = z;  u = a(:,q);
+    for it = 1:40
+        s0 = max(s, z(1));  m1 = reshape(ppval(D, s0.'), 2, []).';  m = reshape(ppval(M, s0.'), 2, []).' + (s - s0).*m1;    % trace, tangent upstream of the blade
+        e = rz(g, u, q) - m;  if max(abs(e(:))) < 1e-14, break; end
+        v = (rz(g, u + h, q) - rz(g, u - h, q))/(2*h);  w = v(:,1).*m1(:,2) - v(:,2).*m1(:,1);     % v du - m1 ds = -e
+        u = u - (e(:,1).*m1(:,2) - e(:,2).*m1(:,1))./w;  s = s - (e(:,1).*v(:,2) - e(:,2).*v(:,1))./w;
+    end
+    if ~(max(abs(e(:))) < 1e-12) || max(abs(u - f)) > 0.25, error('bladeTrailingEdge: no section with the surface of revolution at span %.3f; the blade leans too much there.', f); end
+    a(:,q) = u;  Q{q} = flank(g, u, q);
+end
+P = Q{1};  S = Q{2};
+end
+
+function y = rz(g, u, q), F = flank(g, u, q);  y = [hypot(F(:,1), F(:,2)), F(:,3)]; end
+
+function F = flank(g, u, q)
+if q == 1, F = bladeFlankAt(g, u); else, [~, F] = bladeFlankAt(g, u); end
 end

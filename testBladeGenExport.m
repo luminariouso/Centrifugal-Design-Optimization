@@ -2,7 +2,7 @@ function pass = testBladeGenExport()
 % TESTBLADEGENEXPORT  Round trip of the BladeGen file: export, read back,
 % compare with the generated blade.
 %
-%   pass = testBladeGenExport()          % about 3 minutes in Octave
+%   pass = testBladeGenExport()          % about 5 minutes in Octave
 %
 % The file is read with readRtzt.m, which shares no code with the exporter.
 % The coordinates it holds are compared with the straight-line-element
@@ -120,7 +120,7 @@ C = checkBladeGenReturn(fullfile(tmp, 'ln.rtzt'), g, Z, 'Layers', 15);  a = C.it
 pass = check(pass, 'return check: thickness on the layer surface is recognised', strcmp(a.status, 'fail') && ~isempty(strfind(a.note, 'sec(lean)'))); %#ok<STREMP>
 
 % ------------------------------------------- constant-radius trailing edge --
-C = {'mode 1', D};  d3 = run_(quiet, 3, sourceOptions('thesis'));  C(2,:) = {'mode 3', d3};
+C = {'mode 1', D};  d3 = run_(quiet, 3, sourceOptions('thesis'));  C(2,:) = {'mode 3', d3};  C2 = C;
 for q = 1:2
     w = C{q,2}.geom;  b2 = C{q,2}.outer.beta2;  t2 = w.thick(end);  r2 = w.hub_r(end);  te = bladeTrailingEdge(w, 'Nlayers', 15);  n = C{q,1};
     e = max(cellfun(@(P) abs(hypot(P(end,1), P(end,2)) - r2), [te.pres te.suct]));
@@ -140,14 +140,73 @@ same = numel(b) == numel(a) + 3;
 for k = 1:numel(a), same = same && strcmp(fileread(a{k}), fileread(strrep(a{k}, 'n0', 'n1'))); end
 pass = check(pass, 'constantRadius writes three extra files and leaves the others the same, byte for byte', same);
 pf = fullfile(tmp, 'n1_te_r2_profile.curve');  C = checkBladeGenReturn(fullfile(tmp, 'n1.rtzt'), g, Z, 'Layers', 15, 'Profile', pf, 'Edge', 'constantRadius');  a = C.item([C.item.part] == 's');
-pass = check(pass, 'profiles of the cut blade: flanks, edge radius and throat area pass, only the nose stays open', sum(~strcmp({a.status}, 'pass')) == 1 && strcmp(C.surfaces, 'unverified'));
-C = checkBladeGenReturn('', g, Z, 'Profile', pf, 'Edge', 'normal');  a = C.item(strcmp({C.item.name}, 'trailing edge radius'));
+open = {'corners, same axial station', 'edge between the corners', 'end sections on the walls', 'leading edge shape'};
+pass = check(pass, sprintf('profiles of the cut blade: nothing fails; open are the axial gap of the corners (%.5f mm), the edge between them, the end sections and the nose', 1e3*max(C.P.pairZ)), ...
+    isequal({a(~strcmp({a.status}, 'pass')).name}, open) && ~any(strcmp({a.status}, 'fail')) && strcmp(C.surfaces, 'unverified') && max(C.P.pairZ) > 4e-6);
+C = checkBladeGenReturn('', g, Z, 'Profile', pf, 'Edge', 'normal');  a = C.item(strcmp({C.item.name}, 'corner radius'));
 pass = check(pass, 'the same profiles fail when the uncut edge is expected', strcmp(a.status, 'fail'));
 P = readProfileCurve(pf);  for k = 1:numel(P), P(k).xyz(:,1:2) = P(k).xyz(:,1:2)*1.002; end
 C = checkBladeGenReturn('', g, Z, 'Profile', P, 'Edge', 'constantRadius');
 pass = check(pass, 'profiles 0.2 % too large in radius fail', strcmp(C.surfaces, 'fail'));
 R = readRtzt(fullfile(tmp, 'n1_te_r2_extended.rtzt'));  C = checkBladeGenReturn(R, g, Z, 'Layers', 15);
 pass = check(pass, 'the extended camber is longer than the blade and is reported so', strcmp(C.camber, 'fail') && min(cellfun(@(r) r(end), R.blade.r)) > g.hub_r(end) && R.nBlades == Z);
+
+% ------------------------ sections of revolution: one station for both ends --
+s = bladeSurface(g, 'Nlayers', 7);  e = 0;
+for k = 1:7, [a, b] = bladeFlankAt(g, s.f(k));  e = max([e, max(max(abs(a - s.pres_xyz(:,:,k)))), max(max(abs(b - s.suct_xyz(:,:,k))))]); end
+pass = check(pass, 'bladeFlankAt at constant span fraction is bladeSurface, digit for digit', e == 0);
+for q = 1:2
+    w = C2{q,2}.geom;  n = C2{q,1};  a = bladeTrailingEdge(w, 'Nlayers', 15);  te = bladeTrailingEdge(w, 'Nlayers', 15, 'Sections', 'revolution');  r2 = w.hub_r(end);  zk = (1-te.f)*w.hub_z(end) + te.f*w.shr_z(end);
+    e = max(cellfun(@(P) abs(hypot(P(end,1), P(end,2)) - r2), [te.pres te.suct]));
+    pass = check(pass, sprintf('%s, sections of revolution: both ends on r2 (%.0e m) and at the exit of the contour line, axial gap 0 instead of %.2f um', n, e, 1e6*max(abs(diff(a.zEnd)))), ...
+        e < 1e-12 && isequal(te.zEnd(1,:), te.zEnd(2,:)) && max(abs(te.zEnd(1,:) - zk)) < 1e-15 && te.zMiss < 2e-7);
+    pass = check(pass, sprintf('%s: same metal on r2 as before (%.1e m), same angles', n, max(abs(te.tTheta - a.tTheta))), max(abs(te.tTheta - a.tTheta)) < 5e-9 && max(max(abs(te.betaFlank - a.betaFlank))) < 0.01*deg);
+    e = 0;  h = 0;
+    for k = 1:15, for P = [te.pres(k), te.suct(k)], y = projectOnBlade(P{1}, te.geo, [-0.15 1.15]);  i = y.zeta > 0.02 & y.zeta < 0.98;  e = max(e, max(abs(abs(y.n(i)) - y.t(i)/2)));
+        if k == 1 || k == 15, c = {[w.hub_r(:) w.hub_z(:)], [w.shr_r(:) w.shr_z(:)]};  c = c{1 + (k == 15)};  h = max(h, offContour(P{1}(6:95,:), c)); end, end, end
+    pass = check(pass, sprintf('%s: every point lies on the flanks of the design (%.1e m), thickness unchanged', n, e), e < 2e-7);
+    pass = check(pass, sprintf('%s: hub and shroud section run on the contours (%.1e m)', n, h), h < 5e-7);
+    c = cellfun(@(P) size(P, 1), [te.pres; te.suct]);
+    pass = check(pass, sprintf('%s: all profiles have the same number of points, %d + %d', n, c(1,1), c(2,1)), all(c(1,:) == c(1,1)) && all(c(2,:) == c(2,1)));
+end
+a = exportBladeGen(g, Z, 'Dir', tmp, 'Name', 'n1', 'Nlayers', 15, 'TrailingEdge', 'constantRadius', 'Sections', 'revolution', 'Verbose', false);  t = fileread(pf);
+b = exportBladeGen(g, Z, 'Dir', fullfile(tmp, 'again'), 'Name', 'n1', 'Nlayers', 15, 'TrailingEdge', 'constantRadius', 'Verbose', false);
+rf = a{~cellfun(@isempty, regexp(a, '_te_r2_rev_profile'))};
+pass = check(pass, 'the revolution files have their own names; the reference files stay as they are', numel(a) == numel(b) && strcmp(t, fileread(pf)) && strcmp(t, fileread(b{~cellfun(@isempty, regexp(b, '_te_r2_profile'))})));
+C = checkBladeGenReturn(fullfile(tmp, 'n1.rtzt'), g, Z, 'Layers', 15, 'Profile', rf, 'Edge', 'constantRadius');  a = C.item([C.item.part] == 's');
+pass = check(pass, 'return check: the revolution profiles leave open only what the file does not hold, the edge between the corners and the nose', isequal({a(~strcmp({a.status}, 'pass')).name}, {'edge between the corners', 'leading edge shape'}) && strcmp(C.camber, 'pass'));
+
+% ------------------------------------------ damaged profiles, one fault each --
+P0 = readProfileCurve(pf);  te1 = @(k) find(strcmp(P0(k).mark, 'te1'));  te2 = @(k) find(strcmp(P0(k).mark, 'te2'));  n = numel(P0);  B = {};   % name, profiles, items that fail, items that stay open, item that must pass
+P = P0;  P(8).xyz(te1(8),3) = P(8).xyz(te1(8),3) + 1e-4;                                B(end+1,:) = {'one corner moved 0.1 mm along the axis', P, {'corners, same axial station'}, {}, 'edge markers te1, te2'};
+P = P0;  for k = 1:n, P(k).xyz(te1(k),:) = roll(P0(k).xyz(te1(k),:), P0(k).xyz(te2(k),:), 1e-4);  P(k).xyz(te2(k),:) = roll(P0(k).xyz(te2(k),:), P0(k).xyz(te1(k),:), 1e-4); end
+                                                                                        B(end+1,:) = {'both corners 0.1 mm of arc closer: radius right, metal and blockage wrong', P, {'metal on r2 per blade', 'blockage on r2'}, {}, 'corner radius'};
+P = P0;  P(8).xyz(te1(8),1:2) = 1.002*P(8).xyz(te1(8),1:2);                              B(end+1,:) = {'one corner 0.2 % too far out', P, {'corner radius', 'corners, same radius'}, {}, 'metal on r2 per blade'};
+P = P0;  for k = 1:n, i = te1(k);  P(k).mark([i-4 i]) = {'te1', ''}; end,                 B(end+1,:) = {'label te1 four rows upstream: the label is wrong, the shape is not', P, {'edge markers te1, te2'}, {}, 'corner radius'};
+P = P0;  for k = 1:n, P(k).mark(strncmp(P(k).mark, 'te', 2)) = {''}; end,                 B(end+1,:) = {'no labels: open, not wrong; corners found from the shape', P, {}, {'edge markers te1, te2'}, 'metal on r2 per blade'};
+P = P0;  P(3).mark{te1(3)-1} = 'te1';                                                    B(end+1,:) = {'label te1 twice', P, {'edge markers te1, te2'}, {}, 'corner radius'};
+P = P0([1 8 15]);                                                                       B(end+1,:) = {'three of fifteen sections', P, {}, {'number of profiles', 'span coverage'}, 'corner radius'};
+P = P0(1:14);                                                                           B(end+1,:) = {'shroud section missing', P, {'hub and shroud profiles', 'edge reaches hub and shroud'}, {'number of profiles'}, 'corner radius'};
+P = P0;  for k = 1:n, P(k).xyz(:,3) = P(k).xyz(:,3) + 2e-5; end,                          B(end+1,:) = {'whole blade 0.02 mm along the axis', P, {'edge reaches hub and shroud'}, {}, 'metal on r2 per blade'};
+P = P0;  for k = 1:n, P(k).xyz(30:50,:) = [];  P(k).mark(30:50) = []; end,                B(end+1,:) = {'a stretch of one flank without points', P, {'points along the flanks'}, {}, 'corner radius'};
+P = P0([1 3 2 4:n]);                                                                    B(end+1,:) = {'two sections in the wrong order', P, {'span coverage'}, {}, 'corner radius'};
+w = (1:9).'/10;  P = P0;  Q = P0;
+for k = 1:n, i = te1(k);  a = P0(k).xyz(i,:);  b = P0(k).xyz(i+1,:);  L = (1-w)*a + w*b;  A = L;  h = hypot(L(:,1), L(:,2));  A(:,1:2) = L(:,1:2).*(g.hub_r(end)./h);
+    P(k).xyz = [P0(k).xyz(1:i,:); L; P0(k).xyz(i+1:end,:)];  Q(k).xyz = [P0(k).xyz(1:i,:); A; P0(k).xyz(i+1:end,:)];  P(k).mark = [P0(k).mark(1:i); repmat({''}, 9, 1); P0(k).mark(i+1:end)];  Q(k).mark = P(k).mark; end
+B(end+1,:) = {'end face along the chord, 0.017 mm inside r2 at its middle', P, {'edge between the corners'}, {}, 'edge markers te1, te2'};
+B(end+1,:) = {'end face on the cylinder', Q, {}, {}, 'edge between the corners'};
+for q = 1:size(B, 1)
+    C = checkBladeGenReturn('', g, Z, 'Layers', 15, 'Profile', B{q,2}, 'Edge', 'constantRadius');  st = @(v) {C.item(ismember({C.item.name}, v)).status};
+    pass = check(pass, ['profile check: ' B{q,1}], all(strcmp(st(B{q,3}), 'fail')) && all(strcmp(st(B{q,4}), 'unverified')) && all(strcmp(st(B(q,5)), 'pass')) && strcmp(C.surfaces, 'fail') == ~isempty(B{q,3}));
+    if q == 7, a = C.P; end
+end
+pass = check(pass, sprintf('common grid: three sections are compared with the blade, not with themselves (%.2f and %.2f mm2; the sampling explains %+.4f of %+.4f %%)', 1e6*a.A, 1e6*a.Aref, 100*(a.Asam/a.Aref-1), 100*(a.A/a.Aref-1)), ...
+    abs(a.A/a.Aref - 1) > 5e-5 && abs(a.A/a.Asam - 1) < 1e-5);
+f = [0 0.03 0.1 0.18 0.33 0.5 0.62 0.8 0.93 1];  P = P0(1:numel(f));  h = g;  h.thick_hub = 0.98*g.thick(:);  h.thick_shr = h.thick_hub;  Q = P;
+for k = 1:numel(f), [a, b] = bladeFlankAt(g, f(k));  P(k).xyz = [a; flipud(b)];  P(k).mark = repmat({''}, size(P(k).xyz, 1), 1);  [a, b] = bladeFlankAt(h, f(k));  Q(k).xyz = [a; flipud(b)];  Q(k).mark = P(k).mark; end
+C = checkBladeGenReturn('', g, Z, 'Profile', P);  a = C.P;  C = checkBladeGenReturn('', g, Z, 'Profile', Q);  b = C.P;  [u, v] = bladeSurfacePair(h, 41);  t = throatGeometry(u, v, Z, 'Zeta', g.zeta(:));
+pass = check(pass, sprintf('common grid: ten uneven sections of the same blade give %+.4f %%', 100*(a.A/a.Aref - 1)), abs(a.A/a.Aref - 1) < 1e-4);
+pass = check(pass, sprintf('common grid: a blade 2 %% thinner gives %+.3f %%, as calculated directly (%+.3f %%)', 100*(b.A/b.Aref - 1), 100*(t.A/b.Aref - 1)), abs(b.A/t.A - 1) < 1e-4 && b.A/b.Aref - 1 > 2e-3);
 
 % ----------------------------------------------------------- thickness ---
 t = g;  t.thick_hub = 1.4*g.thick(:);  t.thick_shr = 0.6*g.thick(:);
@@ -173,6 +232,9 @@ end
 c{end} = fullfile(tmp, 'te');  d = run_([c, {'opts.export.trailingEdge', 'constantRadius'}], 1, sourceOptions('thesis'));
 pass = check(pass, 'meanlineSolve with opts.export.trailingEdge = constantRadius writes the extra files, results unchanged', ...
     sum(~cellfun(@isempty, regexp(d.files, '_te_r2_'))) == 3 && isequaln(d.stage, D.stage) && isequaln(d.throat, D.throat));
+c{end} = fullfile(tmp, 'rev');  d = run_([c, {'opts.export.trailingEdge', 'constantRadius', 'opts.export.sections', 'revolution'}], 1, sourceOptions('thesis'));
+pass = check(pass, 'meanlineSolve with opts.export.sections = revolution writes the revolution files, results unchanged', ...
+    sum(~cellfun(@isempty, regexp(d.files, '_te_r2_rev_'))) == 2 && isequaln(d.stage, D.stage) && isequaln(d.throat, D.throat));
 
 % -------------------------------------------------------- .curve files ---
 [~, nm] = fileparts(fn{1});  dr = fileparts(fn{1});
@@ -277,4 +339,21 @@ end
 function removeDir(d)
 if exist('OCTAVE_VERSION', 'builtin'), confirm_recursive_rmdir(false, 'local'); end
 if exist(d, 'dir'), rmdir(d, 's'); end
+end
+
+function A = roll(A, B, w)
+% moves A by the arc w [m] towards B about the axis
+r = hypot(A(1), A(2));  a = atan2(A(2), A(1));  d = atan2(B(2), B(1)) - a;  a = a + sign(sin(d))*w/r;  A(1:2) = r*[cos(a) sin(a)];
+end
+
+function [P, S] = bladeSurfacePair(g, n)
+b = bladeSurface(g, 'Nlayers', n);  P = b.pres_xyz;  S = b.suct_xyz;
+end
+
+function h = offContour(P, c)
+% largest distance of points from a contour (r, z), spline over its length; normal part at the nearest of 20001 places
+l = [0; cumsum(hypot(diff(c(:,1)), diff(c(:,2))))];  u = linspace(0, l(end), 20001);  y = spline(l.', c.', u);  h = 0;
+for i = 1:size(P, 1)
+    v = [hypot(P(i,1), P(i,2)) - y(1,:); P(i,3) - y(2,:)];  [~, j] = min(sum(v.^2));  j = min(max(j, 2), numel(u) - 1);  t = y(:,j+1) - y(:,j-1);  h = max(h, abs(v(1,j)*t(2) - v(2,j)*t(1))/hypot(t(1), t(2)));
+end
 end

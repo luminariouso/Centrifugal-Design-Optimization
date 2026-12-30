@@ -22,24 +22,28 @@ function C = checkBladeGenReturn(rtztFile, geo, ZI, varargin)
 %   'TolDist'    coordinates and thickness [m]                       (5e-6)
 %   'TolAngle'   metal angles [deg]                                  (0.05)
 %   'TolArea'    throat area, relative                               (1e-3)
+%   'TolPair'    difference of both corners in z and in r that counts as
+%                rounding [m]; between this and TolDist: unverified   (2e-8)
+%   'Spans'      sections of the common grid for the throat           (41)
 %   'TolClock'   clocking left between layers [deg]                  (0.01)
 %   'File'       text file for the report ('')
 %
 % TOLERANCES  Assumptions of this project, no ANSYS values. The feasibility
 %   map has a point that loses its status with 0.31 % less throat area
 %   (docs/16, section 7). 0.1 % is a third of that. A gap of 5.5 mm changes by
-%   0.1 % with 5.5 um of blade thickness; hence 5 um.
+%   0.1 % with 5.5 um of blade thickness; hence 5 um. TolPair is twice the last
+%   digit of a file in metres with eight decimals.
 %
 % OUTPUT  struct C
 %   item      struct array: name, status, value (text), limit (text), note
 %   camber    status of everything the meanline file can show
 %   surfaces  status of the flanks and edges; unverified without 'Profile'
 %   status    the worse of the two: fail, then unverified, then pass
-%   D         rtztAgainstSurface struct; P  profile numbers
+%   D         rtztAgainstSurface struct; P  profileAgainstBlade struct
 % A meanline file holds no edge treatment and no flank, so without profiles
 % the transfer as a whole stays UNVERIFIED, whatever the camber says.
 p = inputParser;  p.addParameter('Units', 'm');  p.addParameter('ProfileUnits', 'm');  p.addParameter('ThetaSign', 1);  p.addParameter('Layers', []);  p.addParameter('Profile', '');
-p.addParameter('Edge', 'normal');  p.addParameter('TolDist', 5e-6);  p.addParameter('TolAngle', 0.05);  p.addParameter('TolArea', 1e-3);  p.addParameter('TolClock', 0.01);  p.addParameter('File', '');
+p.addParameter('Edge', 'normal');  p.addParameter('TolDist', 5e-6);  p.addParameter('TolAngle', 0.05);  p.addParameter('TolArea', 1e-3);  p.addParameter('TolPair', 2e-8);  p.addParameter('Spans', 41);  p.addParameter('TolClock', 0.01);  p.addParameter('File', '');
 p.parse(varargin{:});  o = p.Results;  deg = pi/180;  C.item = struct('part', {}, 'name', {}, 'status', {}, 'value', {}, 'limit', {}, 'note', {});  C.D = [];  C.P = [];
 r2 = geo.hub_r(end);  geoItems = {'camber, file to blade', 'camber, blade to file', 'leading edge reached', 'trailing edge reached', 'hub and shroud layers', 'metal angle, leading edge', 'metal angle, trailing edge', 'thickness', 'clocking'};
 
@@ -85,7 +89,7 @@ end
 
 % ================= pressure and suction surfaces ==========================
 if isempty(o.Profile)
-    for k = {'flanks', 'trailing edge radius', 'throat area'}, add('s', k{1}, NaN, 'not compared', '', 'a meanline file does not hold it; export the profiles for TurboGrid'); end
+    for k = {'flanks', 'corner radius', 'metal on r2 per blade', 'throat area'}, add('s', k{1}, NaN, 'not compared', '', 'a meanline file does not hold it; export the profiles for TurboGrid'); end
 else
     P = o.Profile;  sc = unit(o.ProfileUnits);
     try, if ~isstruct(P), P = readProfileCurve(char(P)); end,  add('s', 'profile format', true, sprintf('%d profiles', numel(P)), '', '');
@@ -97,41 +101,53 @@ if ~isempty(o.File), fid = fopen(o.File, 'w');  show(fid);  fclose(fid); end
 if nargout == 0, show(1); end
 
     function surfaces(P, sc)
-        te = bladeTrailingEdge(geo, 'Nlayers', 3);  gx = te.geo;  n = numel(P);  zG = geo.zeta(:);  N = numel(zG);  F = zeros(N, 3, n, 2);  fl = 0;  f0 = zeros(1, n);  rE = zeros(2, n);  z1 = 0;  cl = [];
-        for k = 1:n                                       % clocking, first guess: marked leading-edge points, else the foremost point
-            X = P(k).xyz*sc;  X(:,2) = o.ThetaSign*X(:,2);  P(k).xyz = X;  i = find(strncmp(P(k).mark, 'le', 2));  if isempty(i), [~, i] = min(X(:,3)); end
-            cl(k) = atan2(mean(X(i,2)), mean(X(i,1))); %#ok<AGROW>
-        end
+        for k = 1:numel(P), P(k).xyz = P(k).xyz*sc;  P(k).xyz(:,2) = o.ThetaSign*P(k).xyz(:,2); end
         km = max(arrayfun(@(a) max(hypot(a.xyz(:,1), a.xyz(:,2))), P))/r2;
         if km < 0.5 || km > 2, add('s', 'length unit', false, sprintf('largest radius %.4f mm', 1e3*km*r2), sprintf('%.4f mm', 1e3*r2), 'length unit or scale is wrong'); return; end
-        a0 = median(cl);  M = P(max(1, round(n/2))).xyz;       % then: both flanks equally far from the camber, middle profile, secant steps
-        for it = 1:4, e0 = offCentre(turn(M, a0), gx);  e1 = offCentre(turn(M, a0 + 1e-5), gx);  a0 = a0 - 1e-5*e0/(e1 - e0); end
-        if abs(a0) < 1e-4*deg, a0 = 0; end
-        add('s', 'clocking of the profiles', true, sprintf('%.5f deg removed', a0/deg), '', '');
-        for k = 1:n
-            X = turn(P(k).xyz, a0);  q = projectOnBlade(X, gx);  f0(k) = median(q.f);
-            in = q.zeta > 0.05 & q.zeta < 0.95;  fl = max(fl, max(abs(abs(q.n(in)) - q.t(in)/2)));  z1 = max(z1, min(q.zeta));
-            for s = 1:2
-                i = find((3 - 2*s)*q.n > 0.25*q.t);  if numel(i) < 4, error('checkBladeGenReturn: profile %d has no two flanks around the analysed blade.', k); end
-                [zz, j] = unique(q.zeta(i));  i = i(j);  r = hypot(X(i,1), X(i,2));  rE(s,k) = max(r);
-                if zz(1) > 0, zz(1) = min(zz(1), 0); end
-                F(:,:,k,s) = interp1(zz, X(i,:), min(max(zG, zz(1)), zz(end)), 'linear');
-            end
+        Q = profileAgainstBlade(P, geo, ZI, 'Edge', o.Edge, 'Spans', o.Spans);  C.P = Q;  n = Q.n;  u = 1e3*o.TolDist;  cut = strcmp(o.Edge, 'constantRadius');
+        add('s', 'clocking of the profiles', true, sprintf('%.5f deg removed', Q.clocking/deg), '', '');
+        % ---- coverage
+        note = '';  w = NaN;  if isempty(o.Layers), lim = 'not given';  note = 'give ''Layers'''; else, lim = sprintf('%d', o.Layers);  if n == o.Layers, w = true; else, note = 'other sampling is no other blade: record the new spans'; end, end
+        add('s', 'number of profiles', w, sprintf('%d', n), lim, note);
+        w = true;  note = '';  nom = 1/max(n - 1, 1);  if ~isempty(o.Layers), nom = 1/(o.Layers - 1); end
+        if ~Q.order, w = false;  note = 'order must be hub to shroud, no section twice'; elseif Q.gap > 1.5*nom, w = NaN;  note = 'sections are missing between hub and shroud'; end
+        add('s', 'span coverage', w, sprintf('span %.5f to %.5f, largest gap %.4f', Q.f(1), Q.f(n), Q.gap), sprintf('gap below %.4f', 1.5*nom), note);
+        add('s', 'hub and shroud profiles', max(abs(Q.f([1 n]) - [0 1])) < 2e-3, sprintf('span %.5f to %.5f', Q.f(1), Q.f(n)), '0 to 1', '');
+        add('s', 'points along the flanks', Q.step < 0.05, sprintf('largest gap %.2f %% of the length', 100*Q.step), '5 %', '');
+        add('s', 'flanks', Q.flank < o.TolDist, sprintf('%.6f mm from half the thickness, 5 to 95 %% of the length', 1e3*Q.flank), sprintf('%.4f mm', u), '');
+        % ---- the marked corners
+        st = Q.markState;  bad = ~ismember(st, {'ok', 'missing'});  mis = strcmp(st, 'missing');  w = true;  note = 'corners measured at the marks';
+        if any(bad), k = find(bad, 1);  w = false;  note = sprintf('profile %d: %s, %.4f mm off. A wrong label; the shape is judged at the corners found', k, st{k}, 1e3*Q.markOff(k));
+        elseif any(mis), w = NaN;  note = 'no label is no wrong label; corners found from the shape, confirm them in TurboGrid'; end
+        add('s', 'edge markers te1, te2', w, sprintf('%d right, %d missing, %d wrong', n - sum(bad) - sum(mis), sum(mis), sum(bad)), sprintf('%d right', n), note);
+        if any(Q.corners == 0), add('s', 'sharp corners', NaN, sprintf('%d profiles without', sum(Q.corners == 0)), '0', 'rounded edge? the last point of each flank is used below'); end
+        e = max(max(abs(Q.r - Q.rRef)));  note = 'uncut edge, normal to the camber';  if cut, note = 'both corners must lie on r2'; end
+        add('s', 'corner radius', e < o.TolDist, sprintf('pres %.5f to %.5f, suct %.5f to %.5f mm', 1e3*min(Q.r(1,:)), 1e3*max(Q.r(1,:)), 1e3*min(Q.r(2,:)), 1e3*max(Q.r(2,:))), sprintf('within %.4f mm', u), note);
+        [e, k] = max(Q.pairZ);  pair('corners, same axial station', e, k);
+        if cut, [e, k] = max(Q.pairR);  pair('corners, same radius', e, k); end
+        if cut
+            w = 1e3*r2*(1 - cos(max(Q.arc)/2/r2));
+            if all(Q.nBetween > 0), add('s', 'edge between the corners', max(Q.offEdge) < o.TolDist, sprintf('%d points or more, up to %.5f mm from r2', min(Q.nBetween), 1e3*max(Q.offEdge)), sprintf('%.4f mm', u), '');
+            else, add('s', 'edge between the corners', NaN, 'no points there', '', sprintf('on a straight chord the middle would lie %.4f mm inside r2: look at the meshed edge', w)); end
         end
-        add('s', 'hub and shroud profiles', max(abs(f0([1 end]) - [0 1])) < 2e-3, sprintf('span %.5f to %.5f', f0(1), f0(end)), '0 to 1', '');
-        add('s', 'flanks', fl < o.TolDist, sprintf('%.6f mm from half the thickness, 5 to 95 %% of the length', 1e3*fl), sprintf('%.4f mm', 1e3*o.TolDist), '');
-        if strcmp(o.Edge, 'constantRadius'), rI = [r2; r2]*ones(1, n);  note = 'both flanks must end at r2';
-        else, u = bladeTrailingEdge(geo, 'Nlayers', max(n, 2));  rI = interp1(u.f.', u.rCorner.', min(max(f0, 0), 1).').';  note = 'uncut edge, normal to the camber'; end
-        e = max(max(abs(rE - rI)));  add('s', 'trailing edge radius', e < o.TolDist, sprintf('pres %.4f to %.4f, suct %.4f to %.4f mm', 1e3*min(rE(1,:)), 1e3*max(rE(1,:)), 1e3*min(rE(2,:)), 1e3*max(rE(2,:))), sprintf('within %.4f mm', 1e3*o.TolDist), note);
-        sf = bladeSurface(geo, 'Nlayers', max(n, 2));  X1 = zeros(N, 3, n);  X2 = X1;
-        for k = 1:n, [~, i] = min(abs(sf.f - f0(k)));  X1(:,:,k) = sf.pres_xyz(:,:,i);  X2(:,:,k) = sf.suct_xyz(:,:,i); end
-        if n > 1
-            a = throatGeometry(F(:,:,:,1), F(:,:,:,2), ZI, 'Zeta', zG);  b = throatGeometry(X1, X2, ZI, 'Zeta', zG);
-            add('s', 'throat area', abs(a.A/b.A - 1) < o.TolArea, sprintf('%.3f mm2, %+.4f %%; smallest gap differs by up to %.5f mm', 1e6*a.A, 100*(a.A/b.A - 1), 1e3*max(abs(a.width - b.width))), sprintf('%.3f mm2, %g %%', 1e6*b.A, 100*o.TolArea), sprintf('both on the %d spans of the file', n));
-            C.P = struct('A', a.A, 'Aref', b.A, 'width', a.width, 'widthRef', b.width, 'zeta', a.zetaP);
+        e = max(abs(Q.reach(:)));  add('s', 'edge reaches hub and shroud', e < o.TolDist, sprintf('hub %+.5f %+.5f, shroud %+.5f %+.5f mm; width %.5f and %.5f mm', 1e3*Q.reach, 1e3*Q.width), sprintf('%.4f mm; width %.5f mm', u, 1e3*Q.widthRef), 'pres, suct: axial distance from the end of the contour');
+        e = max(abs(Q.metal - Q.metalRef));  if any(isnan(Q.metal)), e = Inf; end
+        add('s', 'metal on r2 per blade', e < o.TolDist, sprintf('%.5f to %.5f mm, off by up to %.5f mm', 1e3*min(Q.metal), 1e3*max(Q.metal), 1e3*e), sprintf('%.5f mm, within %.4f mm', 1e3*mean(Q.metalRef), u), sprintf('design equation %.5f mm', 1e3*Q.metalDesign));
+        w = 100*ZI*o.TolDist/(2*pi*r2);  add('s', 'blockage on r2', abs(Q.blockage - Q.blockageRef) < w, sprintf('%.4f %% with %d blades', Q.blockage, ZI), sprintf('%.4f %%, within %.4f', Q.blockageRef, w), sprintf('design equation %.4f %%; the blade count is the design''s, a profile file has none', Q.blockageDesign));
+        e = max(Q.wall);  w = NaN;  note = 'sections do not run along the walls: see that the mesh closes there';  if e < o.TolDist, w = true;  note = ''; end
+        add('s', 'end sections on the walls', w, sprintf('hub %.4f, shroud %.4f mm away', 1e3*Q.wall), sprintf('%.4f mm', u), note);
+        % ---- throat on the common grid
+        if isnan(Q.A), add('s', 'throat area', NaN, 'not compared', '', 'needs ordered sections'); else
+            t = Q.A/Q.Aref - 1;  s = Q.Asam/Q.Aref - 1;  w = abs(t) < o.TolArea;  note = sprintf('both blades on %d even spans; the sampling of the file alone gives %+.4f %%', Q.spans, 100*s);
+            if abs(s) > o.TolArea/2, w = NaN;  note = [note, ', too much to judge']; end
+            add('s', 'throat area', w, sprintf('%.3f mm2, %+.4f %%; smallest gap differs by up to %.5f mm', 1e6*Q.A, 100*t, 1e3*max(abs(Q.gapWidth - Q.gapWidthRef))), sprintf('%.3f mm2, %g %%', 1e6*Q.Aref, 100*o.TolArea), note);
         end
-        C.P.rEnd = rE;  C.P.flank = fl;  C.P.clocking = a0;  C.P.f = f0;
-        add('s', 'leading edge shape', NaN, sprintf('foremost point at %.2f %% of the length', 100*z1), '', 'compare by eye: the solver uses a blunt edge');
+        add('s', 'leading edge shape', NaN, sprintf('foremost point at %.2f %% of the length', 100*Q.zetaMin), '', 'compare by eye: the solver uses a blunt edge');
+    end
+    function pair(name, e, k)
+        w = e <= o.TolPair;  note = '';
+        if ~w && e < o.TolDist, w = NaN;  note = sprintf('profile %d; more than rounding. TurboGrid takes an edge as cut-off if r and z of both corners agree and states no tolerance: look what it made of it', k); elseif ~w, note = sprintf('profile %d', k); end
+        add('s', name, w, sprintf('%.6f mm apart', 1e3*e), sprintf('%.6f mm, or %.4f to look at', 1e3*o.TolPair, 1e3*o.TolDist), note);
     end
     function add(part, name, ok, value, limit, note)
         if isnan(ok), st = 'unverified'; elseif ok, st = 'pass'; else, st = 'fail'; end
@@ -154,12 +170,6 @@ if nargout == 0, show(1); end
         fprintf(fid, 'RETURNED GEOMETRY: %s   (camber: %s, surfaces: %s)\n', upper(C.status), C.camber, C.surfaces);
         for k = 1:numel(C.item), a = C.item(k);  fprintf(fid, '  %-10s  %-26s %-52s [%s] %s\n', a.status, a.name, a.value, a.limit, a.note); end
     end
-end
-
-function X = turn(X, a), X = [X(:,1)*cos(a) + X(:,2)*sin(a), -X(:,1)*sin(a) + X(:,2)*cos(a), X(:,3)]; end
-
-function e = offCentre(X, g)
-q = projectOnBlade(X, g);  i = q.zeta > 0.1 & q.zeta < 0.9;  e = mean(q.n(i & q.n > 0)) + mean(q.n(i & q.n < 0));
 end
 
 function s = unit(u)

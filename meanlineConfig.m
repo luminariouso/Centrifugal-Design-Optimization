@@ -206,6 +206,7 @@ cfg.opts.export.name            = 'impeller';
 cfg.opts.export.writeSurfaces   = true;    % pressure/suction surfaces
 cfg.opts.export.Nlayers         = 5;       % spanwise layers: surfaces CSV and BladeGen file
 cfg.opts.export.trailingEdge    = 'normal';  % 'constantRadius' adds files with both flanks cut at r2 (docs/16); analysis unchanged
+cfg.opts.export.sections        = 'spanFraction';  % 'revolution': same cut flanks, profiles on surfaces of revolution, common r and z of both edge points (docs/16)
 
 cfg.opts.verbose                = false;
 
