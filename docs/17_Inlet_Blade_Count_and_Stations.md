@@ -286,6 +286,7 @@ Its first part moves the loss from mid passage to the tip. Its second part turns
 | Two throat calculations in one budget | right: 6.91 and 7.07 points | section 6 |
 | Inverse ratio in the choking loss, also in Kovář et al. (2021) (20) | right, read on the publisher's page | [15](15_Primary_Source_Verification.md), section 6: now a *suspected* inversion, with both limits |
 | Mean radius used, three angles | added | section 2 |
+| 2019.54 J/kg does not show which average Aungier recommends (third review, of `d57d753`) | right. It isolates one term under one convention. The convention itself hangs on p. 82, [19](19_Printed_Pages_To_Read.md) | wording only |
 | Eckardt thickness from velocity plots; DLR and NASA records | noted as leads, not read | 15, section 9 |
 
 ## 10. Limits, and how to repeat it
