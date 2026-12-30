@@ -13,9 +13,12 @@ function [P, S, T, t] = bladeFlankAt(geo, f)
 % RANGE  f a little below 0 or above 1 continues the straight line element and
 %   the linear thickness past hub or shroud. Used for sections that must
 %   end exactly on the contour; a construction of this project.
+% FLANK FORM  only the package's normal form. A geometry marked with another one
+%   (geo.flanks, branch dev/ruled-blade-surfaces) is refused, not misread.
 % INPUT  geo  camber3D_hub, camber3D_shr, thick_hub, thick_shr (or thick)
 %        f    scalar, or (N x 1), one value per station
 % OUTPUT P, S (N x 3) [m]; T (N x 3) unit normal; t (N x 1) thickness [m]
+if isfield(geo, 'flanks') && ~strcmp(geo.flanks, 'normal'), error('bladeFlankAt: only flanks normal to the camber at every span; this geometry has ''%s''.', geo.flanks); end
 H = geo.camber3D_hub;  Q = geo.camber3D_shr;  N = size(H, 1);  f = f(:).*ones(N, 1);
 if isfield(geo, 'thick_hub') && isfield(geo, 'thick_shr'), a = geo.thick_hub(:);  b = geo.thick_shr(:); else, a = geo.thick(:);  b = a; end
 i = [2, 3:N, N];  j = [1, 1:N-2, N-1];                                  % neighbours of bladeSurface.m

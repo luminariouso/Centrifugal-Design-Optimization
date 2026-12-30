@@ -155,6 +155,8 @@ pass = check(pass, 'the extended camber is longer than the blade and is reported
 s = bladeSurface(g, 'Nlayers', 7);  e = 0;
 for k = 1:7, [a, b] = bladeFlankAt(g, s.f(k));  e = max([e, max(max(abs(a - s.pres_xyz(:,:,k)))), max(max(abs(b - s.suct_xyz(:,:,k))))]); end
 pass = check(pass, 'bladeFlankAt at constant span fraction is bladeSurface, digit for digit', e == 0);
+w = g;  w.flanks = 'ruled';  ok = false;  try, bladeFlankAt(w, 0.5); catch, ok = true; end
+pass = check(pass, 'bladeFlankAt refuses a geometry with another flank form', ok);
 for q = 1:2
     w = C2{q,2}.geom;  n = C2{q,1};  a = bladeTrailingEdge(w, 'Nlayers', 15);  te = bladeTrailingEdge(w, 'Nlayers', 15, 'Sections', 'revolution');  r2 = w.hub_r(end);  zk = (1-te.f)*w.hub_z(end) + te.f*w.shr_z(end);
     e = max(cellfun(@(P) abs(hypot(P(end,1), P(end,2)) - r2), [te.pres te.suct]));
