@@ -4,11 +4,18 @@ map points 623, converged 623, stopped 0; speed 73576.15 rpm
 1 INLET CONTINUITY ON THE GENERATED BLADE
   flow area the sizing used against the net annulus of the generated blade; then Cm1 solved on the latter
   design            A size A gen mm2        % |      Cm1  Cm1 gen       % |     M1s     gen |   i mean      gen |  W1s/Wth      gen |    loss     gen |  ratio    gen
-  case A, 80000    5309.00   5250.89   -1.095 |  167.101  169.600  +1.495 |  1.2901  1.2941 |   -1.893   -2.262 |   1.2985   1.3015 |   8.221   8.307 | 0.84873 0.84873
-  reference        4965.23   4941.64   -0.475 |  183.407  184.681  +0.695 |  1.1851  1.1875 |   -1.183   -1.372 |   1.2002   1.2020 |   7.386   7.409 | 0.90715 0.90715
-  62/6             5915.97   5848.34   -1.143 |  145.430  147.517  +1.435 |  1.2026  1.2055 |   +2.946   +2.607 |   1.2256   1.2279 |   7.598   7.581 | 0.99813 0.99813
+  case A, 80000 *   5309.00   5250.89   -1.095 |  167.101  169.600  +1.495 |  1.2901  1.2941 |   -1.893   -2.262 |   1.2985   1.3015 |   8.221   8.307 | 0.84873 0.84873
+  reference *      4965.23   4941.64   -0.475 |  183.407  184.681  +0.695 |  1.1851  1.1875 |   -1.183   -1.372 |   1.2002   1.2020 |   7.386   7.409 | 0.90715 0.90715
+  62/6 *           5915.97   5848.34   -1.143 |  145.430  147.517  +1.435 |  1.2026  1.2055 |   +2.946   +2.607 |   1.2256   1.2279 |   7.598   7.581 | 0.99813 0.99813
   62/8             5908.37   5839.52   -1.165 |  145.661  147.794  +1.465 |  1.2045  1.2075 |   +4.721   +4.374 |   1.3692   1.3719 |   7.551   7.525 | 1.01317 1.01317
   64/14            6253.96   6181.97   -1.151 |  135.930  137.834  +1.401 |  1.2116  1.2141 |   +9.723   +9.407 |   1.7163   1.7190 |   8.383   8.314 | 1.10418 1.10418
+  * throat too small: no subsonic throat velocity, no stall ratio. The column holds W1s/a* and the loss uses a*: DIAGNOSTIC only.
+  two areas at one station: A_m = integral 2 pi r - Z t/cos(beta), with Cm in continuity; A_LE = integral 2 pi r cos(beta) - Z t, normal to the blade, in the contraction ratio (5-31)
+    case A, 80000  A_m  5250.89, A_LE  2578.24 mm2; mean radius used 34.548 mm, half of A_m at 34.567 mm; incidence hub/mean/shroud: requested -11.189 +0.000 -2.797, generated -11.146 -1.893 -2.805, with the corrected velocity -11.520 -2.262 -3.112
+    reference      A_m  4941.64, A_LE  2880.36 mm2; mean radius used 33.042 mm, half of A_m at 33.049 mm; incidence hub/mean/shroud: requested -9.336 +0.000 -2.334, generated -9.298 -1.183 -2.344, with the corrected velocity -9.457 -1.372 -2.509
+    62/6           A_m  5848.34, A_LE  3154.60 mm2; mean radius used 35.499 mm, half of A_m at 35.508 mm; incidence hub/mean/shroud: requested -0.352 +6.000 -0.088, generated -0.322 +2.946 -0.095, with the corrected velocity -0.690 +2.607 -0.373
+    62/8           A_m  5839.52, A_LE  3305.33 mm2; mean radius used 35.555 mm, half of A_m at 35.560 mm; incidence hub/mean/shroud: requested +3.508 +8.000 +0.877, generated +3.535 +4.721 +0.870, with the corrected velocity +3.159 +4.374 +0.587
+    64/14          A_m  6181.97, A_LE  3778.79 mm2; mean radius used 36.171 mm, half of A_m at 36.163 mm; incidence hub/mean/shroud: requested +14.594 +14.000 +3.648, generated +14.613 +9.723 +3.644, with the corrected velocity +14.243 +9.407 +3.391
   over all map points with a fixed or free count (623):
     change of net area, %           -2.0732 to  -0.0823, median  -0.5654
     change of Cm1, %                +0.1611 to  +2.5957, median  +0.7910
@@ -67,6 +74,34 @@ map points 623, converged 623, stopped 0; speed 73576.15 rpm
     arithmetic                           30.274   +5.695 |    529.1    445.34    0.261 |    1405.8   1428.92    0.840
     integral over the net annulus                        |             355.19    0.208 |             1511.12    0.889
 
+2b THE SAME LOSS, FOUR WAYS TO AVERAGE AND NORMALISE. q = W1^2/2; <> = 1:10:1 over hub, mean, shroud
+   J/kg are equivalent energies. Points: entropy at the inlet state
+   case A, 80000
+     <h>, RMS radius                              without metal    272.59, with   2058.69, metal alone   1786.09 J/kg | points 0.132, 1.008
+     <h>, mean radius of the package              without metal    276.43, with   2075.15, metal alone   1798.71 J/kg | points 0.134, 1.016
+     q_mean <h/q>, mean radius of the package     without metal    295.38, with   2314.92, metal alone   2019.54 J/kg | points 0.144, 1.135
+     entropy of each stream tube, mass average                                                                       | points 0.164, 1.050
+   reference
+     <h>, RMS radius                              without metal     79.64, with   1125.80, metal alone   1046.15 J/kg | points 0.047, 0.668
+     <h>, mean radius of the package              without metal     80.48, with   1131.32, metal alone   1050.85 J/kg | points 0.047, 0.671
+     q_mean <h/q>, mean radius of the package     without metal     88.14, with   1269.55, metal alone   1181.41 J/kg | points 0.052, 0.753
+     entropy of each stream tube, mass average                                                                       | points 0.062, 0.695
+   62/6
+     <h>, RMS radius                              without metal    243.75, with   1300.89, metal alone   1057.15 J/kg | points 0.143, 0.766
+     <h>, mean radius of the package              without metal    242.48, with   1305.52, metal alone   1063.04 J/kg | points 0.142, 0.769
+     q_mean <h/q>, mean radius of the package     without metal    242.47, with   1432.05, metal alone   1189.59 J/kg | points 0.142, 0.844
+     entropy of each stream tube, mass average                                                                       | points 0.095, 0.723
+   62/8
+     <h>, RMS radius                              without metal    564.18, with   1677.66, metal alone   1113.48 J/kg | points 0.331, 0.989
+     <h>, mean radius of the package              without metal    563.52, with   1683.52, metal alone   1120.00 J/kg | points 0.331, 0.992
+     q_mean <h/q>, mean radius of the package     without metal    563.35, with   1819.65, metal alone   1256.30 J/kg | points 0.330, 1.073
+     entropy of each stream tube, mass average                                                                       | points 0.251, 0.914
+   64/14
+     <h>, RMS radius                              without metal   2120.85, with   3048.63, metal alone    927.78 J/kg | points 1.249, 1.803
+     <h>, mean radius of the package              without metal   2126.20, with   3059.12, metal alone    932.92 J/kg | points 1.252, 1.809
+     q_mean <h/q>, mean radius of the package     without metal   2109.95, with   3164.22, metal alone   1054.28 J/kg | points 1.242, 1.872
+     entropy of each stream tube, mass average                                                                       | points 1.055, 1.612
+
 3 THE CORRECTION FACTOR, A (5-24), (5-25)
   coefficient sum of the design; entropy rise in points of polytropic efficiency
   design           sum w  Tt2/Tt1 fc ideal |  at inlet  fc ideal   fc actual   fc = 1 |   (32) T   (32) p  fc 1995 1995 (33)
@@ -75,6 +110,23 @@ map points 623, converged 623, stopped 0; speed 73576.15 rpm
   62/6            0.2554   1.2525   2.1991 |    7.5980    7.5980      6.8101   3.3466 |   1.1121   1.2343   1.3726    8.9339
   62/8            0.2533   1.2521   2.1963 |    7.5515    7.5515      6.7728   3.3311 |   1.1119   1.2351   1.3733    8.8942
   64/14           0.2807   1.2470   2.1657 |    8.3830    8.3830      7.4340   3.7386 |   1.1099   1.2335   1.3692    9.8322
+  zero-loss limit and entropy residual, 62/8: loss coefficient, entropy at the inlet ds/R, residual with the ideal and with the actual discharge state
+    0.000000  0.000000e+00  +0.0e+00  +0.000e+00  (second order: -0.000e+00)
+    0.000001  4.283397e-07  +0.0e+00  -1.835e-13  (second order: -1.835e-13)
+    0.001000  4.284314e-04  +0.0e+00  -1.835e-07  (second order: -1.835e-07)
+    0.010000  4.292596e-03  +0.0e+00  -1.835e-05  (second order: -1.835e-05)
+    0.100000  4.377841e-02  +0.0e+00  -1.836e-03  (second order: -1.835e-03)
+    0.253337  1.148658e-01  +0.0e+00  -1.185e-02  (second order: -1.178e-02)
+    0.500000  2.410146e-01  +0.0e+00  -4.695e-02  (second order: -4.587e-02)
+  choking loss (5-32) at 62/8 with one throat calculation per budget:
+    own spline throat        capacity over need 1.01317, X 0.86826, choking loss 6.912 points
+    throat of the package    capacity over need 1.01289, X 0.87112, choking loss 7.067 points
+  limits of the choking argument: need over capacity a = A*/(Cr Ath). A (5-32): X = 11 - 10/a. Aungier (1995b) (21) and Kovar (2021) (20), as printed: X = 10 (1.1 - a)
+    a 0.500: X -9.000 against +6.000
+    a 0.909: X +0.000 against +1.909
+    a 1.000: X +1.000 against +1.000
+    a 1.100: X +1.909 against +0.000
+    a 2.000: X +6.000 against -9.000
 
 4 THE INLET STATE, LOSS BY LOSS: between the leading edges (net annulus of the generated blade) against ahead of them (open annulus)
   points of polytropic efficiency. norm: (p01' - p1)/W1^2, the only way the inlet state enters the losses made further downstream
@@ -90,7 +142,7 @@ map points 623, converged 623, stopped 0; speed 73576.15 rpm
     wake mixing            0.1108   0.1135  +0.0027
     clearance              0.6001   0.5813  -0.0188
     supercritical Mach     0.6428   0.4231  -0.2196
-    sum                    7.4086   7.3103  -0.0984;  W1s/Wth 1.2020 / 1.1529
+    sum                    7.4086   7.3103  -0.0984;  W1s/Wth nan / nan   DIAGNOSTIC: throat too small, sonic throat velocity
     only the shock taken ahead: 7.3895 points in all
   62/8: Cm1 147.79 / 120.08, M1 shroud 1.2075 / 1.1716, mean 0.9345 / 0.8920, W1 311.27 / 299.11, norm +1.48 %
     of the incidence row: velocity term 0.2987 / 1.3306, metal term 0.7819 / 0.7370
@@ -146,6 +198,31 @@ map points 623, converged 623, stopped 0; speed 73576.15 rpm
   13 to 14 blades: capacity ratio -2.95 to -1.48 %, BL -7.4 to -7.3 %
   14 to 15 blades: capacity ratio -3.09 to -1.54 %, BL -6.9 to -6.8 %
   15 to 16 blades: capacity ratio -3.25 to -1.62 %, BL -6.5 to -6.4 %
+
+5b LOADING CEILING AND LOADING DEFINITION. Points of 80 that meet every other limit
+  ceiling    velocity in BL = 2 dW/(W1 + W2)                   11    12    13    14    15    16
+  0.80       sizing                                             0     0     0     0     7     5
+  0.80       generated blade                                    0     0     0     0     7     5
+  0.80       generated blade, its own mean radius               0     0     0     0     7     5
+  0.90       sizing                                             0     0     1    18     9     5
+  0.90       generated blade                                    0     0     1    18     9     5
+  0.90       generated blade, its own mean radius               0     0     1    18     9     5
+  1.00       sizing                                             0    15    23    18     9     5
+  1.00       generated blade                                    0    17    23    18     9     5
+  1.00       generated blade, its own mean radius               0    17    23    18     9     5
+  with capacity 1.1 or more, ceiling 0.90: 14 blades 64/14: capacity 1.10343, W1s/Wth 1.7168
+  smallest count that keeps the ceiling, points that then meet every limit (a sweep over 11 to 16 blades, no design run):
+    0.80, sizing           counts 14: 1, 15: 69, 16: 10; 8 of 80 points
+    0.80, generated blade  counts 14: 1, 15: 70, 16: 9; 8 of 80 points
+    0.90, sizing           counts 13: 22, 14: 58; 18 of 80 points
+    0.90, generated blade  counts 13: 22, 14: 58; 18 of 80 points
+    1.00, sizing           counts 12: 56, 13: 24; 28 of 80 points
+    1.00, generated blade  counts 12: 59, 13: 21; 30 of 80 points
+  stall ratio: 11 blades pass 37, fail 5, unavailable 38 (throat too small); 12 blades pass 33, fail 3, unavailable 44 (throat too small); 13 blades pass 23, fail 1, unavailable 56 (throat too small); 14 blades pass 18, fail 0, unavailable 62 (throat too small); 15 blades pass 9, fail 0, unavailable 71 (throat too small); 16 blades pass 5, fail 0, unavailable 75 (throat too small)
+  change by the velocity of the generated blade, all 623 points: BL -0.275 to -0.043 %, D_eq +0.0005 to +0.0030, W2/W1 -0.0042 to -0.0006; its mean radius is -0.011 to +0.043 mm from the one used
+  62 deg, 13 blades reach 0.90 at 6.527 deg with the velocity of: sizing
+  62 deg, 13 blades reach 0.90 at 6.901 deg with the velocity of: generated blade
+  62 deg, 13 blades reach 0.90 at 6.920 deg with the velocity of: generated blade, its own mean radius
 
 6 THE JUMP AT 62 DEG
    i req |   Z      BL ratio gen   W1s/Wth |    13: BL     ratio |    14: BL     ratio

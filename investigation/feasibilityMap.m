@@ -1,4 +1,4 @@
-function feasibilityMap(outFile, geo, N, aList, iList, Z)
+function feasibilityMap(outFile, geo, N, aList, iList, Z, more)
 % FEASIBILITYMAP  Which inlet flow angle and requested incidence let the JetCat duty pass? A map, not an optimisation.
 %
 %   feasibilityMap('map.json', {}, 73576.15382, 46:2:64, 0:2:14)        the blade thickness of the package
@@ -24,9 +24,10 @@ function feasibilityMap(outFile, geo, N, aList, iList, Z)
 here = fileparts(mfilename('fullpath'));  addpath(fileparts(here));  addpath(fullfile(fileparts(here), 'verification'));
 ws = warning('off', 'all');  deg = pi/180;  P = struct([]);
 if nargin < 6, Z = NaN; end
+if nargin < 7, more = {}; end                % further name/value pairs for meanlineConfig, e.g. {'opts.geom.flanks', 'ruled'}
 for a = aList
     for i = iList
-        o = [sourceOptions('D1', 'D2', 'D3', 'D4', geo{:}), {'opts.outer.Zforce', Z}];  d = [];
+        o = [sourceOptions('D1', 'D2', 'D3', 'D4', geo{:}), {'opts.outer.Zforce', Z}, more];  d = [];
         try
         evalc(['d = meanlineSolve(meanlineConfig(1, ''model'', ''jetcat'', ''N'', N, o{:}, ''opts.inlet.alpha1p_bar_deg'', a, ' ...
                '''opts.inlet.i1_bar_deg'', i, ''opts.export.writeCSV'', false, ''opts.export.writeBladeGen'', false, ''opts.export.writeSurfaces'', false));']);

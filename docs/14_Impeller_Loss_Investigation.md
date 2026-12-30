@@ -201,6 +201,7 @@ Map, not an optimisation: inlet flow angle against requested mean incidence. PR 
 | 62°, 10° | +6.0 % | 1.014 | **1.041** | 1.49 | +7.4 / +6.6 / +1.8 | 7.7 | 1.3 | 0.9 | 0.8424 |
 | 64°, 14° | +13.5 % | 1.062 | **1.103** | 1.71 | +14.6 / +9.8 / +3.6 | 8.4 | 2.0 | none | 0.8424 |
 
+- **The first two designs choke.** Their loss sums use the sonic velocity in the throat and are diagnostics, not losses of an operating point ([17](17_Inlet_Blade_Count_and_Stations.md), section 2).
 - **More incidence buys throat area and costs incidence loss.** From 62°/+8° to 64°/+14° the choking loss falls by 6.9 points and the incidence loss rises by 0.8. The present solver does not show this trade.
 - **Hub incidence of 5 to 10° is not unusual** in transonic turbocharger impellers (CR p. 386). The tip should stay near the unique-incidence condition.
 - **Loading is not the limit here:** $BL\le0.90$, $D_{eq}$ below 1.6 (stall above 2, A p. 67).
@@ -334,7 +335,7 @@ Received and read: Aungier (1995b), Eckardt (1976), Krain, Hoffmann & Pak (1995)
 
 | Paper | What it settles |
 |---|---|
-| Aungier (2000), pages 58, 80, 82, 84 as images | (4-12), (5-25), the metal term of (5-27), (5-37) to (5-39) |
+| Aungier (2000), pages 58, 80, 82 to 85 as images | (4-12), (5-25), the metal term of (5-27), (5-37) to (5-39) |
 | [Eckardt 1975](https://doi.org/10.1115/1.3445999) (not read in full) | test rig and complete map of the impeller of Eckardt (1976), for step 2B-3 |
 | Pak, Krain & Hoffmann 1992, AGARD CP-537, paper 17 (not read in full) | transonic impeller with full blades only, for step 2B-5 |
 | [Ibaraki et al. 2003](https://doi.org/10.1115/1.1540117) (not read in full) | size of the shock and leakage interaction, geometry |

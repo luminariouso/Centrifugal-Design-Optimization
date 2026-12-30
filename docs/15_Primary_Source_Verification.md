@@ -15,7 +15,7 @@
 
 1. **Your reviewer was right.** All 160 generated ratios were missing. They are now complete: **1.01289** at 62°/+8° and **1.10343** at 64°/+14°, as predicted.
 2. **More designs pass.** With the generated blade 18 of 80 points have a contracted ratio above 1, not 13. One point, 64°/+14°, reaches 1.1 and has no choking loss.
-3. **The original equations confirm A00**, with four differences: the metal term, the wake mixing, the correction factor, and the first term of the tip blockage. A fifth, in the choking loss, is a printing error in A95.
+3. **The original equations confirm A00**, with four differences: the metal term, the wake mixing, the correction factor, and the first term of the tip blockage. A fifth, in the choking loss, looks like an inverted ratio in A95 (section 6).
 4. **Inlet station: between the blades.** Neither text says it outright for the impeller inlet, but five pieces of evidence point there. **My recommendation in 14, "ahead of the blades", was wrong.** The package's own inlet velocity is the matching one.
 5. **Shocks:** both texts treat them alike, and neither gives an equation.
 6. **I found two transcription errors of my own** in the loss module of 14 (section 8). The explicit loss totals rise from 4.7-7.5 to **6.6-8.4 points**.
@@ -161,10 +161,20 @@ $\Delta q$ in A95 is a head over $U_2^2$. $\bar\omega$ in A00 is a pressure loss
 | **Correction factor** | (31) to (33), p. 363 | (5-24), (5-25), p. 80 | **differs**: head loss against total pressure loss |
 | Range | $\phi$ 0.009-0.15, PR to about 3.5; turbochargers to 4.2 | $\phi$ 0.009-0.16, PR as before, p. 70 | JetCat: $\phi$ 0.126, PR 3.60, $U_2/a_{01}$ 1.44. His highest tabulated value is 1.38 |
 
-**The choking loss in A95.** Printed: $x=10\,(1.1-A^*_{th}/(C_rA_{th})$, with a bracket missing. Taken literally, the loss vanishes when the throat chokes and grows when it opens. At 64°/+14° it gives $x=1.94$, at the choked reference design $x=-0.02$ [N]. A00 has the ratio the other way round, which has the right limits. **Use A00 (5-32).**
+**The choking loss in A95: a suspected inversion.** Printed: $x=10\,(1.1-A^*_{th}/(C_rA_{th})$, with a bracket missing. A00 (5-32) has the ratio the other way round. [Kovář et al. 2021](https://doi.org/10.3390/en14248545), eq. (20), print it as A95 does. With $a=A^*/(C_rA_{th})$, need over capacity [N]:
+
+| $a$ | Throat | $x$, A00: $11-10\,C_rA_{th}/A^*=11-10/a$ | $x$ as printed in A95 and Kovář: $11-10a$ |
+|---|---|---|---|
+| 0.5 | twice as large as needed | -9: no loss | +6: a large loss |
+| 0.909 | the limit of 1.1 | 0 | +1.9 |
+| 1.0 | just passes | +1 | +1 |
+| 1.1 | chokes | +1.9 | 0: no loss |
+| 2.0 | half as large as needed | +6: a large loss | -9: no loss |
+
+The printed 1995 form rewards a throat that is too small. That is why I suspect an inversion, and why **A00 (5-32) is the version used here**. An erratum or the definition of the symbols in the original would settle it; I have neither.
 
 **Constants confirmed on the printed page of A95:** 0.4 (0.8), 1.75, 0.5 (1), 0.05 and 7, 2 (4), 48 (24), 12 (6), $D_{eq}=2$, 0.816, 0.2 (0.4). In brackets the value in the notation of A00.
-**Still to be read on the printed page of A00:** (4-12), (5-25), the metal term of (5-27), and (5-37) to (5-39).
+**Still to be read on the printed page of A00:** pages 58, 80, 82, 83, 84, 85: (4-12), (5-25), the metal term of (5-27), (5-32), (5-37) to (5-39) and (5-41), (5-42).
 
 ## 7. Mixing: which of his two versions?
 
@@ -214,6 +224,8 @@ Both sat in `investigation/impeller1d.py`. The package never used them. The comp
 
 The missing parts are probably in:
 - [Eckardt 1975](https://doi.org/10.1115/1.3445999) (not read in full): test rig details and the complete map, according to Eckardt 1976.
+- Eckardt's blade thickness: Kovář et al. (2021), section 4, rebuilt it from velocity plots, says your reviewer. Such values are digitised and need an uncertainty.
+- Two records your reviewer named, not read: [DLR 37926](https://elib.dlr.de/37926/) and NASA index entry N94-34447.
 - Pak, Krain & Hoffmann 1992, AGARD CP-537, paper 17 (not read in full): the same main dimensions **with full blades only**. A better match for this package than the splitter version.
 
 ## 10. Decisions for you

@@ -19,7 +19,7 @@ AREAS = ('geometric', 'sizing', 'generated', 'open')
 def set1995(p, b, T):
     """Head losses U2^2 dq [J/kg] of the 1995 paper, eqs (15) to (28). b: result of lossBudget for the same state, T: capacity()."""
     s, d = b['state'], p.d; o, c = d['outer'], d['coeff']
-    W1, W2, Wth = b['W1'], b['W2'], b['Wth']; b1, b2 = p.rs - p.rh, d['geom']['b2geo']; h = {}
+    W1, W2, Wth = b['W1'], b['W2'], b['WthUsed']; b1, b2 = p.rs - p.rh, d['geom']['b2geo']; h = {}
     inc = [0.4*(float(s.flow(r)['W']) - s.Cm1/math.cos(float(p.beta_le(r))))**2 for r in (p.rh, p.rm, p.rs)]        # (16)
     h['incidence'] = p.weigh(*inc)
     h['entrance diffusion'] = max(0.4*(W1 - Wth)**2 - h['incidence'], 0)                                             # (17)
@@ -64,6 +64,7 @@ def curvature(p):
 
 def report(n, d):
     p = I.Impeller(d); T = I.Throat(p); th = d['throat']; pts = 100/(p.k*math.log(d['stage']['tau'])); G = {a: T.capacity(a) for a in AREAS}
+    if not T.capacity('generated')['ratio'] >= 1: n = n + '  [THROAT TOO SMALL: every loss below is a diagnostic with sonic throat velocity]'
     print(f"\n==== {n}: Z {p.Z}, stage PR {d['stage']['PR_stage']:.4f}, flow coefficient {d['coeff']['phi']:.4f}, U2/a01 {p.U2/math.sqrt(p.g*p.R*p.T01):.4f}")
     print(f"throat area: independent {1e6*T.A:.3f}, package {1e6*th['A_th']:.3f} mm2 ({100*(T.A/th['A_th'] - 1):+.3f} %)")
     for a in AREAS:
@@ -78,10 +79,13 @@ def report(n, d):
     for ahead in (False, True):
         b = I.lossBudget(p, ahead=ahead); s = b['state']; h, fc, x95, D = set1995(p, b, G['generated']); w = b['w']; q = b['W1']**2/2
         print(f" inlet velocities {'AHEAD of' if ahead else 'BETWEEN'} the blades: Cm1 {s.Cm1:.2f}, W1 {b['W1']:.2f} m/s, Mach hub/mean/shroud " + '/'.join(f"{float(s.flow(r)['M']):.4f}" for r in (p.rh, p.rm, p.rs)))
-        metal = w['incidence']*q - h['incidence']
+        # what the 2000 form adds, in two steps, both 1:10:1 at the package's mean radius: the average (local energies in 1995, local
+        # coefficients times the mean W1^2/2 in 2000), then the metal term alone in the second average (review of 29 December 2026)
+        co = lambda metal: s.weigh(*[float(s.aungier(r, float(p.beta_le(r)), metal=metal)/(s.flow(r)['W']**2/2)) for r in (p.rh, p.rm, p.rs)])*q
+        step = co(False) - h['incidence']; metal = co(True) - co(False)
         print('   J/kg        1995     2000   difference')
         for a in h:
-            print(f"   {a:19s}{h[a]:8.2f} {w[a]*q:8.2f} {w[a]*q - h[a]:+10.2e}" + (f"   metal term, 2000 only: {metal:.2f}" if a == 'incidence' else ''))
+            print(f"   {a:19s}{h[a]:8.2f} {w[a]*q:8.2f} {w[a]*q - h[a]:+10.2e}" + (f"   of it: metal term, 2000 only {metal:.2f}; other average {step:.2f}" if a == 'incidence' else ''))
         print(f"   normal shock        {'':8s} {w['normal shock']*q:8.2f}   no equation in either text; perfect-gas normal shock")
         tot = sum(h.values()) + w['normal shock']*q; e95 = entropy1995(p, tot, fc); e00 = b['total']
         e0m = I.lossBudget(p, incidence='kovar14', ahead=ahead, mixing='aungier1995')['total']

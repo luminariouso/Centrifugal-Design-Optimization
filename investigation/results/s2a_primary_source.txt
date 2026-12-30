@@ -1,7 +1,7 @@
 # primarySource.py check.json designs1.json; same designs. Calculated values; nothing here is compared with a measurement.
 Aungier (1995b) against Aungier (2000) on generated impellers. Points: entropy rise over cp ln(tau).
 
-==== P_54p2304_0: Z 13, stage PR 3.6000, flow coefficient 0.1264, U2/a01 1.4408
+==== P_54p2304_0  [THROAT TOO SMALL: every loss below is a diagnostic with sonic throat velocity]: Z 13, stage PR 3.6000, flow coefficient 0.1264, U2/a01 1.4408
 throat area: independent 2717.060, package 2718.014 mm2 (-0.035 %)
   geometric  x nan Cr 1.00000 capacity/need 0.91043 Wth nan W1s/Wth nan | CHOKES, X +1.896, X as printed in 1995 +0.016
   sizing     x 1.0847 Cr 0.99282 capacity/need 0.90390 Wth nan W1s/Wth nan | CHOKES, X +1.961, X as printed in 1995 -0.063
@@ -11,7 +11,7 @@ throat area: independent 2717.060, package 2718.014 mm2 (-0.035 %)
   incidence without metal, J/kg: uniform Cm1 80.5; with the curvature correction 279.1; with the velocities behind the normal shock 65.2
  inlet velocities BETWEEN the blades: Cm1 183.41, W1 313.77 m/s, Mach hub/mean/shroud 0.6233/0.9522/1.1851
    J/kg        1995     2000   difference
-   incidence             80.48  1269.55  +1.19e+03   metal term, 2000 only: 1189.08
+   incidence             80.48  1269.55  +1.19e+03   of it: metal term, 2000 only 1181.41; other average 7.67
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4771.63  4771.63  +9.09e-13
    blade loading       1405.80  1405.80  +0.00e+00
@@ -28,7 +28,7 @@ throat area: independent 2717.060, package 2718.014 mm2 (-0.035 %)
    tip blockage: 1995 (7) 0.1341, 2000 (4-12) 0.1431, package from (6-5) 0.0812; A_R 0.657
  inlet velocities AHEAD of the blades: Cm1 147.81, W1 294.38 m/s, Mach hub/mean/shroud 0.5234/0.8838/1.1263
    J/kg        1995     2000   difference
-   incidence            425.81  1455.47  +1.03e+03   metal term, 2000 only: 1029.66
+   incidence            425.81  1455.47  +1.03e+03   of it: metal term, 2000 only 1039.93; other average -10.26
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4760.94  4760.94  +9.09e-13
    blade loading       1405.80  1405.80  -2.27e-13
@@ -44,7 +44,7 @@ throat area: independent 2717.060, package 2718.014 mm2 (-0.035 %)
    package eta_I row 5.265, size row 1.528; D_eq 1.539; D5 row 0.135 against wake mixing 1995 0.069, 2000 0.113
    tip blockage: 1995 (7) 0.1320, 2000 (4-12) 0.1420, package from (6-5) 0.0812; A_R 0.657
 
-==== P_62_6: Z 13, stage PR 3.6003, flow coefficient 0.1264, U2/a01 1.4408
+==== P_62_6  [THROAT TOO SMALL: every loss below is a diagnostic with sonic throat velocity]: Z 13, stage PR 3.6003, flow coefficient 0.1264, U2/a01 1.4408
 throat area: independent 2910.676, package 2910.738 mm2 (-0.002 %)
   geometric  x nan Cr 1.00000 capacity/need 1.00519 Wth 305.63 W1s/Wth 1.3115 | entrance diffusion 0.000, choking 12.731 points, X +0.948, X as printed in 1995 +1.052
   sizing     x 1.1577 Cr 0.97515 capacity/need 0.98021 Wth nan W1s/Wth nan | CHOKES, X +1.198, X as printed in 1995 +0.798
@@ -54,7 +54,7 @@ throat area: independent 2910.676, package 2910.738 mm2 (-0.002 %)
   incidence without metal, J/kg: uniform Cm1 242.5; with the curvature correction 242.4; with the velocities behind the normal shock 242.4
  inlet velocities BETWEEN the blades: Cm1 145.43, W1 309.77 m/s, Mach hub/mean/shroud 0.5170/0.9294/1.2026
    J/kg        1995     2000   difference
-   incidence            242.48  1432.05  +1.19e+03   metal term, 2000 only: 1189.58
+   incidence            242.48  1432.05  +1.19e+03   of it: metal term, 2000 only 1189.59; other average -0.01
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4854.33  4854.33  +0.00e+00
    blade loading       1394.98  1394.98  -2.27e-13
@@ -71,7 +71,7 @@ throat area: independent 2910.676, package 2910.738 mm2 (-0.002 %)
    tip blockage: 1995 (7) 0.1370, 2000 (4-12) 0.1432, package from (6-5) 0.0793; A_R 0.587
  inlet velocities AHEAD of the blades: Cm1 120.52, W1 298.89 m/s, Mach hub/mean/shroud 0.4531/0.8915/1.1706
    J/kg        1995     2000   difference
-   incidence           1505.58  2571.55  +1.07e+03   metal term, 2000 only: 1065.97
+   incidence           1505.58  2571.55  +1.07e+03   of it: metal term, 2000 only 1107.47; other average -41.50
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4848.07  4848.07  +9.09e-13
    blade loading       1394.98  1394.98  +0.00e+00
@@ -97,7 +97,7 @@ throat area: independent 2966.579, package 2966.448 mm2 (+0.004 %)
   incidence without metal, J/kg: uniform Cm1 563.5; with the curvature correction 560.6; with the velocities behind the normal shock 560.1
  inlet velocities BETWEEN the blades: Cm1 145.66, W1 310.27 m/s, Mach hub/mean/shroud 0.5177/0.9309/1.2045
    J/kg        1995     2000   difference
-   incidence            563.52  1819.65  +1.26e+03   metal term, 2000 only: 1256.13
+   incidence            563.52  1819.65  +1.26e+03   of it: metal term, 2000 only 1256.30; other average -0.17
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4728.23  4728.23  -9.09e-13
    blade loading       1220.28  1220.28  +0.00e+00
@@ -114,7 +114,7 @@ throat area: independent 2966.579, package 2966.448 mm2 (+0.004 %)
    tip blockage: 1995 (7) 0.1336, 2000 (4-12) 0.1361, package from (6-5) 0.0787; A_R 0.545
  inlet velocities AHEAD of the blades: Cm1 120.08, W1 299.11 m/s, Mach hub/mean/shroud 0.4520/0.8920/1.1716
    J/kg        1995     2000   difference
-   incidence           2165.22  3275.53  +1.11e+03   metal term, 2000 only: 1110.31
+   incidence           2165.22  3275.53  +1.11e+03   of it: metal term, 2000 only 1167.59; other average -57.28
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4548.46  4548.46  +0.00e+00
    blade loading       1220.28  1220.28  +0.00e+00
@@ -140,7 +140,7 @@ throat area: independent 3000.415, package 3001.550 mm2 (-0.038 %)
   incidence without metal, J/kg: uniform Cm1 571.8; with the curvature correction 653.0; with the velocities behind the normal shock 568.8
  inlet velocities BETWEEN the blades: Cm1 136.29, W1 310.91 m/s, Mach hub/mean/shroud 0.4930/0.9307/1.2153
    J/kg        1995     2000   difference
-   incidence            571.81  1757.08  +1.19e+03   metal term, 2000 only: 1185.27
+   incidence            571.81  1757.08  +1.19e+03   of it: metal term, 2000 only 1185.50; other average -0.23
    entrance diffusion    51.65     0.00  -5.16e+01
    skin friction       4574.18  4574.18  +0.00e+00
    blade loading       1402.69  1402.69  +0.00e+00
@@ -157,7 +157,7 @@ throat area: independent 3000.415, package 3001.550 mm2 (-0.038 %)
    tip blockage: 1995 (7) 0.1342, 2000 (4-12) 0.1368, package from (6-5) 0.0787; A_R 0.561
  inlet velocities AHEAD of the blades: Cm1 113.81, W1 301.73 m/s, Mach hub/mean/shroud 0.4367/0.8987/1.1884
    J/kg        1995     2000   difference
-   incidence           2126.06  3189.25  +1.06e+03   metal term, 2000 only: 1063.18
+   incidence           2126.06  3189.25  +1.06e+03   of it: metal term, 2000 only 1116.54; other average -53.36
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4430.62  4430.62  +0.00e+00
    blade loading       1402.69  1402.69  +0.00e+00
@@ -183,7 +183,7 @@ throat area: independent 3059.598, package 3059.283 mm2 (+0.010 %)
   incidence without metal, J/kg: uniform Cm1 970.2; with the curvature correction 955.5; with the velocities behind the normal shock 956.4
  inlet velocities BETWEEN the blades: Cm1 145.31, W1 309.51 m/s, Mach hub/mean/shroud 0.5167/0.9286/1.2015
    J/kg        1995     2000   difference
-   incidence            970.16  2119.07  +1.15e+03   metal term, 2000 only: 1148.91
+   incidence            970.16  2119.07  +1.15e+03   of it: metal term, 2000 only 1150.87; other average -1.96
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4603.69  4603.69  +0.00e+00
    blade loading       1237.03  1237.03  +2.27e-13
@@ -200,7 +200,7 @@ throat area: independent 3059.598, package 3059.283 mm2 (+0.010 %)
    tip blockage: 1995 (7) 0.1300, 2000 (4-12) 0.1324, package from (6-5) 0.0783; A_R 0.515
  inlet velocities AHEAD of the blades: Cm1 120.79, W1 298.79 m/s, Mach hub/mean/shroud 0.4537/0.8912/1.1699
    J/kg        1995     2000   difference
-   incidence           2687.96  3694.00  +1.01e+03   metal term, 2000 only: 1006.04
+   incidence           2687.96  3694.00  +1.01e+03   of it: metal term, 2000 only 1072.49; other average -66.45
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4435.23  4435.23  -9.09e-13
    blade loading       1237.03  1237.03  +0.00e+00
@@ -226,7 +226,7 @@ throat area: independent 3238.375, package 3237.421 mm2 (+0.029 %)
   incidence without metal, J/kg: uniform Cm1 2126.2; with the curvature correction 2181.5; with the velocities behind the normal shock 2069.7
  inlet velocities BETWEEN the blades: Cm1 135.93, W1 310.08 m/s, Mach hub/mean/shroud 0.4921/0.9281/1.2116
    J/kg        1995     2000   difference
-   incidence           2126.20  3164.22  +1.04e+03   metal term, 2000 only: 1038.02
+   incidence           2126.20  3164.22  +1.04e+03   of it: metal term, 2000 only 1054.28; other average -16.25
    entrance diffusion    77.23     0.00  -7.72e+01
    skin friction       4488.26  4488.26  +0.00e+00
    blade loading       1261.16  1261.16  +0.00e+00
@@ -243,7 +243,7 @@ throat area: independent 3238.375, package 3237.421 mm2 (+0.029 %)
    tip blockage: 1995 (7) 0.1286, 2000 (4-12) 0.1295, package from (6-5) 0.0775; A_R 0.469
  inlet velocities AHEAD of the blades: Cm1 114.64, W1 301.35 m/s, Mach hub/mean/shroud 0.4387/0.8977/1.1861
    J/kg        1995     2000   difference
-   incidence           4085.56  4985.03  +8.99e+02   metal term, 2000 only: 899.48
+   incidence           4085.56  4985.03  +8.99e+02   of it: metal term, 2000 only 995.78; other average -96.31
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       4354.21  4354.21  -9.09e-13
    blade loading       1261.16  1261.16  +2.27e-13
@@ -259,7 +259,7 @@ throat area: independent 3238.375, package 3237.421 mm2 (+0.029 %)
    package eta_I row 5.265, size row 1.527; D_eq 1.526; D5 row 0.159 against wake mixing 1995 0.081, 2000 0.133
    tip blockage: 1995 (7) 0.1256, 2000 (4-12) 0.1261, package from (6-5) 0.0775; A_R 0.469
 
-==== M1_A: Z 14, stage PR 4.3254, flow coefficient 0.1163, U2/a01 1.5666
+==== M1_A  [THROAT TOO SMALL: every loss below is a diagnostic with sonic throat velocity]: Z 14, stage PR 4.3254, flow coefficient 0.1163, U2/a01 1.5666
 throat area: independent 2382.306, package 2382.431 mm2 (-0.005 %)
   geometric  x nan Cr 1.00000 capacity/need 0.85451 Wth nan W1s/Wth nan | CHOKES, X +2.455, X as printed in 1995 -0.703
   sizing     x 1.1375 Cr 0.98110 capacity/need 0.83836 Wth nan W1s/Wth nan | CHOKES, X +2.616, X as printed in 1995 -0.928
@@ -269,7 +269,7 @@ throat area: independent 2382.306, package 2382.431 mm2 (-0.005 %)
   incidence without metal, J/kg: uniform Cm1 276.4; with the curvature correction 244.3; with the velocities behind the normal shock 213.8
  inlet velocities BETWEEN the blades: Cm1 167.10, W1 334.20 m/s, Mach hub/mean/shroud 0.5887/1.0089/1.2901
    J/kg        1995     2000   difference
-   incidence            276.43  2314.92  +2.04e+03   metal term, 2000 only: 2038.48
+   incidence            276.43  2314.92  +2.04e+03   of it: metal term, 2000 only 2019.54; other average 18.94
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       6321.80  6321.80  +1.82e-12
    blade loading       1432.04  1432.04  -2.27e-13
@@ -286,7 +286,7 @@ throat area: independent 2382.306, package 2382.431 mm2 (-0.005 %)
    tip blockage: 1995 (7) 0.1499, 2000 (4-12) 0.1537, package from (6-5) 0.0813; A_R 0.624
  inlet velocities AHEAD of the blades: Cm1 130.48, W1 317.48 m/s, Mach hub/mean/shroud 0.4924/0.9490/1.2388
    J/kg        1995     2000   difference
-   incidence            597.04  2412.55  +1.82e+03   metal term, 2000 only: 1815.51
+   incidence            597.04  2412.55  +1.82e+03   of it: metal term, 2000 only 1822.47; other average -6.96
    entrance diffusion     0.00     0.00  +0.00e+00
    skin friction       6208.70  6208.70  +0.00e+00
    blade loading       1432.04  1432.04  -2.27e-13
@@ -301,3 +301,4 @@ throat area: independent 2382.306, package 2382.431 mm2 (-0.005 %)
    2000 set by term, points: normal shock 0.042, incidence 1.282, entrance diffusion 0.000, skin friction 3.300, blade loading 0.761, hub to shroud 1.327, distortion 0.092, wake mixing 0.122, clearance 0.511, supercritical Mach 0.581
    package eta_I row 5.290, size row 1.563; D_eq 1.531; D5 row 0.145 against wake mixing 1995 0.074, 2000 0.122
    tip blockage: 1995 (7) 0.1467, 2000 (4-12) 0.1511, package from (6-5) 0.0813; A_R 0.624
+

@@ -317,7 +317,10 @@ def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing
     area: throat area used for Wth and the choking argument, 'geometric', 'sizing' or 'generated' (class Throat).
     mixing: 'aungier2000' (5-37) to (5-39), meridional component only; 'aungier1995' eq (26), whole relative velocity.
     Coefficients refer to p01' - p1 at the inlet mean radius. Read from a scanned text layer: check signs and constants on the page.
-    Returns coefficients and, for each, ds/R of the sum split in proportion."""
+    Returns coefficients and, for each, ds/R of the sum split in proportion.
+    CHOKED DESIGNS (choked=True, no subsonic throat velocity exists): Wth and W1sWth are NaN. Friction (5-33) and entrance
+    diffusion (5-28) still need a number; they get the sonic velocity a*. Such a budget is a DIAGNOSTIC, not a loss of an
+    operating point, and does not belong in a comparison. W1sAstar = W1s/a* is reported apart: it is not the stall ratio (5-29)."""
     d, o, th, c = p.d, p.d['outer'], p.d['throat'], p.d['coeff']
     if '_throat' not in p.__dict__:
         p._throat = Throat(p)
@@ -373,6 +376,6 @@ def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing
     tot = sum(w.values()); ds = -math.log(1 - fc*(p01r - p.p1)*tot/p02i)     # (5-24)
     X = 11 - 10*T['ratio']; chi = 0.5*(0.05*X + X**7) if X > 0 else 0.0   # (5-32)
     return dict(w=w, ds={a: ds*b/tot for a, b in w.items()}, total=ds, choking=chi, X=X, Deq=Deq, dW=dW, cf=cf, Re=Re, dH=dH, Wmax=Wmax, Mcr=Mcr,
-                IL=mcl*Ucl/(2*U2*p.m), W1sWth=float(p.flow(p.rs)['W'])/Wth, Wth=Wth, fc=fc, L=L, choked=T['Wth'] != T['Wth'],
+                IL=mcl*Ucl/(2*U2*p.m), W1sWth=float(p.flow(p.rs)['W'])/T['Wth'], W1sAstar=float(p.flow(p.rs)['W'])/T['a_star'], Wth=T['Wth'], WthUsed=Wth, fc=fc, L=L, choked=T['Wth'] != T['Wth'],
                 dsChoking=-math.log(max(1 - fc*(p01r - p.p1)*(tot + chi)/p02i, 1e-300)) - ds, W1=W1, W2=W2, Cm2=Cm2, mix=mix, Wu2=Wu2, Wsep=Wsep, LB=LB,
                 T01r=T01r, T02r=T02r, p01r=p01r, p02i=p02i, state=p)
