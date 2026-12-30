@@ -94,6 +94,7 @@ cfg.opts.geom.TaperRatio        = 0.40;    % t_shroud/t_hub ('tapered')
 cfg.opts.geom.thickness_basis   = '';      % where the blade thickness comes from, in words (report and CSV only)
 cfg.opts.geom.LEfrac            = 0.10;
 cfg.opts.geom.TEfrac            = 0;       % 0 disables the TE blend
+cfg.opts.geom.flanks            = 'normal'; % 'ruled' = straight lines between hub and shroud, Aungier p. 146, Schiff p. 46; for review (docs/18)
 cfg.opts.geom.Nchi              = 40;      % steps along a quasi-normal, Schiff (3.61), (C.8)
 
 cfg.opts.diffuser.r3_r2         = 1.10;
@@ -716,6 +717,9 @@ if ~(strcmpi(ex.inletAngleLaw, 'linear') && strcmpi(ex.generatedTarget, 'off'))
     if ~strcmpi(cfg.opts.source.incidenceLimit, 'off')
         error('meanlineConfig: opts.experiment and opts.source.incidenceLimit both set the incidence; use one.');
     end
+end
+if ~any(strcmp(cfg.opts.geom.flanks, {'normal','ruled'}))
+    error('meanlineConfig: opts.geom.flanks must be ''normal'' or ''ruled''.');
 end
 if ~ischar(cfg.opts.geom.thickness_basis)
     error('meanlineConfig: opts.geom.thickness_basis must be text.');

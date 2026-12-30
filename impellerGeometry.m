@@ -144,6 +144,9 @@ function geo = impellerGeometry(inletDesign, outer, r2, r1h, phi, varargin)
 %              'net' = Schiff eq (3.61), local blade metal removed with the
 %              local blade angle, radius and thickness in Nchi steps (D1, F6)
 %   'Nchi'     steps of (3.61) along the quasi-normal            (default 40)
+%   'Flanks'   'normal' (default) or 'ruled'; only noted in geo.flanks, which
+%              bladeSurface, impellerThroat and leadingEdgeIncidence read.
+%              Contours, camber and thickness at hub and shroud do not change
 %   'Quiet'    no console note                                   (default false)
 %
 % Output struct "geo": dzI, RC, L2, alphaC2h, b2geo, K, betaBarH,
@@ -200,6 +203,7 @@ p.addParameter('Npts', 101);
 p.addParameter('Stations', 'rotatedX');      % 'arcLength' = Schiff App. B (D1/F1)
 p.addParameter('MidArea', 'gross');          % 'net' = Schiff eq (3.61)     (D1/F6)
 p.addParameter('Nchi', 40);                  % increments of (3.61) along the quasi-normal
+p.addParameter('Flanks', 'normal');          % 'ruled' = Aungier p. 146, Schiff p. 46
 p.addParameter('Quiet', false);              % suppress the 'spline' note inside loops
 p.addParameter('ExportDir', 'CAD_export');
 p.addParameter('Verbose', false);
@@ -599,6 +603,9 @@ if ~isempty(expDir)
     fclose(fid);
     geo.files{end+1} = fpar;
 end
+
+if ~any(strcmp(p.Results.Flanks, {'normal','ruled'})), error('impellerGeometry: Flanks must be normal or ruled.'); end
+if strcmp(p.Results.Flanks, 'ruled'), geo.flanks = 'ruled'; end     % no field in the default case: same struct as before
 
 if chatty
     fprintf('impellerGeometry: dzI=%.2f mm RC=%.2f mm L2=%.2f mm b2geo=%.3f mm K=%.4f TEwrap=%.2f deg gap %.2f->%.2f mm\n', ...

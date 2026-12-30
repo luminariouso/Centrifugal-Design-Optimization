@@ -48,6 +48,8 @@ function le = leadingEdgeIncidence(geo, inlet, Z)
 %     the radii that halve A_size and A_real [m]
 %   ALE_req, ALE_real leading-edge area normal to the blade, Casey &
 %   Robinson (2021) eq (11.29), p. 355, with either blade angle [m^2]
+% With geo.flanks = 'ruled' the metal is that of the ruled blade,
+% ruledThickness.m; the sizing keeps its own, so A_need does not change.
 % No iteration.
 deg = pi/180;
 st = inlet.state;  r1h = inlet.r1h;  r1s = inlet.r1s;
@@ -88,6 +90,9 @@ m.consistent = all(abs(diff([m.t_hub; m.t_shr], 1, 2)) < 1e-12);
 n = 400;  e = linspace(r1h, r1s, n+1);  rc = 0.5*(e(1:n) + e(2:n+1));  w = (r1s - r1h)/n;
 fc = (rc - r1h)/(r1s - r1h);  t = geo.thick_hub(1) + (geo.thick_shr(1) - geo.thick_hub(1))*fc;
 bR = arrayfun(@(f) surfAngle(f, XH, XS, dH, dS), fc);
+if isfield(geo, 'flanks') && strcmp(geo.flanks, 'ruled')        % straight flanks: thinner between hub and shroud
+    t = ruledThickness(fc, geo.thick_hub(1), geo.thick_shr(1), surfAngle(0, XH, XS, dH, dS), bR, surfAngle(1, XH, XS, dH, dS));
+end
 m.A_need = st.A1_eff;
 m.A_req  = sum(2*pi*rc - Z*t./cos(breq(rc)))*w;
 m.A_real = sum(2*pi*rc - Z*t./cos(bR))*w;

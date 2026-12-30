@@ -41,6 +41,21 @@ function surf = bladeSurface(geo, varargin)
 % differences at the ends.
 % ======================================================================
 %
+% ---------------------- BETWEEN HUB AND SHROUD -------------------------
+% Two formulations. geo.flanks or 'Flanks' selects:
+%   'normal' (default) +-t/2 along the local normal of the camber surface at
+%            EVERY span; t linear in span. A choice of this package.
+%   'ruled'  +-t/2 along the normal at hub and shroud only; between them the
+%            pressure points are joined by straight lines, and the suction
+%            points likewise. Aungier (2000), sec 7.5, p. 146, for three-
+%            dimensional blades; Schiff (2013), p. 46, after (4.49).
+% The two agree at hub and shroud and share the camber surface: the mid point
+% of the ruled flanks is (1-f) X_h + f X_s as well. Between, the ruled blade
+% is thinner, because the hub and shroud normals point in different
+% directions. t_layer then holds the thickness left normal to the camber,
+% (pres - suct) . T. For review, docs/18; not the default.
+% ======================================================================
+%
 % Inputs
 %   geo   struct from impellerGeometry. Requires camber3D_hub,
 %         camber3D_shr, zeta; uses thick_hub/thick_shr when present and
@@ -50,6 +65,7 @@ function surf = bladeSurface(geo, varargin)
 %   'ExportDir'  folder for CSV export; '' disables           (default '')
 %   'Name'       base filename                          (default 'impeller')
 %   'Verbose'                                                 (default false)
+%   'Flanks'     'normal' or 'ruled'     (default geo.flanks, else 'normal')
 %
 % Output struct "surf"
 %   f           (1 x NL) span fraction of each layer
@@ -69,7 +85,11 @@ p.addParameter('Nlayers',   5);
 p.addParameter('ExportDir', '');
 p.addParameter('Name',      'impeller');
 p.addParameter('Verbose',   false);
+p.addParameter('Flanks',    '');
 p.parse(varargin{:});
+flanks = p.Results.Flanks;
+if isempty(flanks), flanks = 'normal';  if isfield(geo, 'flanks'), flanks = geo.flanks; end, end
+if ~any(strcmp(flanks, {'normal','ruled'})), error('bladeSurface: Flanks must be ''normal'' or ''ruled''.'); end
 NL     = p.Results.Nlayers;
 expDir = p.Results.ExportDir;
 base   = p.Results.Name;
@@ -151,6 +171,14 @@ for iL = 1:NL
     t_layer(:,iL)    = tL;
     pres_xyz(:,:,iL) = Xm + 0.5*tL.*That;
     suct_xyz(:,:,iL) = Xm - 0.5*tL.*That;
+end
+
+if strcmp(flanks, 'ruled')                       % Aungier p. 146, Schiff p. 46
+    for iL = 2:NL-1
+        pres_xyz(:,:,iL) = (1-f(iL))*pres_xyz(:,:,1) + f(iL)*pres_xyz(:,:,NL);
+        suct_xyz(:,:,iL) = (1-f(iL))*suct_xyz(:,:,1) + f(iL)*suct_xyz(:,:,NL);
+        t_layer(:,iL)    = sum((pres_xyz(:,:,iL) - suct_xyz(:,:,iL)).*normals(:,:,iL), 2);
+    end
 end
 
 surf.f        = f;

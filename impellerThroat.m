@@ -114,6 +114,9 @@ b1    = interp1(rs, bs, rc, 'linear', 'extrap');
 tR    = 1;
 if isfield(inlet, 'taperRatio') && ~isempty(inlet.taperRatio), tR = inlet.taperRatio; end
 tLE   = inlet.tB1*(1 + (tR - 1)*(rc - r1h)/Lle);
+if isfield(geo, 'flanks') && strcmp(geo.flanks, 'ruled')        % the metal of the blade that is analysed
+    tLE = ruledThickness((rc - r1h)/Lle, inlet.tB1, inlet.tB1*tR, bs(1), b1, bs(end));
+end
 wLE   = 2*pi*rc/Z.*cos(b1) - tLE;
 A_LE  = Z*(Lle/Nle)*sum(max(wLE, 0));
 

@@ -18,4 +18,5 @@ a = {'Krake',        g.Krake, ...
      'Verbose',      cfg.opts.verbose};
 if ~isnan(g.tB1), a = [a, {'tB1', g.tB1}]; end
 if ~isnan(g.tB2), a = [a, {'tB2', g.tB2}]; end
+if isfield(g, 'flanks') && ~strcmp(g.flanks, 'normal'), a = [a, {'Flanks', g.flanks}]; end
 end
