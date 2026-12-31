@@ -1,0 +1,14 @@
+# Eleven deliberate errors in copies of impellerAnalysis.m, one at a time; does testImpellerAnalysis notice? Commit 0c9a5e8a5884b12e0f58f137fca074cd5c008dcd, GNU Octave 8.4.0
+ideal state replaced by first order of the other:  CAUGHT by 9 tests
+metal term inside 0.8:  CAUGHT by 7 tests
+equal weights:  CAUGHT by 7 tests
+blade length instead of meridional length:  CAUGHT by 9 tests
+choking ratio inverted:  CAUGHT, stops: error: impellerAnalysis: the exit mass flow has no peak inside CmRange = [97.851
+curvature silently applied:  CAUGHT by 7 tests
+sizing velocity kept:  CAUGHT by 7 tests
+smooth wall:  CAUGHT by 6 tests
+whole velocity in the wake mixing:  CAUGHT by 6 tests
+missing root reported as peak:  CAUGHT, stops: error: fzero: not a valid initial bracketing
+error: called from
+    fzero at lin
+omission not stated:  CAUGHT by 2 tests

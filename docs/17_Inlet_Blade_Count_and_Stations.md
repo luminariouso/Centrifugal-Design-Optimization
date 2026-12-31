@@ -1,5 +1,7 @@
 # 17 Inlet continuity, blade count, averaging, correction factor, stations
 
+> **31 December 2026:** the meridional length $L$ used here belongs to another mean line than $L_B$ and is about 6 % too short. The hub-to-shroud loss is therefore 0.18 to 0.20 points too high and the clearance loss 0.02. Correct numbers of the analysis: [21](21_Fixed_Impeller_Analysis.md), section 6.
+
 Sprint 2A, 29 December 2026, revised 30 and 31 December. **Investigation only: no file of the package, no default and no baseline is changed.**
 Your decisions taken as given: Aungier (2000) complete, (1995) for comparison, velocity between the blades, generated contraction ratio, zero requested incidence as reference.
 
@@ -269,7 +271,7 @@ Its first part moves the loss from mid passage to the tip. Its second part turns
 | 4 | $C_{m1}$ in the analysis solver | open. My advice: solve it on the generated blade; sizing unchanged |
 | 5 | Map with a fixed count | open. My advice: report 13, 14 and 15 separately, plus the jump of section 3 as one explanatory figure |
 | 6 | Averaging | open. My advice: section 5, coefficients with 1:10:1, three angles instead of one mean |
-| 7 | Correction factor | **open, yours to decide.** Page 80 is read and leaves the state unnamed. My advice: through the entropy; for A95 only his own (32), (33) |
+| 7 | Correction factor | **decided by you:** through the entropy; the actual state as sensitivity, [21](21_Fixed_Impeller_Analysis.md). For A95 only his own (32), (33) |
 | 8 | Shock station | open. My advice: ahead of the leading edge; an interpretation |
 
 ## 9. Answers to the two reviews

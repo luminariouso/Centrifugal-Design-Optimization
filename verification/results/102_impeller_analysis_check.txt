@@ -1,0 +1,19 @@
+# impeller_analysis_check.py on results/103, commit 0c9a5e8a5884b12e0f58f137fca074cd5c008dcd, Python 3.13.18, SciPy 1.18.1
+Independent solution against impellerAnalysis.m. Largest relative difference over all results of a case.
+  54.2/0   capacity over need 0.90761 (7e-16)   throat too small, exit not evaluated in either
+  62/6     capacity over need 0.99793 (0e+00)   throat too small, exit not evaluated in either
+  62/8     capacity over need 1.01289 (0e+00) | entropy no root, peak 0.99052 1e-15 | actual PR 3.29147 2e-14 | n_entropy PR 3.77585 1e-13 | n_actual PR 3.86564 2e-13
+  64/8     capacity over need 1.03695 (0e+00) | entropy PR 3.64437 5e-13 | actual PR 3.76597 7e-13 | n_entropy PR 3.76919 8e-13 | n_actual PR 3.85988 1e-12
+  62/10    capacity over need 1.04118 (0e+00) | entropy PR 3.67801 2e-13 | actual PR 3.79310 3e-13 | n_entropy PR 3.77334 3e-13 | n_actual PR 3.86525 3e-13
+  64/14    capacity over need 1.10343 (2e-16) | entropy PR 3.70743 5e-13 | actual PR 3.81631 6e-13 | n_entropy PR 3.70743 5e-13 | n_actual PR 3.81631 6e-13
+  roots 15, largest difference 9.6e-13
+
+THE OMITTED CURVATURE CORRECTION (5-26), p. 82: Cm,h1 = Cm1 (1 + kappa b1/2), Cm,s1 = Cm1 (1 - kappa b1/2), kappa = -d(alpha_C)/dm, (3-19), p. 41
+  Curvature of the mean streamline at the leading edge; entropy-preserving reading, choking loss included. In brackets: uniform Cm1, as in the analysis
+  54.2/0   kappa -16.53 1/m (hub contour -23.5, shroud contour +28.0); Cm hub -27.1 %, shroud +27.1 %; incidence hub -1.58 (-9.46), shroud -8.57 (-2.51) deg; shock, incidence, diffusion 0.0333 (0.0269)
+  62/6     kappa  -1.44 1/m (hub contour -23.5, shroud contour +68.1); Cm hub -2.6 %, shroud +2.6 %; incidence hub -0.00 (-0.69), shroud -0.88 (-0.37) deg; shock, incidence, diffusion 0.0300 (0.0298)
+  62/8     kappa  +0.68 1/m (hub contour -23.5, shroud contour +65.3); Cm hub +1.2 %, shroud -1.2 %; incidence hub +2.84 (+3.16), shroud +0.83 (+0.59) deg; shock, incidence, diffusion 0.0372 (0.0372); no root with or without it; peak 0.99053 (0.99052); W1s/Wth 1.368 (1.370)
+  64/8     kappa  +6.33 1/m (hub contour -23.5, shroud contour +88.6); Cm hub +11.9 %, shroud -11.9 %; incidence hub -0.37 (+2.53), shroud +2.65 (+0.44) deg; shock, incidence, diffusion 0.0363 (0.0356); PR 3.6418 (3.6444), -0.07 %; peak 1.09385 (1.09425); W1s/Wth 1.480 (1.500)
+  62/10    kappa  +1.93 1/m (hub contour -23.5, shroud contour +61.7); Cm hub +3.5 %, shroud -3.5 %; incidence hub +6.18 (+7.07), shroud +2.27 (+1.58) deg; shock, incidence, diffusion 0.0434 (0.0432); PR 3.6775 (3.6780), -0.01 %; peak 1.09663 (1.09671); W1s/Wth 1.490 (1.497)
+  64/14    kappa  +8.90 1/m (hub contour -23.5, shroud contour +77.4); Cm hub +16.7 %, shroud -16.7 %; incidence hub +10.29 (+14.24), shroud +6.50 (+3.39) deg; shock, incidence, diffusion 0.0667 (0.0640); PR 3.6978 (3.7074), -0.26 %; peak 1.09953 (1.10107); W1s/Wth 1.686 (1.717)
+  With the curvature of the shroud contour alone the factor kappa b1/2 reaches 1.67: Cm at the shroud would be negative. The contours give no usable local value.

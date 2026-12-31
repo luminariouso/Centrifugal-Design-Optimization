@@ -42,7 +42,8 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[15 Aungier 1995 against 2000](docs/15_Primary_Source_Verification.md)** | Sprint 2A: primary-source check, inlet station, metal, shock, incidence, mixing; corrected throat ratios. Nothing implemented |
 | **[17 Inlet, blade count, stations](docs/17_Inlet_Blade_Count_and_Stations.md)** | Sprint 2A: continuity on the generated blade, corrected loading, fixed-count maps for three loading ceilings, averaging, correction factor, station of each loss; answers to two independent reviews |
 | **[19 Aungier (2000) on the page](docs/19_Aungier_2000_Printed_Pages.md)** | every equation of the loss model read on the page image, what differed, misprints in the book, one open point |
-| **[20 Closed impeller analysis](docs/20_Closed_Impeller_Analysis.md)** | his analysis closed for a fixed blade, a trial outside the package; proposal for the solver |
+| **[20 Closed impeller analysis](docs/20_Closed_Impeller_Analysis.md)** | trial of his analysis for a fixed blade, replaced by 21 |
+| **[21 Fixed impeller analysis](docs/21_Fixed_Impeller_Analysis.md)** | the optional function `impellerAnalysis.m`: exit state of a finished blade, two readings of (5-25), separate flags, the omitted curvature correction |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
@@ -59,8 +60,12 @@ meanlineReport(design, 'Sections', {'checks', 'accept'})
 ```
 
 Tests: `runTests` protects the defaults and the four frozen older baselines, `testSourceForms` the formulations by name,
-`testInletChecks` the inlet checks, the status rules and the baseline comparison itself. A comparison run never writes a
+`testInletChecks` the inlet checks, the status rules and the baseline comparison itself,
+`testImpellerAnalysis` the optional analysis below. A comparison run never writes a
 baseline, and no command replaces one.
+
+Optional, and never called by the solver: `out = impellerAnalysis(design, 'Verbose', true)` asks which exit state the loss
+model of Aungier (2000) allows for the finished blade ([docs/21](docs/21_Fixed_Impeller_Analysis.md)). It changes nothing in the design.
 
 ```matlab
 design = runMeanline;              % interactive, all three modes

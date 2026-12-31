@@ -1,5 +1,7 @@
 # 19 Aungier (2000) read on the printed page
 
+> **31 December 2026:** the meridional length $L$ used here belongs to another mean line than $L_B$ and is about 6 % too short. The hub-to-shroud loss is therefore 0.18 to 0.20 points too high and the clearance loss 0.02. Correct numbers of the analysis: [21](21_Fixed_Impeller_Analysis.md), section 6.
+
 Sprint 2A, 31 December 2026. **Investigation only: no package file, default or baseline changed.** Source: your scan of the whole book, read as page images. The text layer was not used. The critical equations were enlarged from the 300 dpi scan.
 
 **[P]** printed, **[I]** my interpretation, **[D]** derived here, **[N]** computed here. A95 = Aungier (1995), also on the page. Points = points of stage polytropic efficiency.
@@ -7,7 +9,7 @@ Sprint 2A, 31 December 2026. **Investigation only: no package file, default or b
 ## 1. Results
 
 - **All eight open items are readable, and all eight are as I had read them.**
-- **One point stays open in the print itself:** which discharge state (5-25) means. That is your decision (section 3).
+- **One point stays open in the print itself:** which discharge state (5-25) means (section 3). **Decided by you on 31 December:** entropy preserved as primary, actual state as sensitivity.
 - **Two errors of mine came to light elsewhere,** in equations I had not listed as open: the length in the clearance loss and the missing wall roughness. Together they add 0.19 to 0.30 points to the loss of a finished design.
 - **The package's impeller equations from this book are as printed,** with one exception: the inlet area in (6-4). Its effect is small (section 5).
 - **The book has four misprints** that matter for this work (section 4).

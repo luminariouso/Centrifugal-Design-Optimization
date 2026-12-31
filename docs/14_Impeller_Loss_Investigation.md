@@ -1,5 +1,7 @@
 # 14 Impeller losses and feasibility: investigation and proposed framework
 
+> **31 December 2026:** the meridional length $L$ used here belongs to another mean line than $L_B$ and is about 6 % too short. The hub-to-shroud loss is therefore 0.18 to 0.20 points too high and the clearance loss 0.02. Correct numbers of the analysis: [21](21_Fixed_Impeller_Analysis.md), section 6.
+
 | | |
 |---|---|
 | Status | **for review.** Sprint 2A investigation. Nothing in the package was changed; the performance predictions are those of [13](13_Default_Migration_Plan.md) |
@@ -299,7 +301,7 @@ At fixed $N$, lower $\dot m$ from choke in steps. Stop at A's stall criteria (5-
 | Step | Content | Done when |
 |---|---|---|
 | **2B-1 Sources** | A95 and A read on the page and compared, [15](15_Primary_Source_Verification.md), [19](19_Aungier_2000_Printed_Pages.md) | **done**, except the discharge state in (5-25), which the print leaves open |
-| **2B-2 Solver** | `impellerAnalysis.m`, opt-in, defaults untouched | tests of 6.3 pass; all baselines unchanged |
+| **2B-2 Solver** | `impellerAnalysis.m`, opt-in, defaults untouched | **done** for the impeller, [21](21_Fixed_Impeller_Analysis.md): tests of 6.3 pass, baselines unchanged. Not run in native MATLAB |
 | **2B-3 Subsonic data** | Eckardt impeller, inside A's range; blade thickness and test map still missing | prediction beside measurement, no constant changed |
 | **2B-4 Speed lines** | fixed geometry, impeller and vaneless diffuser | choke, stall and energy balance consistent |
 | **2B-5 Transonic data** | an impeller with inlet Mach number near 1.3 and full blades only | error stated; decision on a transonic extension |

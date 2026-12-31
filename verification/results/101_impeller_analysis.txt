@@ -1,0 +1,160 @@
+# impellerAnalysis(design, 'Verbose', true), commit 0c9a5e8a5884b12e0f58f137fca074cd5c008dcd, GNU Octave 8.4.0. 73 576 rpm, 0.90 kg/s. Calculated values, no comparison with a measurement
+
+==== inlet flow angle / requested incidence, deg: 54.2/0
+
+IMPELLER ANALYSIS, fixed blade, Aungier (2000). Optional; the design itself is unchanged.
+  throat screen   FAIL: contracted area over need 0.90761
+  exit closure    entropy preserved (primary) NOT EVALUATED, actual state (sensitivity) NOT EVALUATED
+  stall           inducer not evaluated (W1s/Wth NaN, limit 1.75); blade not evaluated (D_eq NaN, limit 2)
+  evidence        flow coefficient 0.1264 inside; stage pressure ratio 3.600 above detailed validation (about 3.5), within application (about 4.2); shroud Mach number 1.187, no limit stated by the source
+  inlet           Cm1 184.68 m/s, incidence hub/mean/shroud -9.46/-1.37/-2.51 deg; choking loss included
+  impeller exit                        lambda      Cm2      Cu2        I       PR    eta_p   losses   peak m
+  package, for comparison              1.0883   200.22   313.17   0.6559   3.9710   0.9066                  
+  entropy preserved (primary)             NaN      NaN      NaN      NaN      NaN      NaN               NaN
+  actual state (sensitivity)              NaN      NaN      NaN      NaN      NaN      NaN               NaN
+  assumptions:
+    omitted        (5-26), (3-19)  INLET CURVATURE CORRECTION NOT APPLIED. Cm1 is the same at hub, mean and shroud. Acts on shock, incidence and stall ratio.
+    interpretation (5-25)          Discharge state of the pressure correction: ideal, so the entropy rise is preserved (primary). As printed, actual state (sensitivity).
+    interpretation (5-27)          Inlet velocities are those between the leading edges. Not stated by the source for impellers (docs/15).
+    interpretation (5-27)          Incidence uses the velocities ahead of the normal shock. The order shock, incidence is his; the velocities are not named.
+    interpretation (5-31)          Contraction ratio with the leading-edge area of the generated blade, integrated over the span.
+    interpretation (5-28)          Throat velocity from mass and rothalpy at the rms radius of the throat.
+    interpretation (5-41)          Midpassage sonic velocity at the mean of U1 and U2.
+    interpretation (5-8)           Peak-to-valley roughness e = pi Ra, from his sine wave.
+    approximation  (6-8)           Parasitic work from the preliminary correlation. Windage (4-20) to (4-32) needs the gap behind the disk, which is not design data.
+    approximation  (5-35)          Mean stream surface axial at the inlet and radial at the exit, as the contours are generated.
+    approximation  gas             Perfect gas with constant properties. The source allows real gases.
+    evidence       range           Validated as a set on industrial compressors. Not compared with a measurement here.
+
+==== inlet flow angle / requested incidence, deg: 62/6
+
+IMPELLER ANALYSIS, fixed blade, Aungier (2000). Optional; the design itself is unchanged.
+  throat screen   FAIL: contracted area over need 0.99793
+  exit closure    entropy preserved (primary) NOT EVALUATED, actual state (sensitivity) NOT EVALUATED
+  stall           inducer not evaluated (W1s/Wth NaN, limit 1.75); blade not evaluated (D_eq NaN, limit 2)
+  evidence        flow coefficient 0.1264 inside; stage pressure ratio 3.600 above detailed validation (about 3.5), within application (about 4.2); shroud Mach number 1.206, no limit stated by the source
+  inlet           Cm1 147.52 m/s, incidence hub/mean/shroud -0.69/+2.61/-0.37 deg; choking loss included
+  impeller exit                        lambda      Cm2      Cu2        I       PR    eta_p   losses   peak m
+  package, for comparison              1.0861   200.22   313.17   0.6559   3.9714   0.9067                  
+  entropy preserved (primary)             NaN      NaN      NaN      NaN      NaN      NaN               NaN
+  actual state (sensitivity)              NaN      NaN      NaN      NaN      NaN      NaN               NaN
+  assumptions:
+    omitted        (5-26), (3-19)  INLET CURVATURE CORRECTION NOT APPLIED. Cm1 is the same at hub, mean and shroud. Acts on shock, incidence and stall ratio.
+    interpretation (5-25)          Discharge state of the pressure correction: ideal, so the entropy rise is preserved (primary). As printed, actual state (sensitivity).
+    interpretation (5-27)          Inlet velocities are those between the leading edges. Not stated by the source for impellers (docs/15).
+    interpretation (5-27)          Incidence uses the velocities ahead of the normal shock. The order shock, incidence is his; the velocities are not named.
+    interpretation (5-31)          Contraction ratio with the leading-edge area of the generated blade, integrated over the span.
+    interpretation (5-28)          Throat velocity from mass and rothalpy at the rms radius of the throat.
+    interpretation (5-41)          Midpassage sonic velocity at the mean of U1 and U2.
+    interpretation (5-8)           Peak-to-valley roughness e = pi Ra, from his sine wave.
+    approximation  (6-8)           Parasitic work from the preliminary correlation. Windage (4-20) to (4-32) needs the gap behind the disk, which is not design data.
+    approximation  (5-35)          Mean stream surface axial at the inlet and radial at the exit, as the contours are generated.
+    approximation  gas             Perfect gas with constant properties. The source allows real gases.
+    evidence       range           Validated as a set on industrial compressors. Not compared with a measurement here.
+
+==== inlet flow angle / requested incidence, deg: 62/8
+
+IMPELLER ANALYSIS, fixed blade, Aungier (2000). Optional; the design itself is unchanged.
+  throat screen   PASS: contracted area over need 1.01289
+  exit closure    entropy preserved (primary) NO ROOT, actual state (sensitivity) ROOT   THE ANSWER DEPENDS ON THE READING OF (5-25)
+  stall           inducer no (W1s/Wth 1.370, limit 1.75); blade not evaluated (D_eq NaN, limit 2)
+  evidence        flow coefficient 0.1264 inside; stage pressure ratio 3.602 above detailed validation (about 3.5), within application (about 4.2); shroud Mach number 1.207, no limit stated by the source
+  inlet           Cm1 147.79 m/s, incidence hub/mean/shroud +3.16/+4.37/+0.59 deg; choking loss included
+  impeller exit                        lambda      Cm2      Cu2        I       PR    eta_p   losses   peak m
+  package, for comparison              1.0854   200.22   313.17   0.6559   3.9699   0.9064                  
+  entropy preserved (primary)             NaN      NaN      NaN      NaN      NaN      NaN           0.99052
+  actual state (sensitivity)           1.1458   236.24   287.62   0.6037   3.2915   0.8381   13.612  1.04959
+  assumptions:
+    omitted        (5-26), (3-19)  INLET CURVATURE CORRECTION NOT APPLIED. Cm1 is the same at hub, mean and shroud. Acts on shock, incidence and stall ratio.
+    interpretation (5-25)          Discharge state of the pressure correction: ideal, so the entropy rise is preserved (primary). As printed, actual state (sensitivity).
+    interpretation (5-27)          Inlet velocities are those between the leading edges. Not stated by the source for impellers (docs/15).
+    interpretation (5-27)          Incidence uses the velocities ahead of the normal shock. The order shock, incidence is his; the velocities are not named.
+    interpretation (5-31)          Contraction ratio with the leading-edge area of the generated blade, integrated over the span.
+    interpretation (5-28)          Throat velocity from mass and rothalpy at the rms radius of the throat.
+    interpretation (5-41)          Midpassage sonic velocity at the mean of U1 and U2.
+    interpretation (5-8)           Peak-to-valley roughness e = pi Ra, from his sine wave.
+    approximation  (6-8)           Parasitic work from the preliminary correlation. Windage (4-20) to (4-32) needs the gap behind the disk, which is not design data.
+    approximation  (5-35)          Mean stream surface axial at the inlet and radial at the exit, as the contours are generated.
+    approximation  gas             Perfect gas with constant properties. The source allows real gases.
+    evidence       range           Validated as a set on industrial compressors. Not compared with a measurement here.
+
+==== inlet flow angle / requested incidence, deg: 64/8
+
+IMPELLER ANALYSIS, fixed blade, Aungier (2000). Optional; the design itself is unchanged.
+  throat screen   PASS: contracted area over need 1.03695
+  exit closure    entropy preserved (primary) ROOT, actual state (sensitivity) ROOT
+  stall           inducer no (W1s/Wth 1.500, limit 1.75); blade no (D_eq 1.485, limit 2)
+  evidence        flow coefficient 0.1264 inside; stage pressure ratio 3.600 above detailed validation (about 3.5), within application (about 4.2); shroud Mach number 1.218, no limit stated by the source
+  inlet           Cm1 138.51 m/s, incidence hub/mean/shroud +2.53/+3.98/+0.44 deg; choking loss included
+  impeller exit                        lambda      Cm2      Cu2        I       PR    eta_p   losses   peak m
+  package, for comparison              1.0854   200.22   313.17   0.6559   3.9715   0.9067                  
+  entropy preserved (primary)          1.1563   212.62   300.05   0.6291   3.6444   0.8795    9.606  1.09425
+  actual state (sensitivity)           1.1594   205.60   303.49   0.6361   3.7660   0.8937    8.224  1.12338
+  losses, points of impeller eta_p: shock 0.040, incidence 1.078, diffusion 0.000, choking 1.116, friction 3.263, bladeLoading 0.831, hubToShroud 1.683, distortion 0.356, wakeMixing 0.130, clearance 0.475, supercritical 0.634
+  assumptions:
+    omitted        (5-26), (3-19)  INLET CURVATURE CORRECTION NOT APPLIED. Cm1 is the same at hub, mean and shroud. Acts on shock, incidence and stall ratio.
+    interpretation (5-25)          Discharge state of the pressure correction: ideal, so the entropy rise is preserved (primary). As printed, actual state (sensitivity).
+    interpretation (5-27)          Inlet velocities are those between the leading edges. Not stated by the source for impellers (docs/15).
+    interpretation (5-27)          Incidence uses the velocities ahead of the normal shock. The order shock, incidence is his; the velocities are not named.
+    interpretation (5-31)          Contraction ratio with the leading-edge area of the generated blade, integrated over the span.
+    interpretation (5-28)          Throat velocity from mass and rothalpy at the rms radius of the throat.
+    interpretation (5-41)          Midpassage sonic velocity at the mean of U1 and U2.
+    interpretation (5-8)           Peak-to-valley roughness e = pi Ra, from his sine wave.
+    approximation  (6-8)           Parasitic work from the preliminary correlation. Windage (4-20) to (4-32) needs the gap behind the disk, which is not design data.
+    approximation  (5-35)          Mean stream surface axial at the inlet and radial at the exit, as the contours are generated.
+    approximation  gas             Perfect gas with constant properties. The source allows real gases.
+    evidence       range           Validated as a set on industrial compressors. Not compared with a measurement here.
+
+==== inlet flow angle / requested incidence, deg: 62/10
+
+IMPELLER ANALYSIS, fixed blade, Aungier (2000). Optional; the design itself is unchanged.
+  throat screen   PASS: contracted area over need 1.04118
+  exit closure    entropy preserved (primary) ROOT, actual state (sensitivity) ROOT
+  stall           inducer no (W1s/Wth 1.497, limit 1.75); blade no (D_eq 1.464, limit 2)
+  evidence        flow coefficient 0.1264 inside; stage pressure ratio 3.602 above detailed validation (about 3.5), within application (about 4.2); shroud Mach number 1.204, no limit stated by the source
+  inlet           Cm1 147.30 m/s, incidence hub/mean/shroud +7.07/+6.17/+1.58 deg; choking loss included
+  impeller exit                        lambda      Cm2      Cu2        I       PR    eta_p   losses   peak m
+  package, for comparison              1.0849   200.22   313.17   0.6559   3.9698   0.9064                  
+  entropy preserved (primary)          1.1516   210.61   301.04   0.6311   3.6780   0.8835    9.224  1.09671
+  actual state (sensitivity)           1.1544   204.17   304.32   0.6378   3.7931   0.8966    7.944  1.12419
+  losses, points of impeller eta_p: shock 0.033, incidence 1.312, diffusion 0.000, choking 0.837, friction 3.262, bladeLoading 0.738, hubToShroud 1.573, distortion 0.329, wakeMixing 0.150, clearance 0.492, supercritical 0.498
+  assumptions:
+    omitted        (5-26), (3-19)  INLET CURVATURE CORRECTION NOT APPLIED. Cm1 is the same at hub, mean and shroud. Acts on shock, incidence and stall ratio.
+    interpretation (5-25)          Discharge state of the pressure correction: ideal, so the entropy rise is preserved (primary). As printed, actual state (sensitivity).
+    interpretation (5-27)          Inlet velocities are those between the leading edges. Not stated by the source for impellers (docs/15).
+    interpretation (5-27)          Incidence uses the velocities ahead of the normal shock. The order shock, incidence is his; the velocities are not named.
+    interpretation (5-31)          Contraction ratio with the leading-edge area of the generated blade, integrated over the span.
+    interpretation (5-28)          Throat velocity from mass and rothalpy at the rms radius of the throat.
+    interpretation (5-41)          Midpassage sonic velocity at the mean of U1 and U2.
+    interpretation (5-8)           Peak-to-valley roughness e = pi Ra, from his sine wave.
+    approximation  (6-8)           Parasitic work from the preliminary correlation. Windage (4-20) to (4-32) needs the gap behind the disk, which is not design data.
+    approximation  (5-35)          Mean stream surface axial at the inlet and radial at the exit, as the contours are generated.
+    approximation  gas             Perfect gas with constant properties. The source allows real gases.
+    evidence       range           Validated as a set on industrial compressors. Not compared with a measurement here.
+
+==== inlet flow angle / requested incidence, deg: 64/14
+
+IMPELLER ANALYSIS, fixed blade, Aungier (2000). Optional; the design itself is unchanged.
+  throat screen   PASS: contracted area over need 1.10343, no choking loss
+  exit closure    entropy preserved (primary) ROOT, actual state (sensitivity) ROOT
+  stall           inducer no (W1s/Wth 1.717, limit 1.75); blade no (D_eq 1.477, limit 2)
+  evidence        flow coefficient 0.1264 inside; stage pressure ratio 3.602 above detailed validation (about 3.5), within application (about 4.2); shroud Mach number 1.214, no limit stated by the source
+  inlet           Cm1 137.83 m/s, incidence hub/mean/shroud +14.24/+9.41/+3.39 deg; choking loss included
+  impeller exit                        lambda      Cm2      Cu2        I       PR    eta_p   losses   peak m
+  package, for comparison              1.0840   200.22   313.17   0.6559   3.9697   0.9064                  
+  entropy preserved (primary)          1.1487   209.05   302.09   0.6333   3.7074   0.8864    8.938  1.10107
+  actual state (sensitivity)           1.1512   203.06   305.14   0.6395   3.8163   0.8988    7.733  1.12761
+  losses, points of impeller eta_p: shock 0.037, incidence 1.943, diffusion 0.000, choking -0.000, friction 3.133, bladeLoading 0.751, hubToShroud 1.655, distortion 0.309, wakeMixing 0.146, clearance 0.466, supercritical 0.498
+  assumptions:
+    omitted        (5-26), (3-19)  INLET CURVATURE CORRECTION NOT APPLIED. Cm1 is the same at hub, mean and shroud. Acts on shock, incidence and stall ratio.
+    interpretation (5-25)          Discharge state of the pressure correction: ideal, so the entropy rise is preserved (primary). As printed, actual state (sensitivity).
+    interpretation (5-27)          Inlet velocities are those between the leading edges. Not stated by the source for impellers (docs/15).
+    interpretation (5-27)          Incidence uses the velocities ahead of the normal shock. The order shock, incidence is his; the velocities are not named.
+    interpretation (5-31)          Contraction ratio with the leading-edge area of the generated blade, integrated over the span.
+    interpretation (5-28)          Throat velocity from mass and rothalpy at the rms radius of the throat.
+    interpretation (5-41)          Midpassage sonic velocity at the mean of U1 and U2.
+    interpretation (5-8)           Peak-to-valley roughness e = pi Ra, from his sine wave.
+    approximation  (6-8)           Parasitic work from the preliminary correlation. Windage (4-20) to (4-32) needs the gap behind the disk, which is not design data.
+    approximation  (5-35)          Mean stream surface axial at the inlet and radial at the exit, as the contours are generated.
+    approximation  gas             Perfect gas with constant properties. The source allows real gases.
+    evidence       range           Validated as a set on industrial compressors. Not compared with a measurement here.

@@ -1,5 +1,7 @@
 # 20 Aungier's impeller analysis closed for a fixed blade
 
+> **Replaced by [21](21_Fixed_Impeller_Analysis.md), 31 December 2026.** The analysis is now an optional function of the package. The trial below used a meridional length about 6 % too short, so its pressure ratios are up to 0.8 % too low. It is kept because the independent assessment refers to it.
+
 Sprint 2A, 31 December 2026. **A trial in the investigation folder. The package does not use it.** No constant is fitted and nothing is compared with a measurement. Labels as in [19](19_Aungier_2000_Printed_Pages.md).
 
 ## 1. Question and answer
@@ -72,8 +74,8 @@ An opt-in function `impellerAnalysis.m` in the package:
 
 | # | Question | My recommendation |
 |---|---|---|
-| 1 | State in (5-25) | unchanged entropy rise, as he states the purpose; the literal reading as a sensitivity case |
-| 2 | Start step 2B-2 | yes, opt-in, on its own branch |
+| 1 | State in (5-25) | **decided by you:** unchanged entropy rise as primary, the actual state as sensitivity |
+| 2 | Start step 2B-2 | **decided by you:** yes. Done in [21](21_Fixed_Impeller_Analysis.md) |
 | 3 | Gap behind the disk, for the windage | give a value from the engine or a drawing; until then keep (6-8) |
 | 4 | Inlet area in (6-4), [19](19_Aungier_2000_Printed_Pages.md), section 5 | correct it with the next planned change of the baselines, not now |
 

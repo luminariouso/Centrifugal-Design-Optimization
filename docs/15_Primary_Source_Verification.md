@@ -1,5 +1,7 @@
 # 15 Aungier 1995 against 2000, and the corrected throat ratios
 
+> **31 December 2026:** the meridional length $L$ used here belongs to another mean line than $L_B$ and is about 6 % too short. The hub-to-shroud loss is therefore 0.18 to 0.20 points too high and the clearance loss 0.02. Correct numbers of the analysis: [21](21_Fixed_Impeller_Analysis.md), section 6.
+
 | | |
 |---|---|
 | Status | **for review.** Sprint 2A. No package file was changed. The performance predictions are unchanged |

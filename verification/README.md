@@ -28,6 +28,7 @@ Written for the December 2026 audit ([docs](../docs)). They check the package fr
 | `check_terms.py` | endwall and flow-angle term of the requested incidence, 11 stored designs, plain Python | `results/50` |
 | `matlabEvidence.m` | all three suites with full defaults, environment, commit, expected completion, counts, skipped tests and known failures of each suite, `MISS` findings by name, ER-18, seven baselines, file list, conditions of [docs/13](../docs/13_Default_Migration_Plan.md); **meant for native MATLAB** | a fresh folder `results/matlab_<time>`; earlier user-reported run, commit unknown: `results/61` |
 | `suiteEvidence.m` | reads one suite log: last line, counts, skipped tests, each known failure exactly once | |
+| `dumpImpellerAnalysis.m`, `impeller_analysis_check.py` | inputs and results of the optional analysis as a table; the same exit states solved again in Python, and the size of the omitted curvature correction (5-26) ([docs/21](../docs/21_Fixed_Impeller_Analysis.md)) | `results/101` to `103` |
 | `mode3Reference.m` | the 14 values of the Mode 3 baseline and their comparison | `results/76` |
 | `baselineCheck.m` | the seven stored baselines by name and SHA-256: missing, added, changed | |
 | `packageManifest.m`, `candidate_manifest.txt` | SHA-256 of every package file: write, or check a folder against the list | |
