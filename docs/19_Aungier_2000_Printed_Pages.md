@@ -19,7 +19,7 @@ Sprint 2A, 31 December 2026. **Investigation only: no package file, default or b
 | 58 | (4-12) tip blockage | $\bar\omega_{SF}\dfrac{p_{v1}}{p_{v2}}\sqrt{\dfrac{W_1d_H}{W_2b_2}}+\left[0.3+\dfrac{b_2^2}{L_B^2}\right]\dfrac{A_R^2\rho_2b_2}{\rho_1L_B}+\dfrac{\delta_{CL}}{2b_2}$ | same | none |
 | 58 | (4-13) area ratio | $\beta_{th}$ is the angle of the blade **suction surface** at the throat | camber surface | 0.0001 in $B_2$ or less |
 | **59-60** | **(4-18), (4-19) clearance** | length $L$: **meridional**, nomenclature p. 53. A95 (40), (41) the same | blade length $L_B$ | **+0.07 to +0.10 points.** The leakage work does not change |
-| **74-75** | **(5-1) to (5-6) friction** | smooth, rough and transition | smooth wall only | **+0.12 to +0.21 points** with $R_a=1.6$ µm of the design data |
+| **74-75** | **(5-1) to (5-6) friction** | smooth, rough and transition | smooth wall only | **+0.12 to +0.21 points** with $R_a=1.6$ µm of the design data. He needs the peak-to-valley height; $e=\pi R_a$ follows from his sine wave, (5-8) [D] |
 | 80 | (5-24), (5-25) | $f_c=\rho'_{t2}T'_{t2}/(\rho'_{t1}T'_{t1})$, no index *id* | same, ideal state | open, section 3 |
 | 82 | (5-27) incidence | $0.8\,[1-C_{m1}/(W_1\sin\beta_1)]^2+[z_{FB}t_{b1}/(2\pi r_1\sin\beta_1)]^2$ | same | metal term confirmed, **outside** the factor 0.8, with *full* blades only |
 | 82 | weights | loss *coefficients* of shock and incidence, mean value ten times hub and shroud | same | confirmed |
