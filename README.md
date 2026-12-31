@@ -41,7 +41,8 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[14 Impeller losses, investigation](docs/14_Impeller_Loss_Investigation.md)** | Sprint 2A: loss accounting, incidence, feasibility, transonic limits, proposed framework. Nothing implemented |
 | **[15 Aungier 1995 against 2000](docs/15_Primary_Source_Verification.md)** | Sprint 2A: primary-source check, inlet station, metal, shock, incidence, mixing; corrected throat ratios. Nothing implemented |
 | **[17 Inlet, blade count, stations](docs/17_Inlet_Blade_Count_and_Stations.md)** | Sprint 2A: continuity on the generated blade, corrected loading, fixed-count maps for three loading ceilings, averaging, correction factor, station of each loss; answers to two independent reviews |
-| **[19 Printed pages to read](docs/19_Printed_Pages_To_Read.md)** | work sheet: open equations of Aungier (2000) page by page, my present reading, what depends on each |
+| **[19 Aungier (2000) on the page](docs/19_Aungier_2000_Printed_Pages.md)** | every equation of the loss model read on the page image, what differed, misprints in the book, one open point |
+| **[20 Closed impeller analysis](docs/20_Closed_Impeller_Analysis.md)** | his analysis closed for a fixed blade, a trial outside the package; proposal for the solver |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it

@@ -9,7 +9,7 @@
 
 **Labels.** **[P]** published. **[A]** assumption of this project. **[D]** derivation made here. **[N]** number computed here. No number here is compared with a measurement.
 
-**Sources.** **A95** [Aungier 1995](https://doi.org/10.1115/1.2835669), all seven pages, equations read on the printed page. **A00** Aungier (2000), scanned text layer. Other letters as in [14](14_Impeller_Loss_Investigation.md). "Points" are points of $\eta_p$.
+**Sources.** **A95** [Aungier 1995](https://doi.org/10.1115/1.2835669), all seven pages, equations read on the printed page. **A00** Aungier (2000), read on the page images on 31 December 2026, result in [19](19_Aungier_2000_Printed_Pages.md). Other letters as in [14](14_Impeller_Loss_Investigation.md). "Points" are points of $\eta_p$.
 
 ## 1. Results
 
@@ -18,7 +18,7 @@
 3. **The original equations confirm A00**, with four differences: the metal term, the wake mixing, the correction factor, and the first term of the tip blockage. A fifth, in the choking loss, looks like an inverted ratio in A95 (section 6).
 4. **Inlet station: between the blades.** Neither text says it outright for the impeller inlet, but five pieces of evidence point there. **My recommendation in 14, "ahead of the blades", was wrong.** The package's own inlet velocity is the matching one.
 5. **Shocks:** both texts treat them alike, and neither gives an equation.
-6. **I found two transcription errors of my own** in the loss module of 14 (section 8). The explicit loss totals rise from 4.7-7.5 to **6.6-8.4 points**.
+6. **I found two transcription errors of my own** in the loss module of 14 (section 8). The explicit loss totals rise from 4.7-7.5 to 6.6-8.4 points. Two more followed from the page images (section 8): now **6.9-8.6 points**.
 
 ## 2. The feasibility map
 
@@ -104,10 +104,10 @@ Own Python code: throat distances minimised on splines, leading-edge area by Gau
 
 | Impeller loss, points, choking left out [N] | Between | Ahead |
 |---|---|---|
-| Reference design, 54.2°/0° | **7.39** | 7.31 |
-| 62°/+8° | **7.55** | 8.31 |
-| 64°/+14° | **8.38** | 9.45 |
-| Case A of 14 | **8.22** | 8.02 |
+| Reference design, 54.2°/0° | **7.61** | 7.54 |
+| 62°/+8° | **7.75** | 8.50 |
+| 64°/+14° | **8.57** | 9.63 |
+| Case A of 14 | **8.52** | 8.32 |
 
 **Curvature.** A95 (15) and A00 (5-26) agree; the signs differ because A00 defines $\kappa_m=-\partial\alpha_C/\partial m$ (3-19). For full inducers he accepts uniform inflow in the sizing (A00 p. 118). On our contours the correction changes the loss by 0.12 points at the reference design and by less than 0.04 at the two check points. Its value rests on a shroud line that turns inwards at the inlet, so I would leave it out at first and report it.
 
@@ -144,7 +144,7 @@ $\Delta q$ in A95 is a head over $U_2^2$. $\bar\omega$ in A00 is a pressure loss
 | Item | A95 | A00 | Result |
 |---|---|---|---|
 | Blade work, slip | (1) to (5), p. 360 | (4-1) to (4-10), p. 51-56 | same. A95 prints $\sigma_*$ without the sine |
-| **Tip blockage** | (7), (8), p. 361 | (4-12), (4-13), p. 58 | **first term differs**: A95 friction and hub-to-shroud loss over $W_2^2$; A00 friction only, with a pressure and length ratio. 0.129-0.150 against 0.129-0.154 |
+| **Tip blockage** | (7), (8), p. 361 | (4-12), (4-13), p. 58 | **first term differs**: A95 friction and hub-to-shroud loss over $W_2^2$; A00 friction only, with a pressure and length ratio. 0.133-0.155 against 0.135-0.161. $\beta_{th}$ is the angle of the blade *suction surface* at the throat |
 | Loading, $D_{eq}$, recirculation | (11) to (13), p. 362 | (4-41) to (4-43), p. 66-67 | same |
 | Curvature | (15), p. 362 | (5-26), p. 82 | same |
 | **Incidence, metal** | (16), p. 362 | (5-27), p. 82 | first term same; **metal term only in A00** |
@@ -155,7 +155,7 @@ $\Delta q$ in A95 is a head over $U_2^2$. $\bar\omega$ in A00 is a pressure loss
 | Friction | (22), p. 363 | (5-33), p. 83 | same |
 | Blade and hub-to-shroud loading | (23), p. 363 | (5-34), (5-35), p. 83 | same |
 | Distortion | (24), p. 363 | (5-36), p. 84 | same |
-| Clearance | (25), (39) to (41), p. 363, 366 | (5-40), (4-17) to (4-19), p. 59-60, 84 | same. A95 leaves the index of the density open |
+| Clearance | (25), (39) to (41), p. 363, 366 | (5-40), (4-17) to (4-19), p. 59-60, 84 | same, both with the **meridional** length $L$. A95 leaves the index of the density open |
 | **Wake mixing** | (26), p. 363 | (5-37) to (5-39), p. 84 | **differs**, section 7 |
 | Supercritical | (27), (28), p. 363 | (5-41), (5-42), p. 84-85 | same |
 | **Correction factor** | (31) to (33), p. 363 | (5-24), (5-25), p. 80 | **differs**: head loss against total pressure loss |
@@ -174,7 +174,7 @@ $\Delta q$ in A95 is a head over $U_2^2$. $\bar\omega$ in A00 is a pressure loss
 The printed 1995 form rewards a throat that is too small. That is why I suspect an inversion, and why **A00 (5-32) is the version used here**. An erratum or the definition of the symbols in the original would settle it; I have neither.
 
 **Constants confirmed on the printed page of A95:** 0.4 (0.8), 1.75, 0.5 (1), 0.05 and 7, 2 (4), 48 (24), 12 (6), $D_{eq}=2$, 0.816, 0.2 (0.4). In brackets the value in the notation of A00.
-**Still to be read on the printed page of A00:** pages 58, 80, 82, 83, 84, 85: (4-12), (5-25), the metal term of (5-27), (5-32), (5-37) to (5-39) and (5-41), (5-42).
+**Read on the page of A00 since:** (4-12), (5-25), the metal term of (5-27), (5-32), (5-37) to (5-39), (5-41), (5-42), all as used here. (5-32) has the ratio as in the second column of the table above. One more difference turned up: the factor on the disk torque is 0.8 in A95 (38) and 0.75 in A00 (4-31).
 
 ## 7. Mixing: which of his two versions?
 
@@ -194,22 +194,24 @@ D5, the balance in the present solver, gives 0.14 to 0.16 points for the same de
 
 | Points | A95 set, his 1995 factor | A00 set | Package today, $\eta_I$ and size rows |
 |---|---|---|---|
-| Reference design | 7.82 | **7.39** | 6.79 |
-| 62°/+8° | 7.89 | **7.55** | 6.79 |
-| 64°/+14° | 9.05 | **8.38** | 6.79 |
+| Reference design | 8.07 | **7.61** | 6.79 |
+| 62°/+8° | 8.12 | **7.75** | 6.79 |
+| 64°/+14° | 9.26 | **8.57** | 6.79 |
 
-- **At the reference design the explicit set is 0.6 points above the present rows.** This is an evaluation on finished designs, not a prediction. The reference design also chokes, and that loss is not in the table.
-- **Choking loss with the generated ratio:** 6.9 points at 62°/+8°, 1.2 at 64°/+8°, 0.9 at 62°/+10°, none at 64°/+14°. The seventh power makes it very sensitive: 0.03 % of capacity is worth 0.14 points at 62°/+8°.
-- **Tip blockage from (4-12) is 0.13 to 0.15.** The package takes 0.08 from the correlation (6-5). The complete set therefore also changes the work of a given impeller.
+- **At the reference design the explicit set is 0.8 points above the present rows.** This is an evaluation on finished designs, not a prediction. The reference design also chokes, and that loss is not in the table.
+- **Choking loss with the generated ratio:** 6.9 points at 62°/+8°, 1.2 at 64°/+8°, 0.9 at 62°/+10°, none at 64°/+14°. The seventh power makes it very sensitive: 0.03 % of capacity is worth 0.16 points at 62°/+8°.
+- **Tip blockage from (4-12) is 0.14 to 0.16.** The package takes 0.08 from the correlation (6-5). The complete set therefore also changes the work of a given impeller.
 
-## 8. Two errors of mine in document 14
+## 8. Four errors of mine in the loss module
 
 | Where | Wrong | Right | Effect |
 |---|---|---|---|
 | (5-25), correction factor | $f_c=p'_{02}T'_{01}/(p'_{01}T'_{02})$ | $f_c=\rho'_{02}T'_{02}/(\rho'_{01}T'_{01})=p'_{02}/p'_{01}$ for a perfect gas. It keeps the entropy rise, as he requires [D] | all explicit losses 21 to 24 % too small |
 | (5-33), lower limit of the mean velocity | $(W_{th}+W_2)/2$ | $\sqrt{(W_{th}^2+W_2^2)/2}$, printed in A95 (22) | below 0.03 points |
+| (4-18), (4-19) and A95 (40), (41), clearance; found on 31 December | blade length $L_B$ | **meridional** length $L$, nomenclature p. 53 and A95 p. 361 | +0.07 to +0.10 points |
+| (5-3) to (5-5), friction; found on 31 December | smooth wall | rough wall with the $R_a$ of the design data | +0.12 to +0.21 points |
 
-Both sat in `investigation/impeller1d.py`. The package never used them. The comparison with A95 exposed them. Document 14 is corrected, and its explicit losses now use the velocity between the blades and the generated ratio.
+All sat in `investigation/impeller1d.py`. The package never used them. The comparison with A95 exposed the first two, the page images of A00 the others. Document 14 is corrected, and its explicit losses now use the velocity between the blades and the generated ratio.
 
 ## 9. Eckardt and Krain as test cases
 

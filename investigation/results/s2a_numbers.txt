@@ -1,5 +1,5 @@
 # investigate.py designs1.json check.json; designs from dumpDesigns.m, GNU Octave 8.4.0, package files of commit 35dfa2d. M1: mode 1, 80 000 rpm, 14 blades. P_a_i: 73 576 rpm, flow angle a, requested incidence i; P_54p2304_0 is the mode 3 reference design.
-# D6: sensitivity case. Calculated values; nothing here is compared with a measurement. Regenerated 29 December 2026: section 5 with the corrected factor (5-25), docs/15 section 8.
+# D6: sensitivity case. Calculated values; nothing here is compared with a measurement. Regenerated 31 December 2026 after reading Aungier (2000) on the page: clearance with the meridional length, wall roughness, docs/19.
 ==== 1 the two work coefficients of calibrationStudy.m
 U2 531.98 m/s, flow coefficient 0.1090, U2/a01 1.5634
 required    I = cp T01 (PR^(1/3.5) - 1)/(eta_s U2^2) = 0.5442: 154005 J/kg, 138.6 kW
@@ -306,109 +306,109 @@ P_64_14: shroud Mach number between 1.2116, ahead 1.1861; share of the flow abov
 ==== 5 loss accounting
 
 M1_A: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.56, tip transition: mixedout 0.14, vaneless wall friction 7.23; stage eta_p 0.8319
-  explicit set, points: normal shock 0.07, incidence 1.21, entrance diffusion 0.00, skin friction 3.29, blade loading 0.75, hub to shroud 1.38, distortion 0.09, wake mixing 0.12, clearance 0.53, supercritical Mach 0.79; total 8.22 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 1.207, kovar14 0.152, stanitz 0.031; total with it aungier2000 8.22, kovar14 7.10, stanitz 6.97
-  ahead: incidence row alone aungier2000 1.282, kovar14 0.311, stanitz 0.002; total with it aungier2000 8.02, kovar14 6.99, stanitz 6.69
+  explicit set, points: normal shock 0.07, incidence 1.21, entrance diffusion 0.00, skin friction 3.50, blade loading 0.75, hub to shroud 1.38, distortion 0.09, wake mixing 0.12, clearance 0.62, supercritical Mach 0.79; total 8.52 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.210, kovar14 0.153, stanitz 0.032; total with it aungier2000 8.52, kovar14 7.40, stanitz 7.27
+  ahead: incidence row alone aungier2000 1.286, kovar14 0.312, stanitz 0.002; total with it aungier2000 8.32, kovar14 7.28, stanitz 6.98
   geometric throat: capacity over need 0.85451, chokes
   sizing    throat: capacity over need 0.83836, chokes
   generated throat: capacity over need 0.84873, chokes
   Deq 1.561; leakage work 0.00552 against I_par 0.01720
 
 M1_B: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.14, vaneless wall friction 7.23; stage eta_p 0.8319
-  explicit set, points: normal shock 0.07, incidence 0.96, entrance diffusion 0.00, skin friction 3.15, blade loading 0.76, hub to shroud 1.36, distortion 0.09, wake mixing 0.12, clearance 0.53, supercritical Mach 0.79; total 7.83 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.958, kovar14 0.025, stanitz 0.000; total with it aungier2000 7.83, kovar14 6.84, stanitz 6.81
-  ahead: incidence row alone aungier2000 1.392, kovar14 0.523, stanitz 0.011; total with it aungier2000 8.03, kovar14 7.11, stanitz 6.59
+  explicit set, points: normal shock 0.07, incidence 0.96, entrance diffusion 0.00, skin friction 3.34, blade loading 0.76, hub to shroud 1.36, distortion 0.09, wake mixing 0.12, clearance 0.62, supercritical Mach 0.79; total 8.12 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.961, kovar14 0.025, stanitz 0.000; total with it aungier2000 8.12, kovar14 7.12, stanitz 7.10
+  ahead: incidence row alone aungier2000 1.396, kovar14 0.525, stanitz 0.011; total with it aungier2000 8.32, kovar14 7.40, stanitz 6.87
   geometric throat: capacity over need 0.89823, chokes
   sizing    throat: capacity over need 0.87721, chokes
   generated throat: capacity over need 0.89025, chokes
   Deq 1.562; leakage work 0.00556 against I_par 0.01720
 
 M1_C: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.14, vaneless wall friction 7.23; stage eta_p 0.8319
-  explicit set, points: normal shock 0.07, incidence 0.96, entrance diffusion 0.00, skin friction 3.15, blade loading 0.76, hub to shroud 1.37, distortion 0.09, wake mixing 0.12, clearance 0.53, supercritical Mach 0.80; total 7.85 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.957, kovar14 0.025, stanitz 0.000; total with it aungier2000 7.85, kovar14 6.86, stanitz 6.84
-  ahead: incidence row alone aungier2000 1.435, kovar14 0.569, stanitz 0.016; total with it aungier2000 8.08, kovar14 7.16, stanitz 6.59
+  explicit set, points: normal shock 0.07, incidence 0.96, entrance diffusion 0.00, skin friction 3.34, blade loading 0.76, hub to shroud 1.37, distortion 0.09, wake mixing 0.12, clearance 0.62, supercritical Mach 0.81; total 8.14 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.960, kovar14 0.025, stanitz 0.000; total with it aungier2000 8.14, kovar14 7.14, stanitz 7.12
+  ahead: incidence row alone aungier2000 1.439, kovar14 0.570, stanitz 0.016; total with it aungier2000 8.37, kovar14 7.45, stanitz 6.87
   geometric throat: capacity over need 0.90354, chokes
   sizing    throat: capacity over need 0.88156, chokes
   generated throat: capacity over need 0.89509, chokes
   Deq 1.564; leakage work 0.00553 against I_par 0.01720
 
 M1_A_D6: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.04, vaneless wall friction 7.59; stage eta_p 0.8293
-  explicit set, points: normal shock 0.04, incidence 0.41, entrance diffusion 0.00, skin friction 3.19, blade loading 0.72, hub to shroud 1.16, distortion 0.09, wake mixing 0.03, clearance 0.57, supercritical Mach 0.63; total 6.85 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.411, kovar14 0.140, stanitz 0.030; total with it aungier2000 6.85, kovar14 6.57, stanitz 6.45
-  ahead: incidence row alone aungier2000 0.297, kovar14 0.038, stanitz 0.008; total with it aungier2000 6.63, kovar14 6.36, stanitz 6.36
+  explicit set, points: normal shock 0.04, incidence 0.41, entrance diffusion 0.00, skin friction 3.38, blade loading 0.72, hub to shroud 1.16, distortion 0.09, wake mixing 0.03, clearance 0.67, supercritical Mach 0.63; total 7.15 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.412, kovar14 0.140, stanitz 0.030; total with it aungier2000 7.15, kovar14 6.86, stanitz 6.74
+  ahead: incidence row alone aungier2000 0.298, kovar14 0.038, stanitz 0.008; total with it aungier2000 6.93, kovar14 6.65, stanitz 6.65
   geometric throat: capacity over need 0.90966, chokes
   sizing    throat: capacity over need 0.90356, chokes
   generated throat: capacity over need 0.90860, chokes
   Deq 1.533; leakage work 0.00588 against I_par 0.01720
 
 M1_B_D6: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.04, vaneless wall friction 7.59; stage eta_p 0.8293
-  explicit set, points: normal shock 0.04, incidence 0.26, entrance diffusion 0.00, skin friction 3.07, blade loading 0.73, hub to shroud 1.15, distortion 0.09, wake mixing 0.03, clearance 0.58, supercritical Mach 0.64; total 6.59 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.259, kovar14 0.020, stanitz 0.000; total with it aungier2000 6.59, kovar14 6.34, stanitz 6.32
-  ahead: incidence row alone aungier2000 0.349, kovar14 0.119, stanitz 0.005; total with it aungier2000 6.59, kovar14 6.35, stanitz 6.26
+  explicit set, points: normal shock 0.04, incidence 0.26, entrance diffusion 0.00, skin friction 3.24, blade loading 0.74, hub to shroud 1.15, distortion 0.09, wake mixing 0.03, clearance 0.67, supercritical Mach 0.64; total 6.87 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.260, kovar14 0.021, stanitz 0.000; total with it aungier2000 6.87, kovar14 6.62, stanitz 6.60
+  ahead: incidence row alone aungier2000 0.350, kovar14 0.120, stanitz 0.005; total with it aungier2000 6.87, kovar14 6.63, stanitz 6.54
   geometric throat: capacity over need 0.95770, chokes
   sizing    throat: capacity over need 0.94904, chokes
   generated throat: capacity over need 0.95588, chokes
   Deq 1.536; leakage work 0.00590 against I_par 0.01720
 
 M1_C_D6: package rows, points of eta_p: parasitic work (6-8) 2.58, impeller internal, eta_I (6-9) 5.29, size, Reynolds, clearance 1.57, tip transition: mixedout 0.04, vaneless wall friction 7.59; stage eta_p 0.8293
-  explicit set, points: normal shock 0.04, incidence 0.26, entrance diffusion 0.00, skin friction 3.06, blade loading 0.73, hub to shroud 1.16, distortion 0.09, wake mixing 0.03, clearance 0.57, supercritical Mach 0.65; total 6.60 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.259, kovar14 0.020, stanitz 0.000; total with it aungier2000 6.60, kovar14 6.34, stanitz 6.33
-  ahead: incidence row alone aungier2000 0.358, kovar14 0.129, stanitz 0.007; total with it aungier2000 6.60, kovar14 6.36, stanitz 6.26
+  explicit set, points: normal shock 0.04, incidence 0.26, entrance diffusion 0.00, skin friction 3.24, blade loading 0.74, hub to shroud 1.16, distortion 0.09, wake mixing 0.03, clearance 0.67, supercritical Mach 0.65; total 6.88 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.260, kovar14 0.020, stanitz 0.000; total with it aungier2000 6.88, kovar14 6.62, stanitz 6.61
+  ahead: incidence row alone aungier2000 0.359, kovar14 0.129, stanitz 0.007; total with it aungier2000 6.88, kovar14 6.64, stanitz 6.54
   geometric throat: capacity over need 0.96055, chokes
   sizing    throat: capacity over need 0.95174, chokes
   generated throat: capacity over need 0.95868, chokes
   Deq 1.537; leakage work 0.00589 against I_par 0.01720
 
 P_54p2304_0: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.53, tip transition: mixedout 0.14, vaneless wall friction 6.45; stage eta_p 0.8421
-  explicit set, points: normal shock 0.03, incidence 0.79, entrance diffusion 0.00, skin friction 2.98, blade loading 0.88, hub to shroud 1.27, distortion 0.10, wake mixing 0.11, clearance 0.60, supercritical Mach 0.63; total 7.39 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.792, kovar14 0.055, stanitz 0.013; total with it aungier2000 7.39, kovar14 6.61, stanitz 6.59
-  ahead: incidence row alone aungier2000 0.929, kovar14 0.264, stanitz 0.002; total with it aungier2000 7.31, kovar14 6.61, stanitz 6.59
+  explicit set, points: normal shock 0.03, incidence 0.79, entrance diffusion 0.00, skin friction 3.11, blade loading 0.88, hub to shroud 1.28, distortion 0.10, wake mixing 0.11, clearance 0.68, supercritical Mach 0.63; total 7.61 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.793, kovar14 0.055, stanitz 0.013; total with it aungier2000 7.61, kovar14 6.83, stanitz 6.81
+  ahead: incidence row alone aungier2000 0.931, kovar14 0.264, stanitz 0.002; total with it aungier2000 7.54, kovar14 6.84, stanitz 6.81
   geometric throat: capacity over need 0.91043, chokes
   sizing    throat: capacity over need 0.90390, chokes
   generated throat: capacity over need 0.90715, chokes
   Deq 1.576; leakage work 0.00573 against I_par 0.01582
 
 P_62_6: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.52, tip transition: mixedout 0.14, vaneless wall friction 6.45; stage eta_p 0.8422
-  explicit set, points: normal shock 0.03, incidence 0.89, entrance diffusion 0.00, skin friction 3.01, blade loading 0.86, hub to shroud 1.59, distortion 0.09, wake mixing 0.11, clearance 0.47, supercritical Mach 0.53; total 7.60 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 0.888, kovar14 0.149, stanitz 0.080; total with it aungier2000 7.60, kovar14 6.82, stanitz 6.75
-  ahead: incidence row alone aungier2000 1.623, kovar14 0.919, stanitz 0.100; total with it aungier2000 8.25, kovar14 7.51, stanitz 6.75
-  geometric throat: capacity over need 1.00519, Wth 305.63 m/s, W1s/Wth 1.3115, entrance diffusion 0.000, choking loss 12.731 points at X 0.948
+  explicit set, points: normal shock 0.03, incidence 0.89, entrance diffusion 0.00, skin friction 3.15, blade loading 0.87, hub to shroud 1.60, distortion 0.09, wake mixing 0.11, clearance 0.55, supercritical Mach 0.54; total 7.82 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 0.889, kovar14 0.150, stanitz 0.080; total with it aungier2000 7.82, kovar14 7.04, stanitz 6.97
+  ahead: incidence row alone aungier2000 1.626, kovar14 0.921, stanitz 0.100; total with it aungier2000 8.47, kovar14 7.73, stanitz 6.97
+  geometric throat: capacity over need 1.00519, Wth 305.63 m/s, W1s/Wth 1.3115, entrance diffusion 0.000, choking loss 12.774 points at X 0.948
   sizing    throat: capacity over need 0.98021, chokes
   generated throat: capacity over need 0.99813, chokes
   Deq 1.566; leakage work 0.00510 against I_par 0.01582
 
 P_62_8: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.52, tip transition: mixedout 0.16, vaneless wall friction 6.40; stage eta_p 0.8424
-  explicit set, points: normal shock 0.03, incidence 1.13, entrance diffusion 0.00, skin friction 2.93, blade loading 0.76, hub to shroud 1.62, distortion 0.09, wake mixing 0.13, clearance 0.45, supercritical Mach 0.42; total 7.55 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 1.127, kovar14 0.347, stanitz 0.205; total with it aungier2000 7.55, kovar14 6.73, stanitz 6.58
-  ahead: incidence row alone aungier2000 2.068, kovar14 1.323, stanitz 0.220; total with it aungier2000 8.31, kovar14 7.53, stanitz 6.37
-  geometric throat: capacity over need 1.02656, Wth 279.22 m/s, W1s/Wth 1.4377, entrance diffusion 0.000, choking loss 2.445 points at X 0.734
+  explicit set, points: normal shock 0.03, incidence 1.13, entrance diffusion 0.00, skin friction 3.05, blade loading 0.76, hub to shroud 1.62, distortion 0.09, wake mixing 0.13, clearance 0.53, supercritical Mach 0.42; total 7.75 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.129, kovar14 0.347, stanitz 0.205; total with it aungier2000 7.75, kovar14 6.93, stanitz 6.78
+  ahead: incidence row alone aungier2000 2.071, kovar14 1.325, stanitz 0.220; total with it aungier2000 8.50, kovar14 7.72, stanitz 6.56
+  geometric throat: capacity over need 1.02656, Wth 279.22 m/s, W1s/Wth 1.4377, entrance diffusion 0.000, choking loss 2.452 points at X 0.734
   sizing    throat: capacity over need 0.98969, chokes
-  generated throat: capacity over need 1.01317, Wth 293.17 m/s, W1s/Wth 1.3692, entrance diffusion 0.000, choking loss 6.912 points at X 0.868
+  generated throat: capacity over need 1.01317, Wth 293.17 m/s, W1s/Wth 1.3692, entrance diffusion 0.000, choking loss 6.934 points at X 0.868
   Deq 1.536; leakage work 0.00508 against I_par 0.01582
 
 P_64_8: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.52, tip transition: mixedout 0.14, vaneless wall friction 6.45; stage eta_p 0.8422
-  explicit set, points: normal shock 0.04, incidence 1.08, entrance diffusion 0.00, skin friction 2.82, blade loading 0.87, hub to shroud 1.71, distortion 0.09, wake mixing 0.11, clearance 0.44, supercritical Mach 0.54; total 7.70 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 1.084, kovar14 0.351, stanitz 0.174; total with it aungier2000 7.70, kovar14 6.96, stanitz 6.96
-  ahead: incidence row alone aungier2000 2.001, kovar14 1.294, stanitz 0.174; total with it aungier2000 8.46, kovar14 7.71, stanitz 6.60
-  geometric throat: capacity over need 1.04597, Wth 264.97 m/s, W1s/Wth 1.5323, entrance diffusion 0.000, choking loss 0.643 points at X 0.540
-  sizing    throat: capacity over need 1.01026, Wth 297.49 m/s, W1s/Wth 1.3648, entrance diffusion 0.000, choking loss 8.676 points at X 0.897
-  generated throat: capacity over need 1.03666, Wth 271.43 m/s, W1s/Wth 1.4958, entrance diffusion 0.000, choking loss 1.158 points at X 0.633
+  explicit set, points: normal shock 0.04, incidence 1.09, entrance diffusion 0.00, skin friction 2.94, blade loading 0.87, hub to shroud 1.71, distortion 0.09, wake mixing 0.11, clearance 0.51, supercritical Mach 0.54; total 7.90 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.086, kovar14 0.351, stanitz 0.174; total with it aungier2000 7.90, kovar14 7.15, stanitz 7.15
+  ahead: incidence row alone aungier2000 2.004, kovar14 1.295, stanitz 0.175; total with it aungier2000 8.65, kovar14 7.90, stanitz 6.78
+  geometric throat: capacity over need 1.04597, Wth 264.97 m/s, W1s/Wth 1.5323, entrance diffusion 0.000, choking loss 0.645 points at X 0.540
+  sizing    throat: capacity over need 1.01026, Wth 297.49 m/s, W1s/Wth 1.3648, entrance diffusion 0.000, choking loss 8.704 points at X 0.897
+  generated throat: capacity over need 1.03666, Wth 271.43 m/s, W1s/Wth 1.4958, entrance diffusion 0.000, choking loss 1.162 points at X 0.633
   Deq 1.570; leakage work 0.00493 against I_par 0.01582
 
 P_62_10: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.53, tip transition: mixedout 0.16, vaneless wall friction 6.40; stage eta_p 0.8424
-  explicit set, points: normal shock 0.03, incidence 1.32, entrance diffusion 0.00, skin friction 2.86, blade loading 0.77, hub to shroud 1.61, distortion 0.09, wake mixing 0.13, clearance 0.46, supercritical Mach 0.42; total 7.68 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 1.315, kovar14 0.598, stanitz 0.386; total with it aungier2000 7.68, kovar14 6.93, stanitz 6.75
-  ahead: incidence row alone aungier2000 2.338, kovar14 1.650, stanitz 0.388; total with it aungier2000 8.54, kovar14 7.82, stanitz 6.49
-  geometric throat: capacity over need 1.05972, Wth 256.37 m/s, W1s/Wth 1.5620, entrance diffusion 0.000, choking loss 0.346 points at X 0.403
-  sizing    throat: capacity over need 1.01419, Wth 291.94 m/s, W1s/Wth 1.3717, entrance diffusion 0.000, choking loss 6.377 points at X 0.858
-  generated throat: capacity over need 1.04108, Wth 267.97 m/s, W1s/Wth 1.4944, entrance diffusion 0.000, choking loss 0.859 points at X 0.589
+  explicit set, points: normal shock 0.03, incidence 1.32, entrance diffusion 0.00, skin friction 2.98, blade loading 0.77, hub to shroud 1.61, distortion 0.09, wake mixing 0.13, clearance 0.53, supercritical Mach 0.43; total 7.88 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.317, kovar14 0.599, stanitz 0.386; total with it aungier2000 7.88, kovar14 7.12, stanitz 6.94
+  ahead: incidence row alone aungier2000 2.341, kovar14 1.652, stanitz 0.388; total with it aungier2000 8.72, kovar14 8.00, stanitz 6.67
+  geometric throat: capacity over need 1.05972, Wth 256.37 m/s, W1s/Wth 1.5620, entrance diffusion 0.000, choking loss 0.347 points at X 0.403
+  sizing    throat: capacity over need 1.01419, Wth 291.94 m/s, W1s/Wth 1.3717, entrance diffusion 0.000, choking loss 6.396 points at X 0.858
+  generated throat: capacity over need 1.04108, Wth 267.97 m/s, W1s/Wth 1.4944, entrance diffusion 0.000, choking loss 0.861 points at X 0.589
   Deq 1.537; leakage work 0.00510 against I_par 0.01582
 
 P_64_14: package rows, points of eta_p: parasitic work (6-8) 2.41, impeller internal, eta_I (6-9) 5.27, size, Reynolds, clearance 1.53, tip transition: mixedout 0.16, vaneless wall friction 6.40; stage eta_p 0.8424
-  explicit set, points: normal shock 0.04, incidence 1.97, entrance diffusion 0.00, skin friction 2.79, blade loading 0.78, hub to shroud 1.72, distortion 0.09, wake mixing 0.13, clearance 0.43, supercritical Mach 0.44; total 8.38 (velocities between the blades, generated contraction ratio)
-  between: incidence row alone aungier2000 1.966, kovar14 1.305, stanitz 0.862; total with it aungier2000 8.38, kovar14 7.75, stanitz 7.75
-  ahead: incidence row alone aungier2000 3.155, kovar14 2.512, stanitz 0.792; total with it aungier2000 9.45, kovar14 8.77, stanitz 7.26
+  explicit set, points: normal shock 0.04, incidence 1.97, entrance diffusion 0.00, skin friction 2.90, blade loading 0.78, hub to shroud 1.72, distortion 0.09, wake mixing 0.13, clearance 0.50, supercritical Mach 0.44; total 8.57 (velocities between the blades, generated contraction ratio)
+  between: incidence row alone aungier2000 1.969, kovar14 1.306, stanitz 0.863; total with it aungier2000 8.57, kovar14 7.94, stanitz 7.94
+  ahead: incidence row alone aungier2000 3.159, kovar14 2.515, stanitz 0.793; total with it aungier2000 9.63, kovar14 8.96, stanitz 7.44
   geometric throat: capacity over need 1.13581, Wth 224.12 m/s, W1s/Wth 1.8061, entrance diffusion 0.000, choking loss 0.000 points at X -0.358
-  sizing    throat: capacity over need 1.06279, Wth 255.20 m/s, W1s/Wth 1.5862, entrance diffusion 0.000, choking loss 0.313 points at X 0.372
+  sizing    throat: capacity over need 1.06279, Wth 255.20 m/s, W1s/Wth 1.5862, entrance diffusion 0.000, choking loss 0.314 points at X 0.372
   generated throat: capacity over need 1.10418, Wth 235.86 m/s, W1s/Wth 1.7163, entrance diffusion 0.000, choking loss 0.000 points at X -0.042
   Deq 1.543; leakage work 0.00494 against I_par 0.01582

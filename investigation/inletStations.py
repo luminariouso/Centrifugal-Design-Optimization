@@ -4,7 +4,7 @@
 
 designs1.json, check.json: dumpDesigns.m (reference case and check points). mapDir: map_Z11 ... Z16, ZNaN and scan62_*.json of
 feasibilityMap.m. Nothing of the package is changed. Everything printed here is a number computed on finished designs [N].
-docs/17_Inlet_Blade_Count_and_Stations.md explains it. A: Aungier (2000), read from a scanned text layer. S: Schiff (2013)."""
+docs/17_Inlet_Blade_Count_and_Stations.md explains it. A: Aungier (2000), read on the page images. S: Schiff (2013)."""
 import copy, csv, glob, json, math, os, sys
 import numpy as np
 from scipy import optimize

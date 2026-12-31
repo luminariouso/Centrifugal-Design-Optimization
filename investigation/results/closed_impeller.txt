@@ -1,0 +1,123 @@
+# closedImpeller.py check.json designs1.json; designs from dumpDesigns.m, package files of commit 35dfa2d. Calculated values; nothing here is compared with a measurement.
+Designs: case A, 80000 (14 blades), reference (13 blades), 62/6 (13 blades), 62/8 (14 blades), 64/8 (13 blades), 62/10 (14 blades), 64/14 (14 blades). Inlet velocity solved on the generated blade.
+
+1 THE RELATIONS AGAINST THE WORKED ANSWERS OF THE BOOK, p. 293-296
+  4.3 torque coefficients, s/r 0.02, Re 200000: 0.00157 0.00559 0.00726 0.00600; book 0.00157 0.00559 0.00726 0.00600
+  4.3 torque coefficients, s/r 0.02, Re 2000000: 0.00016 0.00177 0.00408 0.00379; book 0.00157 0.00559 0.00726 0.00600
+  4.4 Re_s from (4-27), e/r 0.001: 204609; book 204 600
+  4.5 blade angle for mu 0.52, eta 0.85, parasitic 0.02, lambda 1.1, phi2 0.3, sigma 0.88: 45.2 deg; book 45.2
+  4.6, 4.7 blade work at 50 deg, phi2 0.20, 0.25, 0.30: 0.7176 0.6769 0.6363; book 0.7176 0.6769 0.6363
+  2.2 diffuser, (2-53) and total pressure loss: T4 296.7 K; book 296.7
+  2.4 loss coefficient (100 - 99)/(100 - 85) = 0.0667; book 0.0667
+
+2 WHAT EACH CORRECTED READING CHANGES, on the finished designs, points of stage polytropic efficiency. * = throat too small, diagnostic
+  design           L_B/L | clear. L_B  clear. L    diff |     Re_e   smooth    rough    diff |   (5-30) | sum before   sum now
+  case A, 80000 *  1.3632 |      0.527     0.616  +0.095 |    121.5    3.308    3.508  +0.209 | inactive |     8.307     8.611
+  reference *     1.2982 |      0.600     0.684  +0.089 |    111.3    2.976    3.103  +0.132 | inactive |     7.409     7.629
+  62/6 *          1.3446 |      0.473     0.548  +0.080 |    113.0    3.008    3.144  +0.141 | inactive |     7.581     7.802
+  62/8            1.3394 |      0.454     0.526  +0.076 |    109.7    2.936    3.057  +0.125 | inactive |     7.525     7.726
+  64/8            1.3517 |      0.442     0.514  +0.076 |    110.2    2.830    2.947  +0.121 | inactive |     7.664     7.862
+  62/10           1.3305 |      0.459     0.530  +0.075 |    109.6    2.865    2.981  +0.121 | inactive |     7.643     7.839
+  64/14           1.3286 |      0.435     0.502  +0.071 |    110.0    2.794    2.908  +0.120 | inactive |     8.314     8.504
+  roughness: Ra 1.6 um of the design data, e = pi Ra = 5.03 um; hydraulic diameter of case A 8.74 mm, Re_d 213291, c_f 0.00409. It counts from Re_e = 60 on, (5-4)
+  leakage work (4-40): the length cancels. (5-30) acts only from W1s/Wth = 1.75 on
+  figure 5-1, p. 75, log10(400 c_f): d/e 250 at Re 1e5 0.43, smooth 0.26
+
+  tip blockage (4-12) and the distortion loss (5-36), which refers to (4-12) for lambda, p. 84
+  design         b_th cam  suction | friction  diffus.   clear. |   B2 cam B2 suct.  package | dist pkg dist 4-12
+  case A, 80000 *   -58.38   -58.47 |   0.1264   0.0196   0.0179 |   0.1638   0.1639   0.0813 |    0.090    0.444   sum 8.611 -> 8.993
+  reference *      -51.31   -51.33 |   0.1094   0.0227   0.0156 |   0.1477   0.1477   0.0812 |    0.098    0.377   sum 7.629 -> 7.925
+  62/6 *           -55.60   -55.56 |   0.1159   0.0186   0.0156 |   0.1502   0.1502   0.0793 |    0.092    0.389   sum 7.802 -> 8.117
+  62/8             -53.14   -53.09 |   0.1106   0.0166   0.0155 |   0.1428   0.1427   0.0787 |    0.091    0.345   sum 7.726 -> 7.995
+  64/8             -56.07   -55.99 |   0.1109   0.0170   0.0156 |   0.1437   0.1436   0.0787 |    0.090    0.348   sum 7.862 -> 8.136
+  62/10            -51.18   -51.11 |   0.1084   0.0152   0.0155 |   0.1392   0.1391   0.0783 |    0.090    0.326   sum 7.839 -> 8.089
+  64/14            -49.95   -49.85 |   0.1089   0.0129   0.0155 |   0.1374   0.1373   0.0775 |    0.088    0.316   sum 8.504 -> 8.748
+
+  ideal or actual discharge state in (5-25): sum of the losses, points
+  case A, 80000 *    8.611    7.476   -1.135
+  reference *       7.629    6.835   -0.794
+  62/6 *            7.802    6.973   -0.828
+  62/8              7.726    6.913   -0.813
+  64/8              7.862    7.021   -0.840
+  62/10             7.839    7.003   -0.836
+  64/14             8.504    7.529   -0.975
+
+3 THE IMPELLER ANALYSIS CLOSED FOR THE FIXED BLADE (figure 5-6). Inlet velocity of the generated blade. Only designs whose throat passes the flow
+  P02/P01: total pressure ratio at the impeller exit with the parasitic work of the package, (6-8). eta: impeller polytropic, total to total, on the total work
+  case A, 80000: capacity over need 0.84873, no operating point at this flow
+  reference: capacity over need 0.90715, no operating point at this flow
+  62/6: capacity over need 0.99813, no operating point at this flow
+  62/8: capacity over need 1.01317, slip 0.85278 (package 0.85278)
+                                                   lambda      Cm2      Cu2       W2      I_B        I |  P02/P01  T02/T01      eta
+    package: design, eta_I, size terms, D5         1.0854   200.22   313.17   266.63   0.6401   0.6559 |   3.9699   1.5443   0.9064
+    explicit losses, lambda of the package         1.0854   201.27   312.63   267.78   0.6390   0.6548 |   3.9187   1.5434   0.8991   losses 7.756 points, sum of coefficients 0.2581
+    explicit losses, lambda (4-12)                 1.1582   206.22   302.87   277.97   0.6190   0.6348 |   3.7516   1.5269   0.8926   losses 8.331 points, sum of coefficients 0.2696
+    the same with the choking loss (5-32)        no solution: the exit passes at most 98.80 % of the flow, at Cm2 287.7 m/s
+    against the package, without choking: P02 -5.50 % (losses alone -1.29 %), work I -3.21 %, eta -1.38 points
+    with the parasitic work of chapter 4 (gap 0.05 r2) instead of (6-8): P02/P01 3.7578, eta 0.8993
+    losses without choking, points: normal shock 0.035, incidence 1.115, entrance diffusion 0.000, skin friction 3.263, blade loading 0.728, hub to shroud 1.736, distortion 0.339, wake mixing 0.142, clearance 0.508, supercritical Mach 0.466
+    D_eq 1.481, W2/W1 0.893, W1s/Wth 1.372
+    parasitic work with a gap of 0.02 r2 behind the disk: leakage 0.00491, recirculation 0.00000, windage 0.00586, sum 0.01077; (6-8) 0.01582
+    parasitic work with a gap of 0.05 r2 behind the disk: leakage 0.00491, recirculation 0.00000, windage 0.00605, sum 0.01096; (6-8) 0.01582
+    parasitic work with a gap of 0.10 r2 behind the disk: leakage 0.00491, recirculation 0.00000, windage 0.00648, sum 0.01140; (6-8) 0.01582
+    checks: mass 0.0e+00, rothalpy -2.2e-16, Euler work 0.0e+00, entropy 2.1e-16, entropy without losses 2.2e-16; simultaneous solution Cm2 +1.4e-14, lambda -4.2e-15 (relative)
+  64/8: capacity over need 1.03666, slip 0.84439 (package 0.84439)
+                                                   lambda      Cm2      Cu2       W2      I_B        I |  P02/P01  T02/T01      eta
+    package: design, eta_I, size terms, D5         1.0854   200.22   313.17   266.63   0.6401   0.6559 |   3.9715   1.5443   0.9067
+    explicit losses, lambda of the package         1.0854   202.03   312.27   268.59   0.6382   0.6541 |   3.9043   1.5428   0.8975   losses 7.915 points, sum of coefficients 0.2630
+    explicit losses, lambda (4-12)                 1.1589   206.86   302.87   278.44   0.6190   0.6349 |   3.7435   1.5269   0.8911   losses 8.477 points, sum of coefficients 0.2742
+    the same with the choking loss (5-32)          1.1556   214.44   299.15   286.57   0.6114   0.6273 |   3.6143   1.5206   0.8760   losses 9.951 points, sum of coefficients 0.3156
+    against the package, without choking: P02 -5.74 % (losses alone -1.69 %), work I -3.21 %, eta -1.55 points
+    with the parasitic work of chapter 4 (gap 0.05 r2) instead of (6-8): P02/P01 3.7500, eta 0.8981
+    losses without choking, points: normal shock 0.039, incidence 1.062, entrance diffusion 0.000, skin friction 3.150, blade loading 0.834, hub to shroud 1.838, distortion 0.343, wake mixing 0.121, clearance 0.496, supercritical Mach 0.593
+    D_eq 1.511, W2/W1 0.893, W1s/Wth 1.499
+    parasitic work with a gap of 0.02 r2 behind the disk: leakage 0.00477, recirculation 0.00000, windage 0.00584, sum 0.01061; (6-8) 0.01582
+    parasitic work with a gap of 0.05 r2 behind the disk: leakage 0.00477, recirculation 0.00000, windage 0.00603, sum 0.01080; (6-8) 0.01582
+    parasitic work with a gap of 0.10 r2 behind the disk: leakage 0.00477, recirculation 0.00000, windage 0.00647, sum 0.01123; (6-8) 0.01582
+    checks: mass 0.0e+00, rothalpy 0.0e+00, Euler work 4.4e-16, entropy 2.8e-16, entropy without losses 2.2e-16; simultaneous solution Cm2 +1.5e-14, lambda -4.0e-15 (relative)
+  62/10: capacity over need 1.04108, slip 0.85279 (package 0.85279)
+                                                   lambda      Cm2      Cu2       W2      I_B        I |  P02/P01  T02/T01      eta
+    package: design, eta_I, size terms, D5         1.0849   200.22   313.17   266.63   0.6401   0.6559 |   3.9698   1.5443   0.9064
+    explicit losses, lambda of the package         1.0849   201.89   312.30   268.46   0.6383   0.6541 |   3.9063   1.5429   0.8978   losses 7.888 points, sum of coefficients 0.2630
+    explicit losses, lambda (4-12)                 1.1535   206.55   303.10   278.07   0.6195   0.6353 |   3.7494   1.5273   0.8917   losses 8.425 points, sum of coefficients 0.2737
+    the same with the choking loss (5-32)          1.1511   212.11   300.27   284.09   0.6137   0.6295 |   3.6523   1.5225   0.8805   losses 9.512 points, sum of coefficients 0.3044
+    against the package, without choking: P02 -5.55 % (losses alone -1.60 %), work I -3.14 %, eta -1.47 points
+    with the parasitic work of chapter 4 (gap 0.05 r2) instead of (6-8): P02/P01 3.7557, eta 0.8984
+    losses without choking, points: normal shock 0.033, incidence 1.297, entrance diffusion 0.000, skin friction 3.181, blade loading 0.740, hub to shroud 1.726, distortion 0.321, wake mixing 0.142, clearance 0.512, supercritical Mach 0.472
+    D_eq 1.482, W2/W1 0.896, W1s/Wth 1.497
+    parasitic work with a gap of 0.02 r2 behind the disk: leakage 0.00494, recirculation 0.00000, windage 0.00585, sum 0.01079; (6-8) 0.01582
+    parasitic work with a gap of 0.05 r2 behind the disk: leakage 0.00494, recirculation 0.00000, windage 0.00604, sum 0.01098; (6-8) 0.01582
+    parasitic work with a gap of 0.10 r2 behind the disk: leakage 0.00494, recirculation 0.00000, windage 0.00648, sum 0.01141; (6-8) 0.01582
+    checks: mass 2.2e-16, rothalpy 2.2e-16, Euler work 0.0e+00, entropy -4.4e-16, entropy without losses -1.1e-16; simultaneous solution Cm2 +5.3e-15, lambda -1.9e-15 (relative)
+  64/14: capacity over need 1.10418, slip 0.85281 (package 0.85281)
+                                                   lambda      Cm2      Cu2       W2      I_B        I |  P02/P01  T02/T01      eta
+    package: design, eta_I, size terms, D5         1.0840   200.22   313.17   266.63   0.6401   0.6559 |   3.9697   1.5443   0.9064
+    explicit losses, lambda of the package         1.0840   205.78   310.28   272.72   0.6342   0.6500 |   3.8319   1.5394   0.8897   losses 8.680 points, sum of coefficients 0.2867
+    explicit losses, lambda (4-12)                 1.1482   210.55   301.31   282.24   0.6159   0.6317 |   3.6812   1.5242   0.8834   losses 9.230 points, sum of coefficients 0.2971
+    the same with the choking loss (5-32)          1.1482   210.55   301.31   282.24   0.6159   0.6317 |   3.6812   1.5242   0.8834   losses 9.230 points, sum of coefficients 0.2971
+    against the package, without choking: P02 -7.27 % (losses alone -3.47 %), work I -3.70 %, eta -2.29 points
+    with the parasitic work of chapter 4 (gap 0.05 r2) instead of (6-8): P02/P01 3.6878, eta 0.8905
+    losses without choking, points: normal shock 0.038, incidence 1.950, entrance diffusion 0.000, skin friction 3.162, blade loading 0.750, hub to shroud 1.882, distortion 0.313, wake mixing 0.149, clearance 0.478, supercritical Mach 0.508
+    D_eq 1.470, W2/W1 0.908, W1s/Wth 1.719
+    parasitic work with a gap of 0.02 r2 behind the disk: leakage 0.00476, recirculation 0.00000, windage 0.00576, sum 0.01052; (6-8) 0.01582
+    parasitic work with a gap of 0.05 r2 behind the disk: leakage 0.00476, recirculation 0.00000, windage 0.00595, sum 0.01070; (6-8) 0.01582
+    parasitic work with a gap of 0.10 r2 behind the disk: leakage 0.00476, recirculation 0.00000, windage 0.00637, sum 0.01113; (6-8) 0.01582
+    checks: mass -1.1e-16, rothalpy 0.0e+00, Euler work 6.7e-16, entropy -1.9e-16, entropy without losses -3.3e-16; simultaneous solution Cm2 +2.0e-15, lambda -3.3e-16 (relative)
+
+4 HOW FIRMLY (4-13) FIXES THE ANGLE: B2 on the finished designs with the suction-surface angle at other span positions
+  case A, 80000  f 0.25: -45.31 deg, B2 0.1551, f 0.50: -54.90 deg, B2 0.1605, f 0.65: -58.47 deg, B2 0.1639, f 0.75: -61.06 deg, B2 0.1672
+  reference      f 0.25: -38.77 deg, B2 0.1396, f 0.50: -46.28 deg, B2 0.1436, f 0.64: -51.33 deg, B2 0.1477, f 0.75: -54.64 deg, B2 0.1515
+  62/6           f 0.25: -39.74 deg, B2 0.1416, f 0.50: -50.41 deg, B2 0.1462, f 0.64: -55.56 deg, B2 0.1502, f 0.75: -58.76 deg, B2 0.1537
+  62/8           f 0.25: -36.44 deg, B2 0.1354, f 0.50: -47.65 deg, B2 0.1393, f 0.64: -53.09 deg, B2 0.1427, f 0.75: -56.75 deg, B2 0.1461
+  64/8           f 0.25: -39.44 deg, B2 0.1355, f 0.50: -50.90 deg, B2 0.1399, f 0.64: -55.99 deg, B2 0.1436, f 0.75: -59.44 deg, B2 0.1472
+  62/10          f 0.25: -33.17 deg, B2 0.1325, f 0.50: -45.23 deg, B2 0.1360, f 0.64: -51.11 deg, B2 0.1391, f 0.75: -55.07 deg, B2 0.1422
+  64/14          f 0.25: -30.91 deg, B2 0.1317, f 0.50: -42.99 deg, B2 0.1344, f 0.64: -49.85 deg, B2 0.1373, f 0.75: -54.11 deg, B2 0.1400
+
+5 THE IMPELLER RELATIONS OF THE PACKAGE AGAINST THE PRINTED EQUATIONS: largest relative difference, and the area A1 in (6-4)
+  case A, 80000  largest 1.6e-08 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08846, area between the blades 1.09176; backsweep at equal work and slip -29.046 -> -28.972 deg
+  reference      largest 2.9e-08 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08835, area between the blades 1.09204; backsweep at equal work and slip -28.508 -> -28.427 deg
+  62/6           largest 2.7e-08 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08614, area between the blades 1.08891; backsweep at equal work and slip -28.560 -> -28.499 deg
+  62/8           largest 9.8e-09 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08541, area between the blades 1.08799; backsweep at equal work and slip -29.315 -> -29.257 deg
+  64/8           largest 2.7e-08 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08545, area between the blades 1.08790; backsweep at equal work and slip -28.577 -> -28.523 deg
+  62/10          largest 9.6e-09 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08492, area between the blades 1.08719; backsweep at equal work and slip -29.326 -> -29.275 deg
+  64/14          largest 9.1e-09 in (4-7) to (4-10) | A1: open annulus (package) lambda 1.08396, area between the blades 1.08575; backsweep at equal work and slip -29.349 -> -29.309 deg

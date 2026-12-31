@@ -1,12 +1,12 @@
 # 17 Inlet continuity, blade count, averaging, correction factor, stations
 
-Sprint 2A, 29 December 2026, revised 30 December. **Investigation only: no file of the package, no default and no baseline is changed.**
+Sprint 2A, 29 December 2026, revised 30 and 31 December. **Investigation only: no file of the package, no default and no baseline is changed.**
 Your decisions taken as given: Aungier (2000) complete, (1995) for comparison, velocity between the blades, generated contraction ratio, zero requested incidence as reference.
 
 Labels: **[P]** published equation or statement, **[I]** my interpretation of a published text, **[D]** derived here, **[N]** computed here on finished designs. None of it is validation.
 Document 16 is on the branch `dev/bladegen-export-geometry`.
 
-A00 = Aungier (2000), scanned text layer. A95 = Aungier (1995b), printed page. S = Schiff (2013). Points = points of stage polytropic efficiency.
+A00 = Aungier (2000), read on the page images on 31 December ([19](19_Aungier_2000_Printed_Pages.md)). A95 = Aungier (1995b), printed page. S = Schiff (2013). Points = points of stage polytropic efficiency.
 
 **Revised after two independent reviews** (of `33cef40` and of `d5dca7d`). Section 9 lists each finding and what I did. New: loading with the velocity of the generated blade, loading ceilings 0.80, 0.90 and 1.00, throat velocity marked *unavailable* on choked designs, four ways to normalise the incidence loss.
 
@@ -20,7 +20,7 @@ A00 = Aungier (2000), scanned text layer. A95 = Aungier (1995b), printed page. S
 | **Loading ceiling** | 0.80: only 15 and 16 blades pass (7 and 5). 1.00: 13 blades pass most often (23). So the "best" count follows the ceiling |
 | **Loading, corrected velocity** | $BL$ falls by 0.04 to 0.28 %. The 0.90 crossing at 62° moves from +6.53° to **+6.90°**. No count changes at 0.80 or 0.90 |
 | **Averaging** | Mean radius, RMS or equal net area: 0.01 points or less. **What is averaged matters more:** loss coefficients instead of local energies make the metal term of case A 2019.5 instead of 1798.7 J/kg |
-| **(5-24), (5-25)** | Consistent with my derivation; the printed page is still to be read. **One ambiguity:** the factor must use the *ideal* discharge state. The actual state gives 0.7 to 1.0 points less loss |
+| **(5-24), (5-25)** | Read on p. 80: as derived. **One ambiguity stays:** the print does not say *ideal* in the factor; his stated purpose needs it. The actual state gives 0.8 to 1.1 points less loss |
 | **Stations** | Only incidence (up to 1.3 points) and the supercritical loss (up to 0.22) react clearly to the inlet station. Every other loss moves by less than 0.07. Section 7 has the station for each |
 
 ## 2. Inlet continuity on the generated blade
@@ -33,11 +33,11 @@ In case A, -0.88 % comes from the angle law and -0.21 % from the radial steps of
 
 | Design [N] | $A_1$ | $C_{m1}$, m/s | Mean incidence | $M'_{1s}$ | $W_{1s}/W_{th}$ | Loss, points |
 |---|---|---|---|---|---|---|
-| Case A, 80 000 rpm | -1.10 % | 167.10 → 169.60 | -1.89 → -2.26° | 1.290 → 1.294 | **unavailable** | (8.22 → 8.31) |
-| Reference, 54.2°/0° | -0.48 % | 183.41 → 184.68 | -1.18 → -1.37° | 1.185 → 1.188 | **unavailable** | (7.39 → 7.41) |
-| 62°/+6° | -1.14 % | 145.43 → 147.52 | +2.95 → +2.61° | 1.203 → 1.206 | **unavailable** | (7.60 → 7.58) |
-| 62°/+8° | -1.17 % | 145.66 → 147.79 | +4.72 → +4.37° | 1.205 → 1.208 | 1.369 → 1.372 | 7.55 → 7.52 |
-| 64°/+14° | -1.15 % | 135.93 → 137.83 | +9.72 → +9.41° | 1.212 → 1.214 | 1.716 → 1.719 | 8.38 → 8.31 |
+| Case A, 80 000 rpm | -1.10 % | 167.10 → 169.60 | -1.89 → -2.26° | 1.290 → 1.294 | **unavailable** | (8.52 → 8.61) |
+| Reference, 54.2°/0° | -0.48 % | 183.41 → 184.68 | -1.18 → -1.37° | 1.185 → 1.188 | **unavailable** | (7.61 → 7.63) |
+| 62°/+6° | -1.14 % | 145.43 → 147.52 | +2.95 → +2.61° | 1.203 → 1.206 | **unavailable** | (7.82 → 7.80) |
+| 62°/+8° | -1.17 % | 145.66 → 147.79 | +4.72 → +4.37° | 1.205 → 1.208 | 1.369 → 1.372 | 7.75 → 7.73 |
+| 64°/+14° | -1.15 % | 135.93 → 137.83 | +9.72 → +9.41° | 1.212 → 1.214 | 1.716 → 1.719 | 8.57 → 8.50 |
 
 - **The first three designs choke.** No subsonic throat velocity exists, so the stall ratio $W_{1s}/W_{th}$ does not either. My first version printed 1.299, 1.200 and 1.226. Those were $W_{1s}/a^*$, the shroud velocity over the *sonic* one, and should not have stood there.
 - **Losses in brackets are diagnostics.** Friction and entrance diffusion need a throat velocity and get $a^*$ there. They describe no operating point and do not belong in a comparison.
@@ -153,7 +153,7 @@ Three choices are often mixed up. All with the angle of the **generated** blade 
 | Halves the net annulus, generated law | 34.567 | 276.7 | 0.134 |
 | Arithmetic mean | 29.476 | 243.5 | 0.118 |
 
-**(c) What is averaged** [N]. With $q=\tfrac12W_1^2$ and $\langle\cdot\rangle$ the weights 1:10:1, $\langle h\rangle$ is not $q_m\langle h/q\rangle$. A00 p. 82 weights loss *coefficients* [P, text layer]. J/kg:
+**(c) What is averaged** [N]. With $q=\tfrac12W_1^2$ and $\langle\cdot\rangle$ the weights 1:10:1, $\langle h\rangle$ is not $q_m\langle h/q\rangle$. A00 p. 82 weights loss *coefficients* [P]. J/kg:
 
 | | Without metal | With metal | Metal alone | Points, without / with |
 |---|---|---|---|---|
@@ -182,7 +182,7 @@ Three choices are often mixed up. All with the angle of the **generated** blade 
 
 **The convention I propose**
 1. **Mean surface:** equal *flow* areas on both sides, A00 p. 73 [P]. With metal in the flow area that is the net annulus of the generated blade [I]. It is also what S (3.59) and the package mean. Use RMS only to compare with the diagnostic value 272.59.
-2. **Weights 1:10:1 on the loss coefficients**, A00 p. 82 [P, text layer; printed page to be confirmed]. They belong to his empirical set, so do not replace them by an integral. Report the integral as a check.
+2. **Weights 1:10:1 on the loss coefficients**, A00 p. 82 [P]. They belong to his empirical set, so do not replace them by an integral. Report the integral as a check.
 3. **Never average the angle.** The loss is quadratic, and -1.89°, -2.74° and -2.98° are all "the mean incidence" of the same blade. Quote hub, mean and shroud.
 
 4. **Switch one term at a time** when its size is quoted: same radius, weights, velocities and normalisation on both sides.
@@ -201,7 +201,7 @@ For a perfect gas $\rho T=p/R$, so $f_c=p'_{t2}/p'_{t1}$. For a *finite* loss:
 | **ideal** | $p'_{t2,id}\,(1-\Delta p_1/p'_{t1})$ | **exactly** that of the loss at the inlet |
 | actual | $p'_{t2,id}\,/\,(1+\Delta p_1/p'_{t1})$ | too small by second order |
 
-The text layer shows no "ideal" in (5-25). His stated purpose needs it. **So the ideal state is my derivation [D], not his published definition,** until the printed page 80 is read.
+**On p. 80 the factor carries no index *id*, although (5-24), one line above, uses it** [P]. Read literally, the factor takes the actual state. His stated purpose, on p. 30 and again on p. 80, is an unchanged entropy rise [P], and only the ideal state gives that for a finite loss [D]. So the ideal state stays my derivation, supported by his text but not printed in his formula.
 
 **Checks** [N], 62°/+8°. With no loss both forms give zero. With the ideal state the entropy residual is zero for every loss. With the actual state it is $-(\Delta p_1/p'_{t1})^2$ to leading order:
 
@@ -210,26 +210,26 @@ The text layer shows no "ideal" in (5-25). His stated purpose needs it. **So the
 | 0 | 0 | 0 | 0 |
 | 0.001 | 4.284·10⁻⁴ | 0 | -1.8·10⁻⁷ |
 | 0.01 | 4.293·10⁻³ | 0 | -1.8·10⁻⁵ |
-| 0.253 (the design) | 0.1149 | 0 | -1.2·10⁻² |
+| 0.260 (the design) | 0.1179 | 0 | -1.2·10⁻² |
 
 | Points [N] | $\sum\bar\omega$ | $f_c$ ideal | Loss at the inlet | (5-25) ideal | (5-25) actual | without $f_c$ | A95 (32), (33), same coefficients |
 |---|---|---|---|---|---|---|---|
-| Case A | 0.282 | 2.516 | 8.22 | **8.22** | 7.18 | 3.13 | 9.86 |
-| Reference | 0.241 | 2.321 | 7.39 | **7.39** | 6.64 | 3.08 | 8.78 |
-| 62°/+8° | 0.253 | 2.196 | 7.55 | **7.55** | 6.77 | 3.33 | 8.89 |
-| 64°/+14° | 0.281 | 2.166 | 8.38 | **8.38** | 7.43 | 3.74 | 9.83 |
+| Case A | 0.292 | 2.516 | 8.52 | **8.52** | 7.41 | 3.24 | 10.20 |
+| Reference | 0.247 | 2.321 | 7.61 | **7.61** | 6.82 | 3.17 | 9.03 |
+| 62°/+8° | 0.260 | 2.196 | 7.75 | **7.75** | 6.93 | 3.42 | 9.12 |
+| 64°/+14° | 0.287 | 2.166 | 8.57 | **8.57** | 7.58 | 3.82 | 10.05 |
 
 **Against A95 [P], p. 363.** His earlier factor corrects a *head* loss:
 $$f_c=\frac{2T'_{T2}}{T'_{T1}+T'_{T2}}\cdot\frac{2(P'_{T1}-P_1)}{\rho_1W_1^2}.$$
 Its first part moves the loss from mid passage to the tip. Its second part turns a velocity head into a velocity pressure. I checked this on the printed page.
 
-**A correction to how document 15 reads.** It says the two sets give similar totals (7.82 against 7.39 at the reference design). **That is two differences cancelling** [N]: A95 has no metal term, which makes it smaller; its factor makes the same coefficients about 19 % larger (7.82 against 6.56). Never combine coefficients of one edition with the factor of the other.
+**A correction to how document 15 reads.** It says the two sets give similar totals (8.07 against 7.61 at the reference design). **That is two differences cancelling** [N]: A95 has no metal term, which makes it smaller; its factor makes the same coefficients about 19 % larger (8.07 against 6.78). Never combine coefficients of one edition with the factor of the other.
 
 **Proposal for the solver [D]:** no factor at all. Take $p'_{t1}-\Delta p_1$ and $T'_{t1}$, read the entropy, and find $p'_{t2}$ from that entropy and $h'_{t2}$. This is his requirement itself. It equals (5-24), (5-25) for a perfect gas, holds for any gas model, and avoids the ambiguity.
 
-**One geometry for one budget.** The choking loss at 62°/+8° is 6.91 points with my throat area (ratio 1.01317) and 7.07 with the package's (1.01289). Both stand in the results file. In the solver only one calculation may feed all losses.
+**One geometry for one budget.** The choking loss at 62°/+8° is 6.93 points with my throat area (ratio 1.01317) and 7.09 with the package's (1.01289). Both stand in the results file. In the solver only one calculation may feed all losses.
 
-**Second printed source:** none found. Schiff's thesis has no such factor. (5-25) on the printed page 80 is still to be read.
+**Second printed source:** none found. Schiff's thesis has no such factor.
 
 ## 7. The station of each loss
 
@@ -240,20 +240,20 @@ Its first part moves the loss from mid passage to the tip. Its second part turns
 | Loss | A00 | Station | Basis | Between | Change if ahead |
 |---|---|---|---|---|---|
 | **Normal shock** | p. 81-82 | **just ahead of the leading edge**, hub, mean, shroud | [P] it accounts for bow shocks (p. 81); [I] a bow shock stands before the metal | 0.027, 0.034, 0.036 | -0.018, -0.014, -0.012 |
-| **Incidence, velocity term** | (5-27), p. 82 | **between the leading edges**, after the shock | [I] docs/15, section 3; [D] ahead, it would charge the metal twice | 0.064, 0.299, 1.225 | **+0.20, +1.03, +1.30** |
-| **Metal term** | (5-27), p. 82 | **between**, right behind the edge | [D] exact for $W_1$ in the passage | 0.740, 0.782, 0.658 | -0.08, -0.05, -0.03 |
+| **Incidence, velocity term** | (5-27), p. 82 | **between the leading edges**, after the shock | [I] docs/15, section 3; [D] ahead, it would charge the metal twice | 0.064, 0.299, 1.227 | **+0.20, +1.03, +1.30** |
+| **Metal term** | (5-27), p. 82 | **between**, right behind the edge | [D] exact for $W_1$ in the passage | 0.741, 0.783, 0.659 | -0.08, -0.05, -0.03 |
 | **Entrance diffusion** | (5-28), p. 82 | between, to the throat on the mean surface | [P] throat velocity from mass and rothalpy, with blockage; [I] $W_1$ | 0, 0, 0 | 0 |
 | **Inducer stall** | (5-29), (5-30), p. 82-83 | shroud between the blades, to the throat | [P] ratio; [I] station of $W_{1s}$ | **unavailable**, 1.372, 1.719 (ratio) | -0.03, -0.03 |
 | **Choking** | (5-31), (5-32), p. 83 | **throat**: relative total state there, area with $C_r$ | [P]; [I] $A_1$ in $C_r$ is the generated one | not in the sums | none |
-| **Skin friction** | (5-33), p. 83 | whole passage: $W_1$, $W_{th}$, $W_2$; $d_H$ from throat and tip | [P] | 2.97, 2.93, 2.79 | +0.06, -0.06, -0.04 |
+| **Skin friction** | (5-33), p. 83 | whole passage: $W_1$, $W_{th}$, $W_2$; $d_H$ from throat and tip | [P] | 3.10, 3.06, 2.91 | +0.07, -0.07, -0.04 |
 | **Blade loading** | (5-34), (4-42), p. 83, 67 | whole passage, from the blade work | [P] | 0.88, 0.75, 0.78 | +0.02 |
 | **Hub to shroud** | (5-35), p. 83 | whole passage, mean of $W_1$ and $W_2$ | [P] | 1.28, 1.62, 1.72 | -0.06, -0.04, -0.02 |
 | **Distortion** | (5-36), p. 84 | **tip, inside the blades**: $C_{m2}$, $\lambda$ | [P] | 0.10, 0.09, 0.09 | +0.002 |
 | **Wake mixing** | (5-37) to (5-39), p. 84 | **tip, from inside to outside** the blades, meridional part only | [P] | 0.11, 0.13, 0.13 | +0.003 |
-| **Clearance** | (5-40), (4-17) to (4-19), p. 84, 59-60 | whole blade, mean pressure difference | [P] | 0.60, 0.45, 0.44 | -0.02, -0.01, 0 |
+| **Clearance** | (5-40), (4-17) to (4-19), p. 84, 59-60 | whole blade, mean pressure difference, meridional length $L$ | [P] | 0.68, 0.53, 0.50 | -0.02, -0.01, 0 |
 | **Supercritical** | (5-41), (5-42), p. 84-85 | $M'_1$, $W_1$ **between**; sonic velocity at mid passage | [P] mid passage; [I] $M'_1$ | 0.64, 0.43, 0.45 | **-0.22, -0.10, -0.08** |
 | **Total pressure** | (5-24), (5-25), p. 80 | loss taken at the inlet, entropy carried to the tip | [P], section 6 | | |
-| **Sum** | | | | 7.41, 7.52, 8.31 | -0.10, +0.79, +1.13 |
+| **Sum** | | | | 7.63, 7.73, 8.50 | -0.09, +0.78, +1.13 |
 
 - **Shock ahead, everything else between,** changes the sum by -0.01 to -0.02 points. So the one open station hardly matters. I propose it for physical consistency.
 - **Order at the leading edge:** shock, then incidence, A00 p. 82 [P]. His text does not say that the incidence uses the velocities behind the shock. The bracket in (5-27) is the same either way ([docs/15](15_Primary_Source_Verification.md), section 4) [D].
@@ -265,11 +265,11 @@ Its first part moves the loss from mid passage to the tip. Its second part turns
 |---|---|---|
 | 1 | Loading ceiling | **decided by you:** 0.90 for the preliminary sizing, 0.80 and 1.00 as sensitivity cases |
 | 2 | Requested incidence | **decided by you:** zero stays the reference |
-| 3 | Performance model | **decided by you:** complete Aungier (2000), subject to the printed pages |
+| 3 | Performance model | **decided by you:** complete Aungier (2000). The pages are read, [19](19_Aungier_2000_Printed_Pages.md) |
 | 4 | $C_{m1}$ in the analysis solver | open. My advice: solve it on the generated blade; sizing unchanged |
 | 5 | Map with a fixed count | open. My advice: report 13, 14 and 15 separately, plus the jump of section 3 as one explanatory figure |
 | 6 | Averaging | open. My advice: section 5, coefficients with 1:10:1, three angles instead of one mean |
-| 7 | Correction factor | open until page 80 is read. My advice: through the entropy; for A95 only his own (32), (33) |
+| 7 | Correction factor | **open, yours to decide.** Page 80 is read and leaves the state unnamed. My advice: through the entropy; for A95 only his own (32), (33) |
 | 8 | Shock station | open. My advice: ahead of the leading edge; an interpretation |
 
 ## 9. Answers to the two reviews
@@ -280,19 +280,18 @@ Its first part moves the loss from mid passage to the tip. Its second part turns
 | Sonic velocity stood in for the throat velocity on choked designs | **right** | the ratio is unavailable there; $W_{1s}/a^*$ has its own name; losses marked as diagnostics |
 | Metal term 2038.48 J/kg mixes two averages | **right:** 2019.54 | `primarySource.py`, section 5 (c) |
 | Averages: energies or coefficients | same six values | section 5 (c), and a mass average of the entropy |
-| Ideal or actual pressure in (5-25) | same 6.77 points at 62°/+8° | labelled as derivation; zero-loss limit and residual in section 6 |
+| Ideal or actual pressure in (5-25) | same 6.77 points at 62°/+8° (6.93 since 31 December) | labelled as derivation; zero-loss limit and residual in section 6 |
 | Two areas at one station | right | section 2 |
 | Counts at 0.80, 0.90, 1.00; one point of 480 above 1.10 | same numbers | section 4 |
-| Two throat calculations in one budget | right: 6.91 and 7.07 points | section 6 |
+| Two throat calculations in one budget | right: 6.91 and 7.07 points (6.93 and 7.09 since 31 December) | section 6 |
 | Inverse ratio in the choking loss, also in Kovář et al. (2021) (20) | right, read on the publisher's page | [15](15_Primary_Source_Verification.md), section 6: now a *suspected* inversion, with both limits |
 | Mean radius used, three angles | added | section 2 |
-| 2019.54 J/kg does not show which average Aungier recommends (third review, of `d57d753`) | right. It isolates one term under one convention. The convention itself hangs on p. 82, [19](19_Printed_Pages_To_Read.md) | wording only |
+| 2019.54 J/kg does not show which average Aungier recommends (third review, of `d57d753`) | right. It isolates one term under one convention. The convention itself is on p. 82: he averages coefficients, [19](19_Aungier_2000_Printed_Pages.md) | confirmed on the page |
 | Eckardt thickness from velocity plots; DLR and NASA records | noted as leads, not read | 15, section 9 |
 
 ## 10. Limits, and how to repeat it
 
-- **Finished designs, nothing iterated.** With the new losses the exit state, $b_2$ and the efficiency would move.
-- **A00 is read from a scan.** Still to be read in print: pages 58, 80, 82, 83, 84, 85.
+- **Finished designs, nothing iterated.** With the new losses the exit state moves: [20](20_Closed_Impeller_Analysis.md).
 - **Loss models outside their evidence:** shroud Mach number 1.16 to 1.26 over the maps, above what A00 documents ([docs/14](14_Impeller_Loss_Investigation.md), section 5).
 - **The map belongs to this duty,** thickness and speed.
 

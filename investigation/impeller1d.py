@@ -6,7 +6,7 @@ Written from the sources, not translated from the MATLAB functions, except where
 ANGLES     from the meridional direction, radians, negative against rotation (as in the package). Aungier measures from the
            tangent: his sin(beta) is cos(beta) here.
 INCIDENCE  i = beta_blade - alpha'_flow, Schiff (2013) eq (2.20), p. 15. Positive: blade less tangential than the flow.
-SOURCES    A  Aungier (2000), ASME Press          CR Casey & Robinson (2021), Cambridge
+SOURCES    A  Aungier (2000), ASME Press, page images  CR Casey & Robinson (2021), Cambridge
            K  Kovar et al. (2021), Energies 14, 8545   G  Galvas (1973), NASA TN D-7487
 [P] published relation, [A] assumption of this project, [D] derivation of this project.
 """
@@ -193,7 +193,7 @@ class Throat:
         self.p, th = p, p.d['throat']
         nl = int(th['Nlayers']); F = np.linspace(0, 1, nl); B = p.XS - p.XH; B = B/np.linalg.norm(B, axis=1)[:, None]
         dz = 2*math.pi/p.Z; Rz = np.array([[math.cos(dz), -math.sin(dz), 0], [math.sin(dz), math.cos(dz), 0], [0, 0, 1]])
-        z = p.zeta; P, Q, e, w = [], [], [], []
+        z = p.zeta; P, Q, e, w = [], [], [], []; self.F, self.contact, self.flank = F, [], []
         for f in F:
             X = (1 - f)*p.XH + f*p.XS; S = np.gradient(X, z, axis=0, edge_order=2)
             T = np.cross(S, B); T = T/np.linalg.norm(T, axis=1)[:, None]; t = ((1 - f)*p.tH + f*p.tS)[:, None]
@@ -208,14 +208,29 @@ class Throat:
                     r = optimize.minimize(lambda q: float(np.sum((c0(q[0]) - Rz@c1(q[1]))**2)), [g0[k[0]], g1[k[1]]], bounds=[(0, m0), (0, m1)], method='L-BFGS-B', options=dict(ftol=1e-18, gtol=1e-14))
                     q = r.x if r.fun <= D[k]**2 else np.array([g0[k[0]], g1[k[1]]]); d = math.sqrt(float(np.sum((c0(q[0]) - Rz@c1(q[1]))**2)))
                     if best is None or d < best[0] - 1e-12:
-                        best = (d, c0(q[0]), Rz@c1(q[1]), 0. if i == 'le' else q[0], 0. if j == 'le' else q[1])
+                        best = (d, c0(q[0]), Rz@c1(q[1]), 0. if i == 'le' else q[0], 0. if j == 'le' else q[1], i, j)
             t0, t1 = tan(best[3]), Rz@tan(best[4]); n = t0/np.linalg.norm(t0) + t1/np.linalg.norm(t1)
+            self.contact.append(((best[5], best[3]), (best[6], best[4]))); self.flank.append(dict(a=a, b=b, mean=tan))
             w.append(best[0]); P.append(best[1]); Q.append(best[2]); e.append(n/np.linalg.norm(n))
         P, Q, e = map(np.array, (P, Q, e)); self.width = np.array(w)
         V = 0.5*np.cross(Q[1:] - P[:-1], P[1:] - Q[:-1]); m = e[1:] + e[:-1]; m = m/np.linalg.norm(m, axis=1)[:, None]
         strip = np.abs(np.sum(V*m, axis=1)); C = 0.25*(P[1:] + Q[1:] + P[:-1] + Q[:-1])
         self.A = p.Z*strip.sum(); self.r = math.sqrt(np.sum(strip*(C[:, 0]**2 + C[:, 1]**2))/strip.sum())
         self.rs, self.as_ = map(float, p.sonic(self.r)); self.Astar = p.m/(self.rs*self.as_)
+
+    def throatAngle(self, f, surface='suction'):
+        """[P] A (4-13), p. 58: beta_th is the angle of the blade SUCTION SURFACE at the throat; A95 (8), p. 361 says the same.
+        The throat line runs from the leading edge of one blade to the suction side of the next, so the suction side is the
+        contact point further down the blade. 'camber': the mean surface at the same place, my reading until 31 December 2026.
+        Angle of the surface line at constant span fraction, from meridional; linear between the layers."""
+        out = []
+        for c, g in zip(self.contact, self.flank):
+            k, u = max(c, key=lambda q: q[1])
+            if u == 0:                                                       # both ends on a leading edge: no surface downstream of it
+                raise ValueError('throat between two leading edges')
+            d = g['mean'](u) if surface == 'camber' else g[k](u, 1); X = g[k](u)
+            out.append(float(Impeller.angle(X, d)[0]))
+        return float(np.interp(f, self.F, out))
 
     def edgeArea(self, law='generated', metal=True):
         """[P] CR (11.29), p. 355: the leading-edge area normal to the blade, 2 pi r cos(beta) - Z t over the span. A writes it A1 sin(beta1)."""
@@ -308,7 +323,19 @@ def viscosity(T):
     return 1.716e-5*((273.15 + 110.4)/(T + 110.4))*(T/273.15)**1.5
 
 
-def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing='aungier2000'):
+def skinFriction(Re, ed):
+    """[P] A (5-1) to (5-6), p. 74-75: pipe friction, laminar, smooth, rough and the two transitions. ed: peak-to-valley roughness over d."""
+    lam = 16/Re
+    if Re <= 2000:
+        return lam
+    x = optimize.brentq(lambda x: x + 2*math.log10(2.51*x/Re), 1, 60); cf = 1/x**2/4                              # (5-2)
+    Ree = (Re - 2000)*ed                                                                                         # (5-4)
+    if Ree >= 60:
+        cf = cf + (1/(2*math.log10(ed/3.71))**2/4 - cf)*(1 - 60/Ree)                                             # (5-3), (5-5)
+    return cf if Re >= 4000 else lam + (cf - lam)*(Re/2000 - 1)                                                  # (5-6)
+
+
+def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing='aungier2000', gapLength='meridional', fcState='ideal', wall='rough'):
     """[P] Aungier (2000) section 5.3, p. 79-85, evaluated on the velocity triangles of a FINISHED design. Not a performance
     prediction: tip state, blockage and flow are those of the design, nothing is iterated. The choking loss (5-32) is left out
     of the total and returned apart: it grows with the seventh power and has no meaning once the throat chokes.
@@ -316,7 +343,11 @@ def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing
     ahead=True: velocities ahead of the leading edge, upstream(); a sensitivity case.
     area: throat area used for Wth and the choking argument, 'geometric', 'sizing' or 'generated' (class Throat).
     mixing: 'aungier2000' (5-37) to (5-39), meridional component only; 'aungier1995' eq (26), whole relative velocity.
-    Coefficients refer to p01' - p1 at the inlet mean radius. Read from a scanned text layer: check signs and constants on the page.
+    Coefficients refer to p01' - p1 at the inlet mean radius. Every equation was read on the page image on 31 December 2026 (docs/19).
+    gapLength: 'meridional' L in (4-18) and (4-19), as printed there and in A95 (40), (41); 'camber' L_B, my error until that day.
+    wall: 'rough' (5-1) to (5-6) with e = pi Ra, his sine wave (5-8) written for the arithmetic mean roughness Ra [D]; 'smooth' as before.
+    fcState: discharge state in (5-25). 'ideal' keeps the entropy rise exactly, as p. 30 and p. 80 require [D]; 'actual' is the symbol
+    as printed, which carries no index id [P]. Different by second order in the loss.
     Returns coefficients and, for each, ds/R of the sum split in proportion.
     CHOKED DESIGNS (choked=True, no subsonic throat velocity exists): Wth and W1sWth are NaN. Friction (5-33) and entrance
     diffusion (5-28) still need a number; they get the sonic velocity a*. Such a budget is a DIAGNOSTIC, not a loss of an
@@ -346,12 +377,15 @@ def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing
     w['incidence'] = p.weigh(*f)
     Wth = T['Wth'] if T['Wth'] == T['Wth'] else T['a_star']                  # choked: sonic
     w['entrance diffusion'] = max(0.8*(1 - Wth/W1)**2 - w['incidence'], 0)  # (5-28)
-    # friction (5-33) with the pipe correlation (5-2), smooth wall
+    W1s = float(p.flow(p.rs)['W'])
+    if W1s/Wth >= 1.75:                                                     # (5-29): stalled, lower bound (5-30)
+        w['entrance diffusion'] = max(w['entrance diffusion'], ((W1s - 1.75*Wth)/W1)**2 - w['incidence'])
+    # friction (5-33) with the pipe correlation
     h = b1; o_ = th['A_th']/Z/h; dth = 4*th['A_th']/Z/(2*(o_ + h))
     w2 = 2*math.pi*p.r2*math.cos(o['beta2'])/Z - d['geom']['tB2']; dt = 2*w2*b2/(w2 + b2)
     dH = 0.5*(dth + dt); Wb = math.sqrt(max(W1**2, Wth**2)/2 + W2**2/2)   # (5-33); squares as printed in Aungier (1995b) eq (22)
     Tm = 0.5*(p.T1 + o['T2']); rho = 0.5*(p.rho1 + o['rho2']); Re = rho*Wb*dH/viscosity(Tm)
-    x = optimize.brentq(lambda x: x + 2*math.log10(2.51*x/Re), 1, 60); cf = 1/x**2/4
+    ed = math.pi*d['duty']['Ra']/dH if wall == 'rough' else 0.; cf = skinFriction(Re, ed)
     w['skin friction'] = 4*cf*(Wb/W1)**2*LB/dH
     dW = 2*math.pi*2*p.r2*p.U2*IB/(Z*LB)                                     # (4-42), p. 67
     w['blade loading'] = (dW/W1)**2/24                                      # (5-34)
@@ -364,8 +398,9 @@ def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing
     mix = Cm2*o['A2']/(2*math.pi*p.r2*b2)
     w['wake mixing'] = (((math.sqrt(max(Wsep**2 - Wu2**2, 0)) - mix)/W1)**2 if mixing == 'aungier2000'   # (5-37) to (5-39)
                         else ((Wsep - math.hypot(mix, Wu2))/W1)**2)         # Aungier (1995b) eq (26), p. 363
-    s = d['duty']['clearance']; dp = p.m*(p.r2*o['Cu2'] - p.rm*p.Cu1)/(Z*(p.rm + p.r2)/2*(b1 + b2)/2*LB)   # (4-18)
-    Ucl = 0.816*math.sqrt(2*dp/o['rho2']); mcl = o['rho2']*Z*s*LB*Ucl        # (4-17), (4-19)
+    Lg = L if gapLength == 'meridional' else LB                             # L: nomenclature p. 53
+    s = d['duty']['clearance']; dp = p.m*(p.r2*o['Cu2'] - p.rm*p.Cu1)/(Z*(p.rm + p.r2)/2*(b1 + b2)/2*Lg)   # (4-18)
+    Ucl = 0.816*math.sqrt(2*dp/o['rho2']); mcl = o['rho2']*Z*s*Lg*Ucl        # (4-17), (4-19)
     w['clearance'] = 2*mcl*dp/(p.m*p.rho1*W1**2)                            # (5-40)
     T01r = p.T1 + W1**2/(2*p.cp); U1, U2 = p.om*p.rm, p.U2
     a_ = math.sqrt(2*(p.g - 1)/(p.g + 1)*p.cp*(T01r + (((U1 + U2)/2)**2 - U1**2)/(2*p.cp)))
@@ -373,9 +408,11 @@ def lossBudget(p, incidence='aungier2000', ahead=False, area='generated', mixing
     w['supercritical Mach'] = 0.4*((M1 - Mcr)*Wmax/W1)**2 if M1 > Mcr else 0.0   # (5-41), (5-42)
     p01r = p.p1*(T01r/p.T1)**p.k; T02r = T01r + (U2**2 - U1**2)/(2*p.cp); p02i = p01r*(T02r/T01r)**p.k
     fc = p02i/p01r                                                          # (5-25): (rho02' T02')/(rho01' T01') = p02'/p01' for a perfect gas
-    tot = sum(w.values()); ds = -math.log(1 - fc*(p01r - p.p1)*tot/p02i)     # (5-24)
+    # (5-24). ideal: p02' = p02id' - fc_id dp1. actual: fc = p02'/p01' itself, so p02' = p02id'/(1 + dp1/p01')
+    step = lambda c: -math.log(max(1 - fc*(p01r - p.p1)*c/p02i, 1e-300)) if fcState == 'ideal' else math.log(1 + (p01r - p.p1)*c/p01r)
+    tot = sum(w.values()); ds = step(tot)
     X = 11 - 10*T['ratio']; chi = 0.5*(0.05*X + X**7) if X > 0 else 0.0   # (5-32)
     return dict(w=w, ds={a: ds*b/tot for a, b in w.items()}, total=ds, choking=chi, X=X, Deq=Deq, dW=dW, cf=cf, Re=Re, dH=dH, Wmax=Wmax, Mcr=Mcr,
                 IL=mcl*Ucl/(2*U2*p.m), W1sWth=float(p.flow(p.rs)['W'])/T['Wth'], W1sAstar=float(p.flow(p.rs)['W'])/T['a_star'], Wth=T['Wth'], WthUsed=Wth, fc=fc, L=L, choked=T['Wth'] != T['Wth'],
-                dsChoking=-math.log(max(1 - fc*(p01r - p.p1)*(tot + chi)/p02i, 1e-300)) - ds, W1=W1, W2=W2, Cm2=Cm2, mix=mix, Wu2=Wu2, Wsep=Wsep, LB=LB,
+                Ree=(Re - 2000)*ed, dsChoking=step(tot + chi) - ds, mcl=mcl, dpcl=dp, W1=W1, W2=W2, Cm2=Cm2, mix=mix, Wu2=Wu2, Wsep=Wsep, LB=LB,
                 T01r=T01r, T02r=T02r, p01r=p01r, p02i=p02i, state=p)

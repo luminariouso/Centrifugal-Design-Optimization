@@ -6,12 +6,12 @@
 | Branch, base | `dev/sprint2a-investigation`, built on `894f464` (package files of the candidate `35dfa2d`) |
 | Code | folder `investigation/`: exports, relations, numbers, figures. It reads the package and is not called by it |
 | Numbers | `investigation/results/s2a_numbers.txt`, `map.txt`, `map_D6.txt`. GNU Octave 8.4.0 and Python |
-| Corrected | 29 December 2026, after the independent review and the reading of Aungier (1995): generated contraction ratios, inlet station, explicit loss totals. Reasons in [15](15_Primary_Source_Verification.md) |
+| Corrected | 29 December 2026: generated contraction ratios, inlet station, explicit loss totals, reasons in [15](15_Primary_Source_Verification.md). 31 December: clearance length and wall roughness after reading A on the page, [19](19_Aungier_2000_Printed_Pages.md) |
 | Not touched | acceptance thresholds, D7 (off), blade thickness, NASA case; no calibration factor, no splitters, no optimisation |
 
 **Labels.** **[P]** published relation, with source. **[A]** assumption of this project. **[D]** derivation made here. **[N]** number computed here. No number here is compared with a measurement.
 
-**Sources.** **A** Aungier (2000), read in its scanned text layer. **K** [Kovář et al. 2021](https://doi.org/10.3390/en14248545), equations read on the publisher's page. **G** Galvas (1973), NASA TN D-7487, pages 44 to 47 and 57 read as images. **CR** Casey & Robinson (2021). **S** Schiff (2013). Papers marked "(not read in full)" were seen as abstracts only.
+**Sources.** **A** Aungier (2000), read on the page images since 31 December 2026, [19](19_Aungier_2000_Printed_Pages.md). **K** [Kovář et al. 2021](https://doi.org/10.3390/en14248545), equations read on the publisher's page. **G** Galvas (1973), NASA TN D-7487, pages 44 to 47 and 57 read as images. **CR** Casey & Robinson (2021). **S** Schiff (2013). Papers marked "(not read in full)" were seen as abstracts only.
 
 **Two inlet states.** S sizes the inlet on the annulus *less blade metal* (S 3.56-3.58, p. 31-33). The package's $C_{m1}$ is therefore the velocity **between** the leading edges. **Ahead** of the blades the whole annulus is open and the velocity is lower. The metal takes 17 to 18 % of the annulus, so the two differ a lot. Most of section 3 turns on this. **[15](15_Primary_Source_Verification.md), section 3, gives the evidence that A's equations use the velocity between the blades.** He does not state it for the impeller inlet.
 
@@ -20,7 +20,7 @@
 1. **Cases A, B and C are reproduced:** 272.591, 45.131 and 45.197 J/kg against 272.59, 45.13 and 45.20. Nothing was adjusted [N].
 2. **They are Aungier's 1995 equation with the velocity between the blades**, the station that the evidence in his texts supports. In 2000 he added a term for the leading-edge metal. With it the losses are 2059, 1634 and 1634 J/kg. With velocities ahead of the blades the order would reverse, so small differences between cases should not be used to rank them.
 3. **The present efficiency does not see the inlet.** Five designs from a choked one to one with 13.5 % throat margin all get $\eta_p$ between 0.8421 and 0.8424.
-4. **A's explicit loss set must replace $\eta_I$, not join it.** On our designs the explicit set sums to 6.6 to 8.4 points of $\eta_p$, choking loss left out. The $\eta_I$ row alone is 5.3 points. Adding them would count the impeller loss twice.
+4. **A's explicit loss set must replace $\eta_I$, not join it.** On our designs the explicit set sums to 6.9 to 8.6 points of $\eta_p$, choking loss left out. The $\eta_I$ row alone is 5.3 points. Adding them would count the impeller loss twice.
 5. **0.6728 and 0.5442 are different kinds of number.** The first is a design target of A for a good stage. The second is what the JetCat data imply if the derived efficiency of 0.831 is right. Neither is an error.
 6. **A feasible region exists without D7 and without a thinner blade**, by the geometric rule and only if the requested mean incidence is raised from 0 to about 6° or more. With the generated contraction ratio 18 of 80 points pass, and one, 64°/+14°, has no choking loss.
 7. **The blade metal causes the shortfall.** Without metal the narrowest section would pass 1.12 times the duty; with it, 0.77 times (case A).
@@ -69,7 +69,7 @@ The list of mechanisms is A's, p. 81-82.
 
 | Pair | State | At stake |
 |---|---|---|
-| $\eta_I$ and an explicit impeller set | **not present today; would arise** if losses were added to the solver | 6.6 to 8.4 points |
+| $\eta_I$ and an explicit impeller set | **not present today; would arise** if losses were added to the solver | 6.9 to 8.6 points |
 | Size correction and diffuser friction | **possible today.** CR's correction is for the efficiency of a *stage*. The package charges all of it to the impeller. The diffuser friction also grows with falling Reynolds number, $Re^{-0.2}$ (S 6.34) | about 1.1 points: $1-(127/300)^{0.2}=15.8\,\%$ of 7.23 [D] |
 | $\eta_I$ and D5 mixing | open, as in [11](11_Solver_Verification.md): A does not say what $\eta_I$ contains | 0.04 to 0.16 points |
 | Blockage and the incidence reference | **would arise** if a blockage term were added to the package's velocities, which already contain the metal | section 3.2 |
@@ -194,12 +194,12 @@ Map, not an optimisation: inlet flow angle against requested mean incidence. PR 
 
 | Point: flow angle, requested $i$ | Margin | Contracted ratio, sizing | **generated** | $W_{1s}/W_{th}$, generated | $i$ generated, hub / RMS / shroud | Explicit impeller loss, points | of it incidence | plus choking (5-32) | $\eta_p$ of the package |
 |---|---|---|---|---|---|---|---|---|---|
-| 54.2°, 0° (reference) | -8.9 % | 0.904 | **0.908** | chokes | -9.3 / -1.2 / -2.3 | 7.4 | 0.8 | chokes | 0.8421 |
-| 62°, 6° | +0.5 % | 0.980 | **0.998** | chokes | -0.3 / +3.0 / -0.1 | 7.6 | 0.9 | chokes | 0.8422 |
-| 62°, 8° | +2.6 % | 0.989 | **1.013** | 1.37 | +3.5 / +4.8 / +0.9 | 7.6 | 1.1 | 6.9 | 0.8424 |
-| 64°, 8° | +4.6 % | 1.011 | **1.037** | 1.50 | +3.0 / +4.4 / +0.7 | 7.7 | 1.1 | 1.2 | 0.8422 |
-| 62°, 10° | +6.0 % | 1.014 | **1.041** | 1.49 | +7.4 / +6.6 / +1.8 | 7.7 | 1.3 | 0.9 | 0.8424 |
-| 64°, 14° | +13.5 % | 1.062 | **1.103** | 1.71 | +14.6 / +9.8 / +3.6 | 8.4 | 2.0 | none | 0.8424 |
+| 54.2°, 0° (reference) | -8.9 % | 0.904 | **0.908** | chokes | -9.3 / -1.2 / -2.3 | 7.6 | 0.8 | chokes | 0.8421 |
+| 62°, 6° | +0.5 % | 0.980 | **0.998** | chokes | -0.3 / +3.0 / -0.1 | 7.8 | 0.9 | chokes | 0.8422 |
+| 62°, 8° | +2.6 % | 0.989 | **1.013** | 1.37 | +3.5 / +4.8 / +0.9 | 7.8 | 1.1 | 6.9 | 0.8424 |
+| 64°, 8° | +4.6 % | 1.011 | **1.037** | 1.50 | +3.0 / +4.4 / +0.7 | 7.9 | 1.1 | 1.2 | 0.8422 |
+| 62°, 10° | +6.0 % | 1.014 | **1.041** | 1.49 | +7.4 / +6.6 / +1.8 | 7.9 | 1.3 | 0.9 | 0.8424 |
+| 64°, 14° | +13.5 % | 1.062 | **1.103** | 1.71 | +14.6 / +9.8 / +3.6 | 8.6 | 2.0 | none | 0.8424 |
 
 - **The first two designs choke.** Their loss sums use the sonic velocity in the throat and are diagnostics, not losses of an operating point ([17](17_Inlet_Blade_Count_and_Stations.md), section 2).
 - **More incidence buys throat area and costs incidence loss.** From 62°/+8° to 64°/+14° the choking loss falls by 6.9 points and the incidence loss rises by 0.8. The present solver does not show this trade.
@@ -245,7 +245,7 @@ The Mach number peaks where the blade reaches full thickness: 0.50 at the hub, 0
 
 ## 6. Proposed framework
 
-**Proposal. Nothing of this is implemented.**
+**Proposal. Nothing of this is in the package.** A trial of steps 1 to 9 for a fixed blade stands in the investigation folder, [20](20_Closed_Impeller_Analysis.md).
 
 ### 6.1 Principle
 
@@ -298,7 +298,7 @@ At fixed $N$, lower $\dot m$ from choke in steps. Stop at A's stall criteria (5-
 
 | Step | Content | Done when |
 |---|---|---|
-| **2B-1 Sources** | Aungier (1995b) read and compared, [15](15_Primary_Source_Verification.md) | open: (4-12), (5-25), the metal term and (5-37) to (5-39) on the printed page of A |
+| **2B-1 Sources** | A95 and A read on the page and compared, [15](15_Primary_Source_Verification.md), [19](19_Aungier_2000_Printed_Pages.md) | **done**, except the discharge state in (5-25), which the print leaves open |
 | **2B-2 Solver** | `impellerAnalysis.m`, opt-in, defaults untouched | tests of 6.3 pass; all baselines unchanged |
 | **2B-3 Subsonic data** | Eckardt impeller, inside A's range; blade thickness and test map still missing | prediction beside measurement, no constant changed |
 | **2B-4 Speed lines** | fixed geometry, impeller and vaneless diffuser | choke, stall and energy balance consistent |
@@ -311,31 +311,30 @@ Units SI; angles in A's equations from the tangent.
 
 | Relation | Source | Constants | Limits given by the source | Checked against |
 |---|---|---|---|---|
-| Work target | A (6-2), p. 112 | 0.68, 0.37, 0.002 | $\phi$ 0.009-0.125, PR to 3.5; extended by calculation to $\phi$ 0.003-0.2 (p. 111) | text layer |
-| Internal efficiency | A (6-9), p. 114 | 0.95, 0.0005 | as above | text layer |
-| Incidence, metal | A (5-27), p. 82 | 0.8; weights 1:10:1 | set: $\phi$ 0.009-0.16, PR to about 3.5, industrial (p. 70) | first term: 1995 (16), page. Metal term: text layer |
+| Work target | A (6-2), p. 112 | 0.68, 0.37, 0.002 | $\phi$ 0.009-0.125, PR to 3.5; extended by calculation to $\phi$ 0.003-0.2 (p. 111) | page image |
+| Internal efficiency | A (6-9), p. 114 | 0.95, 0.0005 | as above | page image |
+| Incidence, metal | A (5-27), p. 82 | 0.8; weights 1:10:1 | set: $\phi$ 0.009-0.16, PR to about 3.5, industrial (p. 70) | page image; first term also 1995 (16) |
 | Curvature | A (5-26), p. 82 | 1/2 | gradients of $rC_u$, rothalpy, entropy neglected | 1995 (15), page |
 | Entrance diffusion, stall | A (5-28) to (5-30), p. 82-83 | 0.8, 1.75 | set | 1995 (17) to (19), page |
 | Contraction, choking | A (5-31), (5-32), p. 83 | 11, 10, 0.05, 7 | set | 1995 (20), (21), page; its ratio is printed upside down |
-| Friction | A (5-33), p. 83; (5-1) to (5-5), p. 74 | 4, 1/2 | pipe friction data | (5-33): 1995 (22), page |
+| Friction | A (5-33), p. 83; (5-1) to (5-5), p. 74 | 4, 1/2 | pipe friction data | page image; (5-33) also 1995 (22) |
 | Loadings | A (5-34), (5-35), p. 83; (4-41), (4-42), p. 66-67 | 1/24, 1/6 | set | 1995 (12), (23), page |
-| Distortion, wake | A (5-36) to (5-39), p. 84 | $D_{eq}=2$ | constant density in the mixing | (5-36): 1995 (24), page. Wake: text layer, differs from 1995 (26) |
-| Clearance | A (4-17) to (4-19), p. 59-60; (5-40), p. 84 | 0.816 | constant density | 1995 (25), (39) to (41), page |
+| Distortion, wake | A (5-36) to (5-39), p. 84 | $D_{eq}=2$ | constant density in the mixing | page image. Wake differs from 1995 (26) |
+| Clearance | A (4-17) to (4-19), p. 59-60; (5-40), p. 84 | 0.816 | constant density; $L$ meridional | page image; 1995 (25), (39) to (41) |
 | Supercritical | A (5-41), (5-42), p. 84-85 | 0.4 | an estimate | 1995 (27), (28), page |
 | Optimum incidence, loss | G (B38) to (B44), p. 46-47 | 1/2 | incompressible, RMS radius | page images |
 | Same, Conrad | K (10) to (13), section 3.1.1 | 0.5-0.7 | subsonic | publisher's page |
 | Normal and oblique shock | CR section 6.3, (6.18) to (6.20), p. 200-201 | none | perfect gas | text layer |
 | Shock swallowing, sections at equal blade fraction | [D] | none | one-dimensional, radius change neglected | |
 
-"1995" is [Aungier 1995](https://doi.org/10.1115/1.2835669). **The text layer of A is a scan with reading errors.** What the 1995 paper does not confirm must be compared with the printed page of A before it enters the solver.
+"1995" is [Aungier 1995](https://doi.org/10.1115/1.2835669). The rows checked against 1995 only were read on the page of A as well, [19](19_Aungier_2000_Printed_Pages.md).
 
 ## 9. Publications I need from you
 
-Received and read: Aungier (1995b), Eckardt (1976), Krain, Hoffmann & Pak (1995).
+Received and read: the pages of Aungier (2000) that the model needs, [19](19_Aungier_2000_Printed_Pages.md), Aungier (1995b), Eckardt (1976), Krain, Hoffmann & Pak (1995).
 
 | Paper | What it settles |
 |---|---|
-| Aungier (2000), pages 58, 80, 82 to 85 as images | (4-12), (5-25), the metal term of (5-27), (5-37) to (5-39) |
 | [Eckardt 1975](https://doi.org/10.1115/1.3445999) (not read in full) | test rig and complete map of the impeller of Eckardt (1976), for step 2B-3 |
 | Pak, Krain & Hoffmann 1992, AGARD CP-537, paper 17 (not read in full) | transonic impeller with full blades only, for step 2B-5 |
 | [Ibaraki et al. 2003](https://doi.org/10.1115/1.1540117) (not read in full) | size of the shock and leakage interaction, geometry |

@@ -3,8 +3,8 @@
 
     python3 primarySource.py check.json designs1.json > results/s2a_primary_source.txt        (names: dumpDesigns.m)
 
-READ ONLY. Nothing here is used by the MATLAB package and no constant is fitted. The 1995 equations were read from the printed
-page; the 2000 equations from a scanned text layer. set1995() is written from the 1995 paper alone and shares with lossBudget()
+READ ONLY. Nothing here is used by the MATLAB package and no constant is fitted. Both sets were read on the printed page, 2000 on
+31 December 2026 (docs/19). set1995() is written from the 1995 paper alone and shares with lossBudget()
 only the inputs: velocities, lengths, friction factor and hydraulic diameter. Equation numbers in brackets: 1995 / 2000."""
 import math
 import os
@@ -27,8 +27,8 @@ def set1995(p, b, T):
     dW = 2*math.pi*2*p.r2*p.U2*c['I_B']/(p.Z*b['LB']); h['blade loading'] = dW**2/48                                 # (12), (23)
     h['hub to shroud'] = ((math.pi/2)/b['L']*(b1 + b2)/2*(W1 + W2)/2)**2/12                                          # (23)
     h['distortion'] = 0.5*(o['lambda'] - 1)**2*o['Cm2']**2                                                           # (24)
-    dp = p.m*(p.r2*o['Cu2'] - p.rm*p.Cu1)/(p.Z*(p.rm + p.r2)/2*(b1 + b2)/2*b['LB']); u = 0.816*math.sqrt(2*dp/o['rho2'])     # (39), (40)
-    h['clearance'] = o['rho2']*p.Z*d['duty']['clearance']*b['LB']*u*dp/(p.m*s.rho1)                                  # (25), (41); density as in 2000
+    dp = p.m*(p.r2*o['Cu2'] - p.rm*p.Cu1)/(p.Z*(p.rm + p.r2)/2*(b1 + b2)/2*b['L']); u = 0.816*math.sqrt(2*dp/o['rho2'])     # (39), (40): L meridional, nomenclature p. 361
+    h['clearance'] = o['rho2']*p.Z*d['duty']['clearance']*b['L']*u*dp/(p.m*s.rho1)                                  # (25), (41); density as in 2000
     Wm = (W1 + W2 + dW)/2; D = Wm/W2; Ws = W2 if D <= 2 else W2*D/2                                                  # (11), (26)
     Wo = math.hypot(o['Cm2']*o['A2']/(math.pi*2*p.r2*b2), p.U2 - o['Cu2']); h['wake mixing'] = 0.5*(Ws - Wo)**2      # (26)
     M1 = W1/s.a1; h['supercritical Mach'] = 0.2*((M1 - b['Mcr'])*Wm)**2 if M1 > b['Mcr'] else 0.                     # (27), (28)
@@ -43,9 +43,8 @@ def entropy1995(p, total, fc):
 
 
 def blockage(p, b, T, b95):
-    """Tip blockage (7) and (4-12). Blade angle at the throat: generated surface, throat position of the middle layer."""
-    o, g = p.d['outer'], p.d['geom']; z = np.ravel(p.d['throat']['zeta']); j = int(np.argmin(abs(p.zeta - z[len(z)//2])))
-    X, dX = p.surface(0.5, j); bt = float(p.angle(X, dX)[0]); A1 = p.m/(p.rho1*p.Cm1); b2, LB, W1, W2 = g['b2geo'], b['LB'], b['W1'], b['W2']
+    """Tip blockage (7) and (4-12). beta_th: suction surface at the throat, on the mean stream surface; (8), (4-13)."""
+    o, g = p.d['outer'], p.d['geom']; bt = T.throatAngle(float(p.span(p.rm))); A1 = p.m/(p.rho1*p.Cm1); b2, LB, W1, W2 = g['b2geo'], b['LB'], b['W1'], b['W2']
     AR = o['A2']*math.cos(o['beta2'])/(A1*math.cos(bt)); rest = (0.3 + (b2/LB)**2)*AR**2*o['rho2']*b2/(p.rho1*LB) + p.d['duty']['clearance']/(2*b2)
     pv1 = b['p01r'] - b['state'].p1; T2 = o['T2']; pv2 = o['P2']*(((T2 + W2**2/(2*p.cp))/T2)**p.k - 1)
     old = (b95['skin friction'] + b95['hub to shroud'])/W2**2 + rest                                                 # (7)
