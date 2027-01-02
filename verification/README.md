@@ -29,12 +29,17 @@ Written for the December 2026 audit ([docs](../docs)). They check the package fr
 | `matlabEvidence.m` | all three suites with full defaults, environment, commit, expected completion, counts, skipped tests and known failures of each suite, `MISS` findings by name, ER-18, seven baselines, file list, conditions of [docs/13](../docs/13_Default_Migration_Plan.md); **meant for native MATLAB** | a fresh folder `results/matlab_<time>`; earlier user-reported run, commit unknown: `results/61` |
 | `suiteEvidence.m` | reads one suite log: last line, counts, skipped tests, each known failure exactly once | |
 | `dumpImpellerAnalysis.m`, `impeller_analysis_check.py` | inputs and results of the optional analysis as a table; the same exit states solved again in Python, and the size of the omitted curvature correction (5-26) ([docs/21](../docs/21_Fixed_Impeller_Analysis.md)) | `results/101` to `103` |
+| `stageCases.m`, `dumpStageAnalysis.m`, `stage_analysis_check.py` | the designs of the optional stage analysis; its inputs, geometry and results as a table; the same chain solved again in Python ([docs/22](../docs/22_Impeller_to_Diffuser_Interface.md), [docs/23](../docs/23_Radial_to_Axial_Exit.md)) | `results/112`, `113` |
+| `stageTables.m` | static and total state, velocity components, Mach number, loss coefficient and pressure recovery at every station, all wheels | `results/111`, `123` |
+| `vanedDiffuserTable.m` | 18 measured vaned diffusers of Aungier (2000), Table 9-1, against his chapter 9 and his section 5.5 | `results/114` |
 | `mode3Reference.m` | the 14 values of the Mode 3 baseline and their comparison | `results/76` |
 | `baselineCheck.m` | the seven stored baselines by name and SHA-256: missing, added, changed | |
 | `packageManifest.m`, `candidate_manifest.txt` | SHA-256 of every package file: write, or check a folder against the list | |
 | `sha256File.m` | SHA-256 without Java or .NET | |
 | `packageFingerprint.m` | one number for the content of the package files, for machines without git | |
 | `plot_inlet.py` | figure of docs/12 | `docs/figures/12_inlet_angles.png` |
+
+`results/110` to `123` belong to docs/22 and docs/23: `110` the two scripts of the independent assessment on a clean copy of `8907c81`, `111` to `114` and `123` see above, `115` `investigation/exit_system.py`, `116` `testStageAnalysis`, `117` deliberate errors, `118` to `121` the four existing suites, `122` `compareRevisions`.
 
 `results/24` and `results/25` are the outputs of `runTests` and `testSourceForms` at the earlier revision; `results/40`, `41` and `42` are `runTests`, `testSourceForms` and `testInletChecks` at `2e93695`.
 `results/45` to `52` are the second round of docs/12 (`identity`, `ratios`, `ranking`, `refine`, `independent_inlet.py`, `check_terms.py`, `refine3`, `compareRevisions`), `53` to `55` the suites before and `56` to `58` after it, `60` is `refine3fixed`, `59` the dry run of [docs/13](../docs/13_Default_Migration_Plan.md).
@@ -62,6 +67,11 @@ Run, from this folder (Python 3 with numpy and scipy):
     octave-cli --eval "inletStudy('refine', 'results/48_refine.txt')"            (also identity, ratios, ranking, refine3)
     python3 plot_inlet.py inlet_reference.json ../docs/figures/12_inlet_angles.png
     python3 check_terms.py
+    octave-cli --eval "stageTables('results/111_stage_analysis.txt', 'results/123_stations.csv')"      (a few minutes)
+    octave-cli --eval "dumpStageAnalysis('results/113_stage_analysis_values.csv')"
+    python3 stage_analysis_check.py results/113_stage_analysis_values.csv
+    python3 ../investigation/exit_system.py results/113_stage_analysis_values.csv
+    octave-cli --eval "vanedDiffuserTable"
     octave-cli --eval "matlabEvidence"                                          (in MATLAB: matlabEvidence)
 
 `throat_corrections.py` is analysis only. Its corrected designs exist in Python, not in the MATLAB package.

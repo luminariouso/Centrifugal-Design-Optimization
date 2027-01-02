@@ -146,6 +146,6 @@ Code commit `0c9a5e8a5884b12e0f58f137fca074cd5c008dcd`, GNU Octave 8.4.0. **Not 
 ## 9. Open
 
 - **Native MATLAB:** not run. Command: `testImpellerAnalysis`.
-- **Stage value:** needs the diffuser behind the new exit state. That is the next step I propose, still opt-in.
+- **Stage value:** done on 1 January 2027, [22](22_Impeller_to_Diffuser_Interface.md) and [23](23_Radial_to_Axial_Exit.md).
 - **Test case:** Eckardt's impeller. Until then this is a consistent model, not a validated one.
 - **No ranking and no optimisation** with these numbers.

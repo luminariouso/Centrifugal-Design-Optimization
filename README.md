@@ -44,6 +44,8 @@ as codified in the Schiff/LURC thesis, plus the chapter 6 vaneless diffuser.
 | **[19 Aungier (2000) on the page](docs/19_Aungier_2000_Printed_Pages.md)** | every equation of the loss model read on the page image, what differed, misprints in the book, one open point |
 | **[20 Closed impeller analysis](docs/20_Closed_Impeller_Analysis.md)** | trial of his analysis for a fixed blade, replaced by 21 |
 | **[21 Fixed impeller analysis](docs/21_Fixed_Impeller_Analysis.md)** | the optional function `impellerAnalysis.m`: exit state of a finished blade, two readings of (5-25), separate flags, the omitted curvature correction |
+| **[22 Impeller to vaneless diffuser](docs/22_Impeller_to_Diffuser_Interface.md)** | the optional function `stageAnalysis.m`: interface behind the fixed impeller, both readings of (5-25) at the vaneless exit, conservation, differences to Aungier's section 5.4 |
+| **[23 Radial-to-axial exit](docs/23_Radial_to_Axial_Exit.md)** | the vaned exit system on a fixed geometry: why the vane angle is 33 to 34°, stall, the 175 mm envelope, crossover diffusers, audit of the sizing against the printed book |
 | [references.bib](docs/references.bib), [verification/](verification/README.md) | |
 
 ## Running it
@@ -61,11 +63,14 @@ meanlineReport(design, 'Sections', {'checks', 'accept'})
 
 Tests: `runTests` protects the defaults and the four frozen older baselines, `testSourceForms` the formulations by name,
 `testInletChecks` the inlet checks, the status rules and the baseline comparison itself,
-`testImpellerAnalysis` the optional analysis below. A comparison run never writes a
+`testImpellerAnalysis` and `testStageAnalysis` the optional analyses below. A comparison run never writes a
 baseline, and no command replaces one.
 
 Optional, and never called by the solver: `out = impellerAnalysis(design, 'Verbose', true)` asks which exit state the loss
 model of Aungier (2000) allows for the finished blade ([docs/21](docs/21_Fixed_Impeller_Analysis.md)). It changes nothing in the design.
+`stageAnalysis(design, 'Verbose', true)` carries that exit state into the vaneless diffuser, and with
+`'Exit', exitGeometry(design)` through a fixed radial-to-axial exit system ([docs/22](docs/22_Impeller_to_Diffuser_Interface.md),
+[docs/23](docs/23_Radial_to_Axial_Exit.md)).
 
 ```matlab
 design = runMeanline;              % interactive, all three modes
@@ -471,15 +476,12 @@ cited in the module headers; the summary follows.
 | Combustor inlet | swirl ≤ 20°, M ≤ 0.25; default exit swirl 15° | C&R §1.5.1, §13.8 |
 | Envelope | r4,max = (1.55 + φ)r2 if no casing; with `opts.casing.rmax`, vanes + bend must fit, vaneless passage inserted if room remains | Aungier (6-23), §6.7 |
 
-\* **Reconstructed from a poorly legible scan in our copy of Aungier — verify
-against the original:** (6-25) read as M2²/15; (6-29) bound b4 ≤ b6 ≤ 2b4
-and (6-30) R_c = (b6 + b4)/2; (9-24) taken as K = slope of cot β in η
-normalised by its mean slope (so K3 = K4 = 1 is uniform loading; the
-constants are solved numerically instead of via (9-26)-(9-29)); (9-7) PR
-taken as √[(p03 − p3)/(p04i − p4i)], which reproduces Aungier's statement
-PR = AR for incompressible flow. Aungier's stall model (5-63)-(5-66), loss
-analysis (5-67)-(5-84) and deviation constants (5-85) are not used for the
-same reason; the stall check is the 16-22° vane-angle window of §9.4.
+\* Once reconstructed from a poorly legible scan. **Confirmed on the printed pages on 1 January 2027**
+([docs/23](docs/23_Radial_to_Axial_Exit.md), section 8): (6-25) with M2²/15; (6-29) bound b4 ≤ b6 ≤ 2b4;
+(6-30) R_c = (b6 + b4)/2; (9-24) K = slope of cot β over its mean slope, so the numerical solution equals the
+closed form (9-26)-(9-29); (9-7) PR = √[(p03 − p3)/(p04i − p4i)]. Aungier's stall limit (5-63)-(5-66), loss
+analysis (5-67)-(5-84) and deviation (5-85)-(5-88) are **not part of this sizing**. They stand in the optional
+`vanedAnalysis.m`. With them the vanes sized behind the present wheels are stalled at the design point.
 
 ### Results
 

@@ -1,0 +1,81 @@
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 9d82dec60536f83377d10672099cd957a64de369, 2027-01-01 21:04:12, 118 s
+# testStageAnalysis();
+
+=== OPTIONAL STAGE ANALYSIS: INTERFACE, VANELESS DIFFUSER, RADIAL-TO-AXIAL EXIT ===
+
+[opt-in: nothing else in the package knows these functions]
+  pass  no other package file calls or mentions them
+
+[the seven station-5 pressure ratios of the assessment]
+  pass  62/+8: primary NO EXIT STATE, sensitivity 3.018552
+  pass  64/+8: 3.325006 and 3.431127
+  pass  64/+14: 3.382583 and 3.477204
+  pass  mass flow if the blade velocities were copied: 11.385, 10.405, 11.390 % too much
+
+[interface: (5-36), (5-39), (5-43), p. 90 and 102]
+  pass  mass, energy, angular momentum, total pressure, parasitic heat: largest residual 2e-14
+  pass  the same four values listed before and behind the transition: 0.90 kg/s, 436.839 K, 19.0531 m^2/s, 344.750 kPa
+  pass  passage state carries no parasitic work: T + C^2/2cp + I_par U2^2/cp = T02
+  pass  passage and annulus are different static states
+  pass  annulus velocity is (5-38) with the density solved for: Cm = Cm,mix rho2/rho
+  pass  control: mixedOut charges the mixing again, 0.007 to 0.010 in pressure ratio
+  pass  control: legacy violates mass conservation and the residual says so
+  pass  the numbers of the sizing stand apart
+
+[vaneless diffuser]
+  pass  no friction: total pressure and angular momentum constant to 1e-8
+  pass  integration steps: 400 to 800 changes the pressure ratio by 2e-09, error falls at least 15 times per halving
+  pass  independent Python, consistent gas: 3.3241402 and 3.4302405
+  pass  cp = 1005 against gamma R/(gamma - 1): pressure ratio +0.026 %
+  pass  with the consistent gas the total pressure never rises; with the package gas by 0.025 % at the first node
+  pass  wall shear integrated independently closes the angular momentum to 1e-6
+
+[closures that fail give a status and no number]
+  pass  reference inlet: throat screen failed, nothing behind it evaluated
+  pass  pinch to 45 %: march incomplete, no pressure ratio
+  pass  half the exit width: inlet choked, interface empty
+  pass  impossible walls: numerical failure with the message of the diffuser
+
+[vane geometry]
+  pass  sizing of the assessment: diameter 222.991 mm, r3 70.570, r4 98.685 mm, beta3 33.85 deg, 14 vanes, sizing PR 3.41276
+  pass  throat, camber length, middle angle against Python: 18.5876 mm, 50.4516 mm, 33.867 deg
+  pass  limit of many vanes: throat = pitch sin(beta) - thickness, length = dr/sin(beta)
+  pass  camber line (9-22) to (9-29): both vane angles, end loading K3 and K4, wrap angle from the slope
+  pass  criteria reported, none enforced: vane angle and effectiveness NOT met, the others met
+  pass  the geometry says for which wheel it was made
+  pass  outer radius 87.5 mm: the existing sizing finds no geometry
+
+[radial vanes, section 5.5, by hand]
+  pass  (5-62): Cr = sqrt(A3 sin(beta3)/Ath), 15.68 % above choke
+  pass  (5-64) to (5-66): K + K0 = 0.4718 > 0.39, beyond stall
+  pass  (5-71) and, beyond stall, (5-73)
+  pass  (5-84) and mass conservation at the discharge
+  pass  all coefficients zero: total pressure unchanged, static state isentropic
+  pass  small throat: throat choked, no discharge numbers
+  pass  twice the flow: inlet choked
+  pass  18 measured diffusers: inlet Mach number 0.500 comes out of Table 9-1 for all sixteen
+  pass  chapter 9 correlation: 15 of 18 within 0.03, as in Fig. 9-6
+  pass  section 5.5, nothing fitted: mean +0.0128, rms 0.0524 in recovery (stored values)
+
+[axial rows, section 5.2, by hand]
+  pass  (5-15) deviation and (5-17) incidence of minimum loss
+  pass  loss parameter X: 0 at the optimum, rising on both sides
+
+[radial-to-axial system on one geometry for both readings]
+  pass  independent Python, consistent gas: stage pressure ratio 3.29059 and 3.37074
+  pass  package gas: 3.291273 and 3.371487 on one geometry; the sizing rated it 3.412755
+  pass  mass and energy at every station, total temperature through every component
+  pass  angular momentum: independent wall and vane torques close to 1e-4
+  pass  total pressure falls through every component and the shares add up to 1
+  pass  steps: bend is first order (ratio 2.00), 400 steps are 7e-06 from the limit
+  pass  the same geometry typed in by hand gives the same answer
+  pass  without axial rows the chain ends at station 5
+  pass  choked vane throat: the chain stops there, no stage pressure ratio
+  pass  a geometry made for another wheel is refused
+  pass  impeller without exit state: exit system not evaluated, sensitivity reading complete
+
+[wheel sized for vanes, diagnostic]
+  pass  vane angle 26.28 deg, K + K0 = 0.293 (not stalled), pressure ratio 3.48912 and 3.56629
+  pass  the print names interface, statuses, criteria and the stalled vanes
+
+ALL TESTS PASSED

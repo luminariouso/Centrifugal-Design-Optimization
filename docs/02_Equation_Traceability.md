@@ -110,8 +110,11 @@ second source or by a limit check, and this is stated.
 | 69 | wall shapes | A | S 6.36-6.44, p. 84-85; sign of A in 6.39 corrected | Yes | `vanelessDiffuser` |
 | 70 | $r_3/r_2=1.1$, pinch 0.9, $r_5/r_2=1.8$ | E | A 6-23, p. 121 gives $1.55+\phi$ for $r_4/r_2$ | Yes | `opts.diffuser` |
 | 71 | viscosity | A | S 2.11, p. 12 | Yes | `gasProperties` |
-| 72 | vaned diffuser sizing | A | A 6-25, 6-26, 6-28, p. 122; 9-5, p. 170; 9-8, p. 171; 9-12, p. 172; 9-14, p. 174; 9-19, p. 178; 9-22, p. 180; 9-24, p. 194 | number and page located; not re-derived | `exitSystem`, `vanedDiffuser` |
-| 73 | bend | A | A 5-54, p. 95; 6-30, 6-31, p. 123 | number and page located; not re-derived | `radialAxialBend` |
+| 72 | vaned diffuser sizing | A | A 6-25 to 6-28, p. 122; 9-1 to 9-16, p. 170-174; 9-19 to 9-29, p. 178-181 | read on the page, [23](23_Radial_to_Axial_Exit.md) section 8 | `exitSystem`, `vanedDiffuser` |
+| 73 | bend | A | A 6-29 to 6-31, p. 123; 5-44 to 5-46, p. 86; 5-54, 5-56, p. 87 | read on the page; entropy form re-derived | `radialAxialBend` |
+| 73a | vaned diffuser analysis, optional | A | A 5-62 to 5-88, p. 90-95; the form of the blockage loss is an interpretation | read on the page; independent solution agrees | `vanedAnalysis` |
+| 73b | axial rows, optional | A | A 5-9 to 5-21, p. 76-78 | read on the page; independent solution agrees | `cascadeAnalysis` |
+| 73c | handover between components, optional | A | A p. 90, p. 102; 5-43, p. 85 | Yes | `stageAnalysis`, `exitAnalysis` |
 | 74 | deviation, solidity | A | GTT 5.29, p. 236; A 5-86, p. 94 | Yes | `vanedDiffuser`, `deswirlCascade` |
 | 75 | diffusion factor, profile loss | A | GTT 5.7, p. 194; 5.38, p. 242 | Yes | `deswirlCascade` |
 

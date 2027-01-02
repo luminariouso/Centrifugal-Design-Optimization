@@ -1,0 +1,269 @@
+
+########## 62/8 ##########
+
+STAGE ANALYSIS, fixed impeller. Optional; the design itself is unchanged. Interface: massAngMom
+  the sizing says: impeller 3.9699, stage 3.6018 (vaneless). Not comparable one to one.
+
+  ENTROPY PRESERVED (PRIMARY): impeller NO EXIT STATE
+
+  ACTUAL STATE (SENSITIVITY): impeller COMPLETE
+    interface   Cm 236.24 between the blades -> 204.30 m/s on the annulus; parasitic work 3.768 K; residuals mass 4.4e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.2915 -> 3.0186 at station 5, eta_p 0.7772, cp 0.557, loss 0.198
+    axial exit  COMPLETE: PR 2.9185, PR t-s 2.8150 at station 6, eta_p 0.7535, M6 0.228, swirl 15.0 deg
+    radial vanes: incidence +2.31 deg, K + K0 0.591 (limit 0.39: STALLED), Cr Ath/A* 1.158 (1: choked; choking loss below 1.1), L 0.239, 2 theta_c 9.3 deg
+    vane losses:  incidenceMinimum 0.0065  incidence 0.1059  choking 0.0000  friction 0.0950  blockage 0.0006  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.462   2578.28   180.88   311.37   368.87  204.30  287.62  352.79  0.916   54.61
+    3 vane inlet           70.751   6.462   2872.69   205.82   305.34   384.87  168.14  253.01  303.78  0.773   56.39
+    3 between vanes        70.751   6.462   2770.67   203.36   305.34   383.56  175.83  253.01  308.11  0.785   55.20
+    4 between vanes       102.171   6.462   3951.98   250.54   284.10   415.59  108.42  137.09  174.78  0.428   51.66
+    4 vane exit           102.171   6.462   4148.43   251.76   284.10   416.17  102.92  137.09  171.43  0.419   53.10
+    5 axial annulus       111.864   6.462   4542.00   253.90   279.18   419.26   93.91  119.79  152.21  0.371   51.90
+    6 combustor inlet     111.864   6.462   4542.00   266.30   276.09   426.37   91.05   24.40   94.27  0.228   15.00
+    vaneless gap         loss coefficient  0.0462  recovery  0.1911  share of the loss  17.1 %  torque   0.3262 N m  momentum residual 3.6e-05
+    radial vanes         loss coefficient  0.2134  recovery  0.4616  share of the loss  60.2 %  torque   3.5043 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1523  recovery  0.0660  share of the loss  14.0 %  torque   0.5463 N m  momentum residual 2.5e-06
+    axial row 1          loss coefficient  0.1223  recovery  0.4905  share of the loss   8.8 %  torque   9.6030 N m  momentum residual 0.0e+00
+
+  EXIT GEOMETRY  exitSystem.m, sized once for: fixed impeller, actual reading of (5-25). Wheel sized for: vaneless. Outer gas-path diameter 230.19 mm
+    vaneless gap r3/r2            1.1142  1.06 to 1.12   met          Aungier p. 178
+    vane inlet angle             37.1067  16 to 22       NOT MET      Aungier p. 177
+    passage width b3/b2           1.0000  <= 1           met          Aungier (6-14), p. 116, 177
+    vane count                   15.0000  10 to 20       met          Aungier p. 122
+    divergence 2 theta_c          9.9971  <= 11          met          Aungier (9-11), p. 172
+    loading L at sizing           0.3182  <= 1/3         met          Aungier (9-12), p. 172
+    effectiveness E               1.0674  1.5 to 1.7     NOT MET      Aungier (9-20), p. 179, recommended
+    bend b/R, mean line           0.6667  < 0.8          met          Aungier p. 193, average; local < 1
+    deswirl diffusion factor      0.4500  <= 0.65        met          Lieblein after Casey and Robinson 7.5.10
+
+########## 64/8 ##########
+
+STAGE ANALYSIS, fixed impeller. Optional; the design itself is unchanged. Interface: massAngMom
+  the sizing says: impeller 3.9715, stage 3.6004 (vaneless). Not comparable one to one.
+
+  ENTROPY PRESERVED (PRIMARY): impeller COMPLETE
+    interface   Cm 212.62 between the blades -> 188.33 m/s on the annulus; parasitic work 3.768 K; residuals mass -4.4e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.6444 -> 3.3250 at station 5, eta_p 0.8172, cp 0.551, loss 0.210
+    axial exit  COMPLETE: PR 3.2913, PR t-s 3.1908 at station 6, eta_p 0.8102, M6 0.211, swirl 15.0 deg
+    radial vanes: incidence +2.14 deg, K + K0 0.472 (limit 0.39: STALLED), Cr Ath/A* 1.157 (1: choked; choking loss below 1.1), L 0.242, 2 theta_c 7.3 deg
+    vane losses:  incidenceMinimum 0.0065  incidence 0.0576  choking 0.0000  friction 0.0981  blockage 0.0003  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.405   2555.51   200.94   344.75   374.40  188.33  300.05  354.26  0.913   57.88
+    3 vane inlet           70.570   6.405   2840.05   226.90   337.70   389.92  156.29  264.33  307.08  0.776   59.40
+    3 between vanes        70.570   6.405   2737.81   224.64   337.70   388.81  163.29  264.33  310.70  0.786   58.29
+    4 between vanes        98.685   6.405   3767.27   277.23   319.30   419.56  103.76  154.81  186.37  0.454   56.17
+    4 vane exit            98.685   6.405   3971.51   278.55   319.30   420.13   98.09  154.81  183.27  0.446   57.64
+    5 axial annulus       108.293   6.405   4358.16   281.81   313.10   423.89   89.15  134.43  161.31  0.391   56.45
+    5.1 between rows      108.293   6.405   4358.16   295.63   311.99   430.17   86.24   77.24  115.78  0.278   41.85
+    6 combustor inlet     108.293   6.405   4358.16   301.84   311.35   432.98   85.02   22.77   88.02  0.211   15.00
+    vaneless gap         loss coefficient  0.0490  recovery  0.1805  share of the loss  21.1 %  torque   0.3586 N m  momentum residual 3.6e-05
+    radial vanes         loss coefficient  0.1661  recovery  0.4662  share of the loss  55.1 %  torque   3.0387 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1522  recovery  0.0799  share of the loss  18.6 %  torque   0.6476 N m  momentum residual 3.2e-06
+    axial row 1          loss coefficient  0.0356  recovery  0.4418  share of the loss   3.3 %  torque   5.5738 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0391  recovery  0.3795  share of the loss   1.9 %  torque   5.3088 N m  momentum residual 0.0e+00
+
+  ACTUAL STATE (SENSITIVITY): impeller COMPLETE
+    interface   Cm 205.60 between the blades -> 182.64 m/s on the annulus; parasitic work 3.768 K; residuals mass -4.4e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.7660 -> 3.4311 at station 5, eta_p 0.8310, cp 0.549, loss 0.214
+    axial exit  COMPLETE: PR 3.3715, PR t-s 3.2731 at station 6, eta_p 0.8191, M6 0.206, swirl 15.0 deg
+    radial vanes: incidence +3.17 deg, K + K0 0.515 (limit 0.39: STALLED), Cr Ath/A* 1.193 (1: choked; choking loss below 1.1), L 0.272, 2 theta_c 7.3 deg
+    vane losses:  incidenceMinimum 0.0081  incidence 0.0848  choking 0.0000  friction 0.0968  blockage 0.0003  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.405   2555.51   208.14   356.25   376.10  182.64  303.49  354.20  0.911   58.96
+    3 vane inlet           70.570   6.405   2840.05   234.59   348.81   391.52  151.79  267.22  307.32  0.775   60.40
+    3 between vanes        70.570   6.405   2737.81   232.42   348.81   390.49  158.51  267.22  310.70  0.784   59.32
+    4 between vanes        98.685   6.405   3767.27   285.66   326.67   422.03  101.29  151.25  182.04  0.442   56.19
+    4 vane exit            98.685   6.405   3971.51   286.95   326.67   422.57   95.78  151.25  179.03  0.434   57.66
+    5 axial annulus       108.293   6.405   4358.16   290.13   320.65   426.16   87.06  131.33  157.57  0.381   56.46
+    5.1 between rows      108.293   6.405   4358.16   303.58   319.56   432.13   84.37   75.57  113.26  0.272   41.85
+    6 combustor inlet     108.293   6.405   4358.16   309.63   318.94   434.82   83.23   22.30   86.17  0.206   15.00
+    vaneless gap         loss coefficient  0.0503  recovery  0.1785  share of the loss  19.9 %  torque   0.3718 N m  momentum residual 3.5e-05
+    radial vanes         loss coefficient  0.1939  recovery  0.4584  share of the loss  59.3 %  torque   3.5384 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1516  recovery  0.0802  share of the loss  16.1 %  torque   0.6333 N m  momentum residual 3.2e-06
+    axial row 1          loss coefficient  0.0356  recovery  0.4406  share of the loss   2.9 %  torque   5.4354 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0391  recovery  0.3788  share of the loss   1.7 %  torque   5.1919 N m  momentum residual 0.0e+00
+
+  EXIT GEOMETRY  exitSystem.m, sized once for: fixed impeller, entropy reading of (5-25). Wheel sized for: vaneless. Outer gas-path diameter 222.99 mm
+    vaneless gap r3/r2            1.1113  1.06 to 1.12   met          Aungier p. 178
+    vane inlet angle             33.8450  16 to 22       NOT MET      Aungier p. 177
+    passage width b3/b2           1.0000  <= 1           met          Aungier (6-14), p. 116, 177
+    vane count                   14.0000  10 to 20       met          Aungier p. 122
+    divergence 2 theta_c          8.0000  <= 11          met          Aungier (9-11), p. 172
+    loading L at sizing           0.3275  <= 1/3         met          Aungier (9-12), p. 172
+    effectiveness E               1.0024  1.5 to 1.7     NOT MET      Aungier (9-20), p. 179, recommended
+    bend b/R, mean line           0.6667  < 0.8          met          Aungier p. 193, average; local < 1
+    deswirl diffusion factor      0.4500  <= 0.65        met          Lieblein after Casey and Robinson 7.5.10
+
+########## 62/10 ##########
+
+STAGE ANALYSIS, fixed impeller. Optional; the design itself is unchanged. Interface: massAngMom
+  the sizing says: impeller 3.9698, stage 3.6017 (vaneless). Not comparable one to one.
+
+  ENTROPY PRESERVED (PRIMARY): impeller COMPLETE
+    interface   Cm 210.61 between the blades -> 184.58 m/s on the annulus; parasitic work 3.768 K; residuals mass -2.2e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.6780 -> 3.3573 at station 5, eta_p 0.8216, cp 0.551, loss 0.210
+    axial exit  COMPLETE: PR 3.3330, PR t-s 3.2342 at station 6, eta_p 0.8167, M6 0.208, swirl 15.0 deg
+    radial vanes: incidence +2.06 deg, K + K0 0.461 (limit 0.39: STALLED), Cr Ath/A* 1.153 (1: choked; choking loss below 1.1), L 0.239, 2 theta_c 6.8 deg
+    vane losses:  incidenceMinimum 0.0062  incidence 0.0489  choking 0.0000  friction 0.0982  blockage 0.0004  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.462   2578.42   203.68   347.93   375.28  184.58  301.04  353.12  0.909   58.49
+    3 vane inlet           70.556   6.462   2864.94   229.54   340.85   390.61  153.42  265.24  306.42  0.773   59.95
+    3 between vanes        70.556   6.462   2752.82   227.15   340.85   389.44  160.87  265.24  310.21  0.784   58.76
+    4 between vanes        97.862   6.462   3751.52   280.71   323.35   420.01  103.02  155.53  186.55  0.454   56.48
+    4 vane exit            97.862   6.462   3973.69   282.14   323.35   420.62   96.91  155.53  183.25  0.446   58.07
+    5 axial annulus       107.556   6.462   4367.31   285.59   317.10   424.44   87.90  134.79  160.92  0.390   56.89
+    5.1 between rows      107.556   6.462   4367.31   299.74   315.94   430.79   85.00   76.81  114.56  0.275   42.10
+    6 combustor inlet     107.556   6.462   4367.31   305.95   315.30   433.58   83.82   22.45   86.77  0.208   14.99
+    vaneless gap         loss coefficient  0.0491  recovery  0.1792  share of the loss  21.7 %  torque   0.3608 N m  momentum residual 3.5e-05
+    radial vanes         loss coefficient  0.1572  recovery  0.4726  share of the loss  53.6 %  torque   3.1448 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1517  recovery  0.0837  share of the loss  19.2 %  torque   0.6504 N m  momentum residual 3.2e-06
+    axial row 1          loss coefficient  0.0366  recovery  0.4491  share of the loss   3.5 %  torque   5.6131 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0396  recovery  0.3833  share of the loss   2.0 %  torque   5.2618 N m  momentum residual 0.0e+00
+
+  ACTUAL STATE (SENSITIVITY): impeller COMPLETE
+    interface   Cm 204.17 between the blades -> 179.43 m/s on the annulus; parasitic work 3.768 K; residuals mass 2.2e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.7931 -> 3.4574 at station 5, eta_p 0.8343, cp 0.549, loss 0.214
+    axial exit  COMPLETE: PR 3.4078, PR t-s 3.3109 at station 6, eta_p 0.8246, M6 0.203, swirl 15.0 deg
+    radial vanes: incidence +3.01 deg, K + K0 0.504 (limit 0.39: STALLED), Cr Ath/A* 1.186 (1: choked; choking loss below 1.1), L 0.266, 2 theta_c 6.8 deg
+    vane losses:  incidenceMinimum 0.0077  incidence 0.0754  choking 0.0000  friction 0.0970  blockage 0.0003  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.462   2578.42   210.39   358.82   376.83  179.43  304.32  353.28  0.908   59.48
+    3 vane inlet           70.556   6.462   2864.94   236.74   351.36   392.09  149.33  268.00  306.79  0.773   60.87
+    3 between vanes        70.556   6.462   2752.82   234.44   351.36   391.00  156.49  268.00  310.34  0.783   59.72
+    4 between vanes        97.862   6.462   3751.52   288.58   330.22   422.34  100.77  152.23  182.56  0.443   56.50
+    4 vane exit            97.862   6.462   3973.69   289.97   330.22   422.92   94.81  152.23  179.34  0.435   58.09
+    5 axial annulus       107.556   6.462   4367.31   293.34   324.13   426.58   86.01  131.93  157.49  0.380   56.90
+    5.1 between rows      107.556   6.462   4367.31   307.13   323.00   432.65   83.31   75.28  112.29  0.269   42.10
+    6 combustor inlet     107.556   6.462   4367.31   313.21   322.37   435.32   82.20   22.02   85.10  0.203   14.99
+    vaneless gap         loss coefficient  0.0503  recovery  0.1775  share of the loss  20.5 %  torque   0.3732 N m  momentum residual 3.5e-05
+    radial vanes         loss coefficient  0.1844  recovery  0.4644  share of the loss  58.0 %  torque   3.6106 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1512  recovery  0.0839  share of the loss  16.7 %  torque   0.6371 N m  momentum residual 3.2e-06
+    axial row 1          loss coefficient  0.0366  recovery  0.4479  share of the loss   3.1 %  torque   5.4834 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0396  recovery  0.3827  share of the loss   1.7 %  torque   5.1558 N m  momentum residual 0.0e+00
+
+  EXIT GEOMETRY  exitSystem.m, sized once for: fixed impeller, entropy reading of (5-25). Wheel sized for: vaneless. Outer gas-path diameter 221.57 mm
+    vaneless gap r3/r2            1.1111  1.06 to 1.12   met          Aungier p. 178
+    vane inlet angle             33.2964  16 to 22       NOT MET      Aungier p. 177
+    passage width b3/b2           1.0000  <= 1           met          Aungier (6-14), p. 116, 177
+    vane count                   15.0000  10 to 20       met          Aungier p. 122
+    divergence 2 theta_c          7.4999  <= 11          met          Aungier (9-11), p. 172
+    loading L at sizing           0.3221  <= 1/3         met          Aungier (9-12), p. 172
+    effectiveness E               1.0200  1.5 to 1.7     NOT MET      Aungier (9-20), p. 179, recommended
+    bend b/R, mean line           0.6667  < 0.8          met          Aungier p. 193, average; local < 1
+    deswirl diffusion factor      0.4500  <= 0.65        met          Lieblein after Casey and Robinson 7.5.10
+
+########## 64/14 ##########
+
+STAGE ANALYSIS, fixed impeller. Optional; the design itself is unchanged. Interface: massAngMom
+  the sizing says: impeller 3.9697, stage 3.6017 (vaneless). Not comparable one to one.
+
+  ENTROPY PRESERVED (PRIMARY): impeller COMPLETE
+    interface   Cm 209.05 between the blades -> 183.33 m/s on the annulus; parasitic work 3.768 K; residuals mass 2.2e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.7074 -> 3.3826 at station 5, eta_p 0.8244, cp 0.550, loss 0.211
+    axial exit  COMPLETE: PR 3.3616, PR t-s 3.2630 at station 6, eta_p 0.8202, M6 0.207, swirl 15.0 deg
+    radial vanes: incidence +2.06 deg, K + K0 0.457 (limit 0.39: STALLED), Cr Ath/A* 1.153 (1: choked; choking loss below 1.1), L 0.246, 2 theta_c 6.8 deg
+    vane losses:  incidenceMinimum 0.0062  incidence 0.0471  choking 0.0000  friction 0.0978  blockage 0.0004  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.463   2578.53   205.29   350.72   375.71  183.33  302.09  353.36  0.909   58.75
+    3 vane inlet           70.550   6.463   2864.82   231.27   343.53   391.02  152.45  266.16  306.72  0.774   60.20
+    3 between vanes        70.550   6.463   2751.96   228.89   343.53   389.87  159.88  266.16  310.48  0.784   59.01
+    4 between vanes        97.544   6.463   3738.01   283.14   326.13   420.50  102.62  155.88  186.63  0.454   56.64
+    4 vane exit            97.544   6.463   3960.94   284.58   326.13   421.11   96.50  155.88  183.33  0.446   58.24
+    5 axial annulus       107.238   6.463   4354.59   288.09   319.83   424.95   87.50  135.03  160.90  0.389   57.06
+    5.1 between rows      107.238   6.463   4354.59   302.42   318.65   431.34   84.60   76.76  114.24  0.274   42.22
+    6 combustor inlet     107.238   6.463   4354.59   308.67   318.00   434.12   83.42   22.35   86.37  0.207   14.99
+    vaneless gap         loss coefficient  0.0494  recovery  0.1787  share of the loss  22.0 %  torque   0.3639 N m  momentum residual 3.5e-05
+    radial vanes         loss coefficient  0.1551  recovery  0.4748  share of the loss  53.2 %  torque   3.2153 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1516  recovery  0.0846  share of the loss  19.3 %  torque   0.6517 N m  momentum residual 3.2e-06
+    axial row 1          loss coefficient  0.0370  recovery  0.4515  share of the loss   3.6 %  torque   5.6242 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0399  recovery  0.3851  share of the loss   2.0 %  torque   5.2518 N m  momentum residual 0.0e+00
+
+  ACTUAL STATE (SENSITIVITY): impeller COMPLETE
+    interface   Cm 203.06 between the blades -> 178.53 m/s on the annulus; parasitic work 3.768 K; residuals mass 4.4e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.8163 -> 3.4772 at station 5, eta_p 0.8363, cp 0.549, loss 0.215
+    axial exit  COMPLETE: PR 3.4323, PR t-s 3.3354 at station 6, eta_p 0.8276, M6 0.203, swirl 15.0 deg
+    radial vanes: incidence +2.95 deg, K + K0 0.497 (limit 0.39: STALLED), Cr Ath/A* 1.185 (1: choked; choking loss below 1.1), L 0.270, 2 theta_c 6.8 deg
+    vane losses:  incidenceMinimum 0.0077  incidence 0.0722  choking 0.0000  friction 0.0967  blockage 0.0003  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   6.463   2578.53   211.61   361.02   377.14  178.53  305.14  353.53  0.908   59.67
+    3 vane inlet           70.550   6.463   2864.82   238.06   353.47   392.40  148.62  268.72  307.08  0.773   61.06
+    3 between vanes        70.550   6.463   2751.96   235.77   353.47   391.32  155.79  268.72  310.62  0.783   59.90
+    4 between vanes        97.544   6.463   3738.01   290.57   332.61   422.68  100.52  152.78  182.88  0.444   56.66
+    4 vane exit            97.544   6.463   3960.94   291.97   332.61   423.26   94.54  152.78  179.66  0.436   58.25
+    5 axial annulus       107.238   6.463   4354.59   295.41   326.47   426.95   85.73  132.34  157.68  0.381   57.07
+    5.1 between rows      107.238   6.463   4354.59   309.40   325.32   433.07   83.03   75.33  112.10  0.269   42.22
+    6 combustor inlet     107.238   6.463   4354.59   315.52   324.68   435.74   81.92   21.94   84.80  0.203   14.99
+    vaneless gap         loss coefficient  0.0505  recovery  0.1770  share of the loss  20.8 %  torque   0.3756 N m  momentum residual 3.5e-05
+    radial vanes         loss coefficient  0.1808  recovery  0.4671  share of the loss  57.4 %  torque   3.6506 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1511  recovery  0.0848  share of the loss  16.9 %  torque   0.6393 N m  momentum residual 3.3e-06
+    axial row 1          loss coefficient  0.0370  recovery  0.4504  share of the loss   3.2 %  torque   5.5025 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0399  recovery  0.3846  share of the loss   1.7 %  torque   5.1525 N m  momentum residual 0.0e+00
+
+  EXIT GEOMETRY  exitSystem.m, sized once for: fixed impeller, entropy reading of (5-25). Wheel sized for: vaneless. Outer gas-path diameter 220.94 mm
+    vaneless gap r3/r2            1.1110  1.06 to 1.12   met          Aungier p. 178
+    vane inlet angle             33.0527  16 to 22       NOT MET      Aungier p. 177
+    passage width b3/b2           1.0000  <= 1           met          Aungier (6-14), p. 116, 177
+    vane count                   15.0000  10 to 20       met          Aungier p. 122
+    divergence 2 theta_c          7.4997  <= 11          met          Aungier (9-11), p. 172
+    loading L at sizing           0.3288  <= 1/3         met          Aungier (9-12), p. 172
+    effectiveness E               1.0271  1.5 to 1.7     NOT MET      Aungier (9-20), p. 179, recommended
+    bend b/R, mean line           0.6667  < 0.8          met          Aungier p. 193, average; local < 1
+    deswirl diffusion factor      0.4500  <= 0.65        met          Lieblein after Casey and Robinson 7.5.10
+
+########## 64/8 vaned ##########
+
+STAGE ANALYSIS, fixed impeller. Optional; the design itself is unchanged. Interface: massAngMom
+  the sizing says: impeller 3.9757, stage 3.7171 (vaned). Not comparable one to one.
+
+  ENTROPY PRESERVED (PRIMARY): impeller COMPLETE
+    interface   Cm 158.96 between the blades -> 140.18 m/s on the annulus; parasitic work 3.768 K; residuals mass -1.1e-16, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.7376 -> 3.4635 at station 5, eta_p 0.8419, cp 0.564, loss 0.196
+    axial exit  COMPLETE: PR 3.4891, PR t-s 3.4310 at station 6, eta_p 0.8469, M6 0.155, swirl 15.0 deg
+    radial vanes: incidence +1.04 deg, K + K0 0.293 (limit 0.39: not stalled), Cr Ath/A* 1.159 (1: choked; choking loss below 1.1), L 0.262, 2 theta_c 6.9 deg
+    vane losses:  incidenceMinimum 0.0040  incidence 0.0053  choking 0.0000  friction 0.0973  blockage 0.0011  wakeMixing 0.0003 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   7.994   3189.52   220.99   353.57   382.52  140.18  301.39  332.40  0.848   65.06
+    3 vane inlet           69.929   7.994   3512.43   242.15   347.97   394.44  119.79  268.67  294.16  0.739   65.97
+    3 between vanes        69.929   7.994   3340.46   240.35   347.97   393.61  126.63  268.67  297.01  0.747   64.76
+    4 between vanes        98.065   7.994   4624.20   303.34   336.34   424.77   78.22  139.46  159.90  0.387   60.71
+    4 vane exit            98.065   7.994   4925.66   304.27   336.34   425.15   73.27  139.46  157.54  0.381   62.28
+    5 axial annulus       110.056   7.994   5527.96   308.41   331.66   428.50   64.92  117.73  134.44  0.324   61.13
+    5.1 between rows      110.056   7.994   5527.96   319.95   330.57   433.43   63.30   64.52   90.38  0.217   45.55
+    6 combustor inlet     110.056   7.994   5527.96   324.56   330.06   435.40   62.68   16.79   64.89  0.155   14.99
+    vaneless gap         loss coefficient  0.0423  recovery  0.1596  share of the loss  23.8 %  torque   0.3154 N m  momentum residual 3.1e-05
+    radial vanes         loss coefficient  0.1099  recovery  0.5871  share of the loss  49.5 %  torque   4.6000 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1458  recovery  0.1291  share of the loss  19.9 %  torque   0.6475 N m  momentum residual 3.9e-06
+    axial row 1          loss coefficient  0.0470  recovery  0.4961  share of the loss   4.7 %  torque   5.2709 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0478  recovery  0.4346  share of the loss   2.2 %  torque   4.7273 N m  momentum residual 0.0e+00
+
+  ACTUAL STATE (SENSITIVITY): impeller COMPLETE
+    interface   Cm 155.84 between the blades -> 137.54 m/s on the annulus; parasitic work 3.768 K; residuals mass 0.0e+00, energy 0.0e+00, r Cu 0.0e+00, p0 0.0e+00
+    vaneless    COMPLETE: PR 3.8219 -> 3.5371 at station 5, eta_p 0.8514, cp 0.562, loss 0.198
+    axial exit  COMPLETE: PR 3.5663, PR t-s 3.5093 at station 6, eta_p 0.8569, M6 0.152, swirl 15.0 deg
+    radial vanes: incidence +1.61 deg, K + K0 0.318 (limit 0.39: not stalled), Cr Ath/A* 1.183 (1: choked; choking loss below 1.1), L 0.275, 2 theta_c 6.9 deg
+    vane losses:  incidenceMinimum 0.0051  incidence 0.0081  choking 0.0000  friction 0.0963  blockage 0.0011  wakeMixing 0.0002 
+    station                  r mm    b mm  area mm2    p kPa   p0 kPa      T K      Cm      Cu       C      M   alpha
+    2 impeller tip         63.500   7.994   3189.52   225.68   361.54   383.28  137.54  303.51  333.22  0.849   65.62
+    3 vane inlet           69.929   7.994   3512.43   247.27   355.70   395.26  117.55  270.47  294.91  0.740   66.51
+    3 between vanes        69.929   7.994   3340.46   245.52   355.70   394.45  124.23  270.47  297.64  0.748   65.33
+    4 between vanes        98.065   7.994   4624.20   311.25   343.49   426.35   76.52  136.46  156.45  0.378   60.72
+    4 vane exit            98.065   7.994   4925.66   312.16   343.49   426.71   71.68  136.46  154.14  0.372   62.29
+    5 axial annulus       110.056   7.994   5527.96   316.21   338.93   429.92   63.53  115.19  131.55  0.317   61.12
+    5.1 between rows      110.056   7.994   5527.96   327.46   337.86   434.62   62.02   63.21   88.55  0.212   45.55
+    6 combustor inlet     110.056   7.994   5527.96   331.98   337.36   436.51   61.44   16.46   63.61  0.152   14.99
+    vaneless gap         loss coefficient  0.0430  recovery  0.1589  share of the loss  24.2 %  torque   0.3232 N m  momentum residual 3.1e-05
+    radial vanes         loss coefficient  0.1126  recovery  0.5984  share of the loss  50.5 %  torque   4.9784 N m  momentum residual 0.0e+00
+    90 degree bend       loss coefficient  0.1454  recovery  0.1292  share of the loss  18.8 %  torque   0.6338 N m  momentum residual 3.9e-06
+    axial row 1          loss coefficient  0.0470  recovery  0.4951  share of the loss   4.4 %  torque   5.1490 N m  momentum residual 0.0e+00
+    axial row 2          loss coefficient  0.0478  recovery  0.4343  share of the loss   2.1 %  torque   4.6309 N m  momentum residual 0.0e+00
+
+  EXIT GEOMETRY  exitSystem.m, sized once for: fixed impeller, entropy reading of (5-25). Wheel sized for: vaned. Outer gas-path diameter 228.11 mm
+    vaneless gap r3/r2            1.1012  1.06 to 1.12   met          Aungier p. 178
+    vane inlet angle             26.2805  16 to 22       NOT MET      Aungier p. 177
+    passage width b3/b2           1.0000  <= 1           met          Aungier (6-14), p. 116, 177
+    vane count                   15.0000  10 to 20       met          Aungier p. 122
+    divergence 2 theta_c          7.4707  <= 11          met          Aungier (9-11), p. 172
+    loading L at sizing           0.3202  <= 1/3         met          Aungier (9-12), p. 172
+    effectiveness E               1.2398  1.5 to 1.7     NOT MET      Aungier (9-20), p. 179, recommended
+    bend b/R, mean line           0.6667  < 0.8          met          Aungier p. 193, average; local < 1
+    deswirl diffusion factor      0.4500  <= 0.65        met          Lieblein after Casey and Robinson 7.5.10

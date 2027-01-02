@@ -1,0 +1,75 @@
+The two diagnostic scripts of the independent assessment (1 January 2027), run unchanged on a clean copy of
+8907c81d7b74557916d7278f40f7687ae88dd558, GNU Octave 8.4.0, 01 January 2027.
+SHA-256 checkDiffuserInterface.m 8da85d68aaa4150e540cb333ea58c5c0f767e1917a20f250600abc14a3416f5f
+SHA-256 checkAxialExitFit.m      c0d89905fcd844a1661a8db62fcf504351b439fc39187fb1f5c6ca233c64d9e8
+
+>> a = checkDiffuserInterface();
+Case    Reading   raw mdot err%   dT(K)   PRimp     PR5     drop%    max mass err%    max P0 gain%
+54.2/0  entropy   throat screen failed, no diffuser call
+54.2/0  actual    throat screen failed, no diffuser call
+62/6    entropy   throat screen failed, no diffuser call
+62/6    actual    throat screen failed, no diffuser call
+62/8    entropy   no exit root, no diffuser call
+62/8    actual     11.385371   3.7675  3.291470  3.018552   8.292     0.003577     0.025044
+64/8    entropy    10.404699   3.7675  3.644366  3.325006   8.763     0.003557     0.024903
+64/8    actual     10.404699   3.7675  3.765967  3.431127   8.891     0.003543     0.024800
+62/10   entropy    11.386827   3.7675  3.678009  3.357275   8.720     0.003530     0.024716
+62/10   actual     11.386827   3.7675  3.793097  3.457404   8.850     0.003521     0.024648
+64/14   entropy    11.389710   3.7675  3.707433  3.382583   8.762     0.003531     0.024721
+64/14   actual     11.389710   3.7675  3.816309  3.477204   8.886     0.003523     0.024661
+
+>> b = checkDiffuserInterface([], 800, 0.010);
+Case    Reading   raw mdot err%   dT(K)   PRimp     PR5     drop%    max mass err%    max P0 gain%
+54.2/0  entropy   throat screen failed, no diffuser call
+54.2/0  actual    throat screen failed, no diffuser call
+62/6    entropy   throat screen failed, no diffuser call
+62/6    actual    throat screen failed, no diffuser call
+62/8    entropy   no exit root, no diffuser call
+62/8    actual     11.385371   3.7675  3.291470  3.018552   8.292     0.003577     0.025044
+64/8    entropy    10.404699   3.7675  3.644366  3.325006   8.763     0.003557     0.024903
+64/8    actual     10.404699   3.7675  3.765967  3.431127   8.891     0.003543     0.024800
+62/10   entropy    11.386827   3.7675  3.678009  3.357275   8.720     0.003530     0.024716
+62/10   actual     11.386827   3.7675  3.793097  3.457404   8.850     0.003521     0.024648
+64/14   entropy    11.389710   3.7675  3.707433  3.382583   8.762     0.003531     0.024721
+64/14   actual     11.389710   3.7675  3.816309  3.477204   8.886     0.003523     0.024661
+
+>> c = checkDiffuserInterface([], 400, 0, true);
+Case    Reading   raw mdot err%   dT(K)   PRimp     PR5     drop%    max mass err%    max P0 gain%
+54.2/0  entropy   throat screen failed, no diffuser call
+54.2/0  actual    throat screen failed, no diffuser call
+62/6    entropy   throat screen failed, no diffuser call
+62/6    actual    throat screen failed, no diffuser call
+62/8    entropy   no exit root, no diffuser call
+62/8    actual     11.385371   3.7675  3.291470  3.291470   0.000     0.000000     0.000000
+64/8    entropy    10.404699   3.7675  3.644366  3.644365   0.000     0.000000     0.000000
+64/8    actual     10.404699   3.7675  3.765967  3.765967   0.000     0.000000     0.000000
+62/10   entropy    11.386827   3.7675  3.678009  3.678009   0.000     0.000000     0.000000
+62/10   actual     11.386827   3.7675  3.793097  3.793097   0.000     0.000000     0.000000
+64/14   entropy    11.389710   3.7675  3.707433  3.707433   0.000     0.000000     0.000000
+64/14   actual     11.389710   3.7675  3.816309  3.816309   0.000     0.000000     0.000000
+
+>> r = checkAxialExitFit();
+All dimensions in mm. Free means no casing bound, with the internal sizing limits still active.
+54.2/0 skipped, no usable primary impeller exit.
+62/6 skipped, no usable primary impeller exit.
+62/8 skipped, no usable primary impeller exit.
+
+64/8   PR2 3.64437   Zimp 13
+  bounded   vanedDiffuser: no discharge geometry fits inside r4max = 74.69 mm.
+  free      r4 98.685   outer diameter 222.991   PR6 3.41276   M6 0.2031   alpha6 15.0 deg
+  beta3 33.85 deg   in 16-22 deg window 0   vane sizing 1   choked 0   marches complete 1   deswirl DF OK 1
+  r3 70.570   bend extent 12.810   bounded r4max 74.690   radial room 4.120
+
+62/10   PR2 3.67801   Zimp 14
+  bounded   vanedDiffuser: no discharge geometry fits inside r4max = 74.58 mm.
+  free      r4 97.862   outer diameter 221.574   PR6 3.44310   M6 0.2009   alpha6 15.0 deg
+  beta3 33.30 deg   in 16-22 deg window 0   vane sizing 1   choked 0   marches complete 1   deswirl DF OK 1
+  r3 70.556   bend extent 12.925   bounded r4max 74.575   radial room 4.019
+
+64/14   PR2 3.70743   Zimp 14
+  bounded   vanedDiffuser: no discharge geometry fits inside r4max = 74.57 mm.
+  free      r4 97.544   outer diameter 220.938   PR6 3.47074   M6 0.2000   alpha6 15.0 deg
+  beta3 33.05 deg   in 16-22 deg window 0   vane sizing 1   choked 0   marches complete 1   deswirl DF OK 1
+  r3 70.550   bend extent 12.926   bounded r4max 74.574   radial room 4.024
+
+git status after the run: 0 changed files

@@ -302,6 +302,7 @@ At fixed $N$, lower $\dot m$ from choke in steps. Stop at A's stall criteria (5-
 |---|---|---|
 | **2B-1 Sources** | A95 and A read on the page and compared, [15](15_Primary_Source_Verification.md), [19](19_Aungier_2000_Printed_Pages.md) | **done**, except the discharge state in (5-25), which the print leaves open |
 | **2B-2 Solver** | `impellerAnalysis.m`, opt-in, defaults untouched | **done** for the impeller, [21](21_Fixed_Impeller_Analysis.md): tests of 6.3 pass, baselines unchanged. Not run in native MATLAB |
+| **2B-2b Stage** | interface, vaneless reference, radial-to-axial exit on a fixed geometry: `stageAnalysis.m`, opt-in | **done**, [22](22_Impeller_to_Diffuser_Interface.md), [23](23_Radial_to_Axial_Exit.md). Not run in native MATLAB. Open: architecture of the exit system, your decision |
 | **2B-3 Subsonic data** | Eckardt impeller, inside A's range; blade thickness and test map still missing | prediction beside measurement, no constant changed |
 | **2B-4 Speed lines** | fixed geometry, impeller and vaneless diffuser | choke, stall and energy balance consistent |
 | **2B-5 Transonic data** | an impeller with inlet Mach number near 1.3 and full blades only | error stated; decision on a transonic extension |

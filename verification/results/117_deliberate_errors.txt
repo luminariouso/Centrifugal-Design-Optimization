@@ -1,0 +1,28 @@
+Deliberate errors in copies of the optional stage analysis (docs/22, docs/23), 1 January 2027, GNU Octave 8.4.0.
+Commit 9d82dec60536f83377d10672099cd957a64de369. One line of one file is changed in a copy, then testStageAnalysis runs.
+Every line: the error, the file, how many checks fail, the first of them.
+
+parasitic heat lost at the interface (stageAnalysis.m): 7 FAIL, first: 62/+8: primary NO EXIT STATE, sensitivity 3.018552
+mixing charged a second time by default (stageAnalysis.m): 15 FAIL, first: 62/+8: primary NO EXIT STATE, sensitivity 3.018552
+balance before the transfer taken on the full annulus (stageAnalysis.m): 1 FAIL, first: the same four values listed before and behind the transition: 0.90 kg/s, 436.839 K, 19.0531 m^2/s, 344.750 kPa
+pressure ratio given although the march stopped (stageAnalysis.m): 1 FAIL, first: pinch to 45 %: march incomplete, no pressure ratio
+pinch of the vaneless diffuser ignored (stageAnalysis.m): 5 FAIL, first: 62/+8: primary NO EXIT STATE, sensitivity 3.018552
+geometry sized for the sensitivity reading (exitGeometry.m): 9 FAIL, first: sizing of the assessment: diameter 222.991 mm, r3 70.570, r4 98.685 mm, beta3 33.85 deg, 14 vanes, sizing PR 3.41276
+throat minus a full nose thickness (exitGeometry.m): 9 FAIL, first: throat, camber length, middle angle against Python: 18.5876 mm, 50.4516 mm, 33.867 deg
+(9-29): K3 and K4 swapped (exitGeometry.m): 1 FAIL, first: camber line (9-22) to (9-29): both vane angles, end loading K3 and K4, wrap angle from the slope
+inlet of the vanes on the full annulus (vanedAnalysis.m): 7 FAIL, first: (5-62): Cr = sqrt(A3 sin(beta3)/Ath), 15.68 % above choke
+(5-64) with the vane angle instead of the flow angle (vanedAnalysis.m): 3 FAIL, first: (5-64) to (5-66): K + K0 = 0.4718 > 0.39, beyond stall
+(5-71): metal term inside the factor 0.8 (vanedAnalysis.m): 4 FAIL, first: (5-71) and, beyond stall, (5-73)
+(5-76): radii left out (vanedAnalysis.m): 4 FAIL, first: section 5.5, nothing fitted: mean +0.0050, rms 0.0492 in recovery (stored values)
+(5-78): 9 deg instead of 11 (vanedAnalysis.m): 1 FAIL, first: section 5.5, nothing fitted: mean +0.0077, rms 0.0490 in recovery (stored values)
+(5-82): wake mixed to the net area only (vanedAnalysis.m): 4 FAIL, first: section 5.5, nothing fitted: mean +0.0129, rms 0.0524 in recovery (stored values)
+(5-88): incidence term with the wrong sign (vanedAnalysis.m): 3 FAIL, first: independent Python, consistent gas: stage pressure ratio 3.29059 and 3.37074
+(5-15) as printed, 0.02 (cascadeAnalysis.m): 1 FAIL, first: (5-15) deviation and (5-17) incidence of minimum loss
+(5-17): incidence of minimum loss with the camber added (cascadeAnalysis.m): 6 FAIL, first: (5-15) deviation and (5-17) incidence of minimum loss
+angular momentum behind the gap on r2 (exitAnalysis.m): 7 FAIL, first: (5-64) to (5-66): K + K0 = 0.4718 > 0.39, beyond stall
+loss of the bend dropped (exitAnalysis.m): 4 FAIL, first: independent Python, consistent gas: stage pressure ratio 3.29059 and 3.37074
+
+19 of 19 noticed.
+
+An earlier version of "throat minus a full nose thickness" changed only the coarse search for the throat. The fine search overwrote it, so
+nothing changed in the result and nothing could be noticed. The list holds the same error in the fine search.

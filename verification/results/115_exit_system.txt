@@ -1,0 +1,176 @@
+
+1. WHERE THE VANE ANGLE beta3 COMES FROM. Degrees from the tangent. Primary reading (62/8: sensitivity reading, the primary has no exit state)
+   wheel                                                                      62/8         64/8        62/10        64/14   64/8 vaned
+   flow coefficient                                                          0.126        0.126        0.126        0.126        0.126
+   alpha2 he recommends ahead of vanes, (6-13)                              26.319       26.319       26.319       26.319       26.319
+   alpha2 of the sizing ((6-10) vaneless, (6-13) vaned)                     32.592       32.592       32.592       32.592       26.319
+   alpha2 of the analysed exit state, full annulus                          35.387       32.115       31.514       31.253       24.943
+   alpha3 at r3, full annulus, b3 = b2                                      33.614       30.602       30.053       29.809       24.035
+   beta3 of the existing sizing                                             37.107       33.845       33.296       33.053       26.281
+   incidence chosen by the sizing (throat estimated as W3 - t)               3.492        3.243        3.243        3.243        2.245
+   incidence by the same rule with the constructed throat                    1.500        1.500        1.750        1.750        1.000
+   shares of beta3 - 22
+   flow coefficient: (6-13) against the upper end of 16 to 22                +4.32        +4.32        +4.32        +4.32        +4.32
+   wheel made for a vaneless diffuser                                        +6.27        +6.27        +6.27        +6.27        +0.00
+   analysed exit state instead of the sizing state                           +2.80        -0.48        -1.08        -1.34        -1.38
+   vaneless gap                                                              -1.77        -1.51        -1.46        -1.44        -0.91
+   incidence that the 10 % choke margin needs                                +1.50        +1.50        +1.75        +1.75        +1.00
+   incidence added by the throat estimate                                    +1.99        +1.74        +1.49        +1.49        +1.25
+   sum                                                                      +15.11       +11.85       +11.30       +11.05        +4.28
+   flow coefficient at which (6-13) gives 22 deg: 0.0941. At the same mass flow and tip speed this is a wheel of 147 mm instead of 127 mm.
+
+2. ROOM FOR THE INCIDENCE. Radii, count and discharge angle of the sized vanes kept, beta3 varied. Incidence against the flow between the vanes
+   choke: Cr Ath = A* (5-62); choking loss ends at Cr Ath = 1.1 A* (5-32); stall: K + K0 = 0.39 (5-64) to (5-66)
+   wheel        reading   alpha3 net  M3     choke   loss ends   stall   room between the last two   as sized: beta3  incidence  K + K0  Cr Ath/A*
+   62/8         actual     34.81     0.785   -3.83    -0.00      -0.93    -0.92 deg                      37.11          +2.30      0.591   1.157  beyond stall
+   64/8         entropy    31.71     0.786   -3.39    +0.07      +0.58    +0.51 deg                      33.85          +2.13      0.472   1.156  beyond stall
+   64/8         actual     30.68     0.784   -3.36    -0.06      +0.77    +0.82 deg                      33.85          +3.16      0.515   1.192  beyond stall
+   62/10        entropy    31.24     0.784   -3.21    +0.19      +0.78    +0.59 deg                      33.30          +2.05      0.460   1.152  beyond stall
+   62/10        actual     30.29     0.783   -3.17    +0.08      +0.93    +0.86 deg                      33.30          +3.01      0.504   1.186  beyond stall
+   64/14        entropy    31.00     0.785   -3.19    +0.18      +0.84    +0.66 deg                      33.05          +2.05      0.457   1.153  beyond stall
+   64/14        actual     30.11     0.783   -3.15    +0.07      +0.98    +0.91 deg                      33.05          +2.94      0.497   1.185  beyond stall
+   64/8 vaned   entropy    25.24     0.747   -2.94    -0.45      +2.93    +3.37 deg                      26.28          +1.04      0.293   1.158
+   64/8 vaned   actual     24.68     0.748   -2.87    -0.45      +3.02    +3.47 deg                      26.28          +1.61      0.318   1.183
+   How firm the stall finding is, as sized. K + K0 with other readings, and the throat width at which the limit 0.39 is met, in parts of the constructed width
+   62/8         actual    as implemented 0.591; A3 as the full annulus 0.531; limit met at 0.925 of the throat; throat estimated by the sizing (0.910 of it) 0.352
+   64/8         entropy   as implemented 0.472; A3 as the full annulus 0.430; limit met at 0.961 of the throat; throat estimated by the sizing (0.915 of it) 0.298
+   64/8         actual    as implemented 0.515; A3 as the full annulus 0.470; limit met at 0.939 of the throat; throat estimated by the sizing (0.915 of it) 0.343
+   62/10        entropy   as implemented 0.460; A3 as the full annulus 0.417; limit met at 0.967 of the throat; throat estimated by the sizing (0.921 of it) 0.294
+   62/10        actual    as implemented 0.504; A3 as the full annulus 0.457; limit met at 0.946 of the throat; throat estimated by the sizing (0.921 of it) 0.339
+   64/14        entropy   as implemented 0.457; A3 as the full annulus 0.414; limit met at 0.969 of the throat; throat estimated by the sizing (0.920 of it) 0.291
+   64/14        actual    as implemented 0.497; A3 as the full annulus 0.451; limit met at 0.948 of the throat; throat estimated by the sizing (0.920 of it) 0.333
+   64/8 vaned   entropy   as implemented 0.293; A3 as the full annulus 0.264; limit met at 1.065 of the throat; throat estimated by the sizing (0.910 of it) 0.160
+   64/8 vaned   actual    as implemented 0.318; A3 as the full annulus 0.286; limit met at 1.049 of the throat; throat estimated by the sizing (0.910 of it) 0.187
+
+2b. INCIDENCE AND RESULT. Each line is sized by the existing routine for one fixed incidence, then analysed with section 5.5. Primary reading
+   wheel        i3 of the sizing   beta3   against net flow   Cr Ath/A* estimated, constructed   K + K0   vane loss   pressure ratio at 6
+   64/8          -0.50             30.10    -1.74             0.990   1.042                       0.243    0.1281     3.2990
+   64/8          +0.00             30.60    -1.22             1.006   1.058                       0.274    0.1132     3.3237
+   64/8          +0.50             31.10    -0.70             1.021   1.073                       0.304    0.1086     3.3349
+   64/8          +1.00             31.60    -0.18             1.037   1.088                       0.334    0.1057     3.3433
+   64/8          +1.50             32.10    +0.33             1.052   1.104                       0.365    0.1043     3.3496
+   64/8          +2.00             32.60    +0.85             1.067   1.119                       0.395    0.1098     3.3469   beyond stall
+   64/8          +2.50             33.10    +1.37             1.082   1.134                       0.426    0.1323     3.3229   beyond stall
+   64/8          +3.25             33.85    +2.14             1.105   1.157                       0.472    0.1629     3.2903   beyond stall
+   64/8          +4.00             34.60    +2.91             1.127   1.179                       0.519    0.1903     3.2613   beyond stall
+   64/8 vaned    -0.50             23.54    -1.84             0.988   1.039                       0.122    0.1498     3.4131
+   64/8 vaned    +0.00             24.04    -1.32             1.009   1.060                       0.152    0.1186     3.4561
+   64/8 vaned    +0.50             24.54    -0.79             1.029   1.082                       0.182    0.1111     3.4702
+   64/8 vaned    +1.00             25.04    -0.26             1.050   1.106                       0.220    0.1026     3.4847
+   64/8 vaned    +1.50             25.54    +0.26             1.071   1.127                       0.249    0.1044     3.4869
+   64/8 vaned    +2.00             26.04    +0.78             1.092   1.148                       0.279    0.1067     3.4881
+   64/8 vaned    +2.50             26.54    +1.31             1.112   1.169                       0.308    0.1095     3.4885
+   64/8 vaned    +3.25             27.29    +2.09             1.143   1.200                       0.351    0.1142     3.4879
+   64/8 vaned    +4.00             28.04    +2.87             1.174   1.231                       0.394    0.1224     3.4826   beyond stall
+
+3. WHAT SINGLE TERMS ARE WORTH. Wheel 64/8, primary reading, one fixed geometry. Stage pressure ratio at the combustor inlet
+   analysis as implemented                                                        3.2906   +0.00 %  vanes: loss 0.1626, recovery 0.465, K + K0 0.472
+   same geometry, rated by the existing sizing (chapter 9, Howell rows)           3.4119   +3.69 %  p04/P01 3.4912 against 3.3746
+   vane throat as the sizing estimates it, W3 - t, instead of the constructed one 3.3627   +2.19 %  vanes: loss 0.1044, K + K0 0.298
+   full annulus for A3 in (5-62) to (5-71)                                        3.3216   +0.94 %  vanes: loss 0.1403, K + K0 0.430
+   no off-design incidence loss (5-72), (5-73)                                    3.3634   +2.21 %  vanes: loss 0.1039, K + K0 0.472
+   no vane friction (5-67)                                                        3.4120   +3.69 %  vanes: loss 0.0645, K + K0 0.472
+   blockage loss with C4 instead of Cm4                                           3.2896   -0.03 %  vanes: loss 0.1634, K + K0 0.472
+   no blockage loss                                                               3.2910   +0.01 %  vanes: loss 0.1622, K + K0 0.472
+   0.02 in (5-85) as printed                                                      3.2903   -0.01 %  vanes: loss 0.1626, K + K0 0.472
+   no curvature loss in the bend (5-56)                                           3.3175   +0.82 %  
+   axial rows by Howell as in the sizing instead of (5-21)                        3.2819   -0.26 %  
+   axial rows without loss                                                        3.3091   +0.56 %  
+   wall friction constant k = 0.005 in gap and bend                               3.3242   +1.02 %  
+   wall friction constant k = 0.015 in gap and bend                               3.2585   -0.98 %  
+   axial rows: 82 vanes of 6.4 mm chord, Reynolds number 1.00e+05, stall margin X = +0.19 (stall at 1); 118 vanes of 6.4 mm chord, Reynolds number 7.38e+04, stall margin X = +0.13 (stall at 1)
+   blockage behind the bend that he charges to the next vanes, (5-90): 3.6 %. Neither the sizing nor the analysis contains it.
+   friction coefficient at the vane inlet: 0.01003 by k (1.8e5/Re)^0.2, 0.00436 by his pipe formula with the full width as diameter
+
+4. WHICH CRITERION SETS THE DIAMETER. 2 theta_c <= 11, L <= 1/3 (p. 172), K + K0 <= 0.39 (5-66), Cr Ath/A* >= 1.1 (5-32), b3 = b2 (6-14), vanes constructed
+   Outer gas-path diameter = 2 (r4 + bend). Bend: 2.0 b (6-30), 1.75 b, 1.5 b with b the passage width. Area ratio 1.4 is the smallest value his sizing tries (p. 122)
+
+   wheel 64/8, b2 6.41 mm, exit system as sized now: 223.0 mm
+   radial room in 175 mm: 24.0 mm outside the wheel; 6 % gap takes 3.8, the bend (6-30) 12.8, so 7.4 mm are left for the vanes. Sized now: 28.1 mm
+   limits                                                           smallest diameter in mm for area ratio 1.4 (1.2, 2.0)     at 175 mm, area ratio 1.2, most vanes allowed, flow along the vanes (6-27)
+   Aungier used up: r3/r2 1.06, Z 10 to 20, bend (6-30)              226 ( 203,  >268); without stall and choke  201 ( 190,  231)   r4/r3 1.105: the vanes do not overlap, no covered passage
+   same, bend with mean b/R 0.8 (p. 193)                             222 ( 200,  >265); without stall and choke  197 ( 187,  228)   r4/r3 1.130: the vanes do not overlap, no covered passage
+   C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)    >259 ( 203,  >259); without stall and choke  190 ( 181,  216)   r4/r3 1.165: 2 theta_c 6.1 deg, L 0.63
+   40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                    >265 ( >265,  >265); without stall and choke  184 ( 179,  198)   r4/r3 1.135: 2 theta_c 4.6 deg, L 0.50
+   each limit on its own, Aungier, area ratio 1.4: loading 201 mm, divergence 187 mm, stall with choke 226 mm; all together 226 mm
+   inside 175 mm with the loading limit ignored: highest stage pressure ratio of the analysis. Sized now, 223 mm: 3.291
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall ignored too      3.292: 19 vanes, area ratio of the metal 1.2
+         flow that results: L 0.34, 2 theta_c 5.0 deg, K + K0 0.41, Cr Ath/A* 1.05; the vanes take out 8 % of the angular momentum, recovery 0.25. Ahead of 115 + 130 axial vanes (diffusion factor 0.45 each) Mach 0.58 at 58 deg of swirl, behind them Mach 0.28
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall and choke kept   none
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall ignored too      3.282: 40 vanes, area ratio of the metal 1.4
+         flow that results: L 0.54, 2 theta_c 6.9 deg, K + K0 0.57, Cr Ath/A* 1.05; the vanes take out 28 % of the angular momentum, recovery 0.36. Ahead of 61 + 82 axial vanes (diffusion factor 0.45 each) Mach 0.48 at 53 deg of swirl, behind them Mach 0.28
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall and choke kept   none
+
+   wheel 62/10, b2 6.46 mm, exit system as sized now: 221.6 mm
+   radial room in 175 mm: 24.0 mm outside the wheel; 6 % gap takes 3.8, the bend (6-30) 12.9, so 7.3 mm are left for the vanes. Sized now: 27.3 mm
+   limits                                                           smallest diameter in mm for area ratio 1.4 (1.2, 2.0)     at 175 mm, area ratio 1.2, most vanes allowed, flow along the vanes (6-27)
+   Aungier used up: r3/r2 1.06, Z 10 to 20, bend (6-30)              218 ( 202,  >268); without stall and choke  200 ( 190,  229)   r4/r3 1.105: the vanes do not overlap, no covered passage
+   same, bend with mean b/R 0.8 (p. 193)                             214 ( 199,  >265); without stall and choke  197 ( 187,  226)   r4/r3 1.130: the vanes do not overlap, no covered passage
+   C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)    223 ( 196,  >259); without stall and choke  190 ( 181,  215)   r4/r3 1.165: 2 theta_c 6.0 deg, L 0.62
+   40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                    >266 ( >266,  >266); without stall and choke  184 ( 179,  197)   r4/r3 1.135: 2 theta_c 4.5 deg, L 0.50
+   each limit on its own, Aungier, area ratio 1.4: loading 200 mm, divergence 187 mm, stall with choke 210 mm; all together 218 mm
+   inside 175 mm with the loading limit ignored: highest stage pressure ratio of the analysis. Sized now, 222 mm: 3.333
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall ignored too      3.337: 19 vanes, area ratio of the metal 1.2
+         flow that results: L 0.36, 2 theta_c 4.8 deg, K + K0 0.39, Cr Ath/A* 1.05; the vanes take out 8 % of the angular momentum, recovery 0.26. Ahead of 120 + 136 axial vanes (diffusion factor 0.45 each) Mach 0.58 at 59 deg of swirl, behind them Mach 0.27
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall and choke kept   none
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall ignored too      3.322: 40 vanes, area ratio of the metal 1.5
+         flow that results: L 0.59, 2 theta_c 9.0 deg, K + K0 0.58, Cr Ath/A* 1.05; the vanes take out 34 % of the angular momentum, recovery 0.41. Ahead of 52 + 72 axial vanes (diffusion factor 0.45 each) Mach 0.45 at 51 deg of swirl, behind them Mach 0.27
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall and choke kept   none
+
+   wheel 64/14, b2 6.46 mm, exit system as sized now: 220.9 mm
+   radial room in 175 mm: 24.0 mm outside the wheel; 6 % gap takes 3.8, the bend (6-30) 12.9, so 7.3 mm are left for the vanes. Sized now: 27.0 mm
+   limits                                                           smallest diameter in mm for area ratio 1.4 (1.2, 2.0)     at 175 mm, area ratio 1.2, most vanes allowed, flow along the vanes (6-27)
+   Aungier used up: r3/r2 1.06, Z 10 to 20, bend (6-30)              217 ( 202,  >268); without stall and choke  200 ( 190,  228)   r4/r3 1.105: the vanes do not overlap, no covered passage
+   same, bend with mean b/R 0.8 (p. 193)                             214 ( 198,  >265); without stall and choke  197 ( 187,  225)   r4/r3 1.130: the vanes do not overlap, no covered passage
+   C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)    213 ( 195,  >259); without stall and choke  190 ( 181,  213)   r4/r3 1.165: 2 theta_c 5.9 deg, L 0.62
+   40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                    >266 ( >266,  >266); without stall and choke  184 ( 179,  197)   r4/r3 1.135: 2 theta_c 4.4 deg, L 0.50
+   each limit on its own, Aungier, area ratio 1.4: loading 200 mm, divergence 186 mm, stall with choke 207 mm; all together 217 mm
+   inside 175 mm with the loading limit ignored: highest stage pressure ratio of the analysis. Sized now, 221 mm: 3.362
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall ignored too      3.365: 19 vanes, area ratio of the metal 1.2
+         flow that results: L 0.36, 2 theta_c 4.8 deg, K + K0 0.39, Cr Ath/A* 1.05; the vanes take out 8 % of the angular momentum, recovery 0.26. Ahead of 123 + 139 axial vanes (diffusion factor 0.45 each) Mach 0.57 at 59 deg of swirl, behind them Mach 0.27
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall and choke kept   none
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall ignored too      3.350: 40 vanes, area ratio of the metal 1.5
+         flow that results: L 0.59, 2 theta_c 8.9 deg, K + K0 0.57, Cr Ath/A* 1.05; the vanes take out 34 % of the angular momentum, recovery 0.41. Ahead of 53 + 74 axial vanes (diffusion factor 0.45 each) Mach 0.45 at 52 deg of swirl, behind them Mach 0.27
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall and choke kept   none
+
+   wheel 64/8 vaned, b2 7.99 mm, exit system as sized now: 228.1 mm
+   radial room in 175 mm: 24.0 mm outside the wheel; 6 % gap takes 3.8, the bend (6-30) 16.0, so 4.2 mm are left for the vanes. Sized now: 28.1 mm
+   limits                                                           smallest diameter in mm for area ratio 1.4 (1.2, 2.0)     at 175 mm, area ratio 1.2, most vanes allowed, flow along the vanes (6-27)
+   Aungier used up: r3/r2 1.06, Z 10 to 20, bend (6-30)              206 ( 199,  220); without stall and choke  202 ( 194,  218)   r4/r3 1.060: the vanes do not overlap, no covered passage
+   same, bend with mean b/R 0.8 (p. 193)                             202 ( 195,  216); without stall and choke  198 ( 190,  214)   r4/r3 1.090: the vanes do not overlap, no covered passage
+   C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)    194 ( 188,  207); without stall and choke  191 ( 183,  204)   r4/r3 1.130: 2 theta_c 5.2 deg, L 0.75
+   40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                    188 ( 185,  >270); without stall and choke  185 ( 181,  194)   r4/r3 1.100: 2 theta_c 4.3 deg, L 0.64
+   each limit on its own, Aungier, area ratio 1.4: loading 202 mm, divergence 185 mm, stall with choke 185 mm; all together 206 mm
+   inside 175 mm with the loading limit ignored: highest stage pressure ratio of the analysis. Sized now, 228 mm: 3.489
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall ignored too      3.500: 23 vanes, area ratio of the metal 1.6
+         flow that results: L 0.79, 2 theta_c 12.7 deg, K + K0 0.39, Cr Ath/A* 1.06; the vanes take out 30 % of the angular momentum, recovery 0.47. Ahead of 87 + 114 axial vanes (diffusion factor 0.45 each) Mach 0.43 at 60 deg of swirl, behind them Mach 0.21
+      C&R used up: r3/r2 1.05, Z to 23 (p. 437), bend b/R 1 (p. 456)   stall and choke kept   3.464: 23 vanes, area ratio of the metal 1.3
+         flow that results: L 0.64, 2 theta_c 5.8 deg, K + K0 0.38, Cr Ath/A* 1.10; the vanes take out 18 % of the angular momentum, recovery 0.35. Ahead of 136 + 158 axial vanes (diffusion factor 0.45 each) Mach 0.49 at 63 deg of swirl, behind them Mach 0.21
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall ignored too      3.480: 40 vanes, area ratio of the metal 1.7
+         flow that results: L 0.73, 2 theta_c 11.6 deg, K + K0 0.40, Cr Ath/A* 1.04; the vanes take out 38 % of the angular momentum, recovery 0.49. Ahead of 62 + 87 axial vanes (diffusion factor 0.45 each) Mach 0.39 at 57 deg of swirl, behind them Mach 0.21
+      40 vanes as NASA HECC, r3/r2 1.077, bend b/R 1                   stall and choke kept   none
+
+5. CROSSOVER, FIRST ESTIMATE. Vanes from r3 = 1.06 r2 through the bend (mean b/R 0.8) into the axial annulus, outer diameter 175 mm. Discharge angle from the axial direction: 30 deg (Burger et al. 2019)
+   and 20 deg (limit of C&R p. 17). Limits L <= 1/3 and 2 theta_c <= 11 deg come from radial vanes; their use here is an assumption. Isentropic velocities, no performance
+   wheel         exit width   swirl   area ratio   Mach behind    shortest vane path, of it axial, in mm, for 12, 15, 18, 20 vanes
+   64/8          1.00 b2       30     2.10          0.282          72 (50)   58 (36)   48 (26)   43 (22)
+   64/8          1.00 b2       20     2.27          0.258          89 (67)   71 (50)   59 (38)   53 (32)
+   64/8          1.25 b2       20     2.82          0.205          127 (105)   101 (80)   84 (63)   76 (55)
+   62/10         1.00 b2       30     2.13          0.277          72 (51)   58 (36)   48 (27)   43 (22)
+   62/10         1.00 b2       20     2.31          0.253          89 (68)   72 (50)   60 (38)   54 (32)
+   62/10         1.25 b2       20     2.86          0.202          127 (106)   101 (80)   85 (63)   76 (55)
+   64/14         1.00 b2       30     2.15          0.275          73 (51)   58 (37)   48 (27)   44 (22)
+   64/14         1.00 b2       20     2.33          0.251          90 (68)   72 (50)   60 (38)   54 (32)
+   64/14         1.25 b2       20     2.88          0.200          127 (106)   102 (80)   85 (63)   76 (55)
+   64/8 vaned    1.00 b2       30     2.61          0.218          77 (55)   61 (39)   51 (29)   46 (24)
+   64/8 vaned    1.00 b2       20     2.83          0.200          93 (71)   75 (53)   62 (40)   56 (34)
+   64/8 vaned    1.25 b2       20     3.49          0.161          127 (106)   102 (80)   85 (63)   76 (55)
+
+6. TERMS OF SECTION 5.4 THAT THE EXISTING VANELESS DIFFUSER DOES NOT HAVE, evaluated on its own solution. Wheel 64/8, primary reading. An estimate, not his model
+   divergence parameter D/Dm, (5-50), (5-51): 0.62 to 1.04, above 1 on 6 % of the length. Diffusion loss (5-52), (5-53): coefficient 0.149, against 0.211 for the friction of the march
+   stage pressure ratio at station 5: 3.3242 as marched, about 3.0970 with this term
+   with the friction coefficient of his pipe formula (0.0045 to 0.0060, below) instead of the package: 3.4922 to 3.4471 without, about 3.2535 to 3.2115 with the diffusion term
+   area limit (5-54): largest (rb)/(rb)m 1.00. Never above 1, so (5-55) adds nothing
+   wall friction coefficient, tip: 0.00984 in the package (k = 0.010); his pipe formula 0.00435 with 2 delta = b, 0.00583 with the starting value (5-61), 2 delta/b = 0.29
+   wall friction coefficient, exit: 0.01137 in the package (k = 0.010); his pipe formula 0.00460 with 2 delta = b, 0.00611 with the starting value (5-61), 2 delta/b = 0.29
+   blockage B = 2 delta/(8 b), (5-58): at most 0.125; starting value 0.036

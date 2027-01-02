@@ -1,0 +1,32 @@
+1. INTERFACE AND STATION 5 (existing vaneless diffuser). con: cp = gamma R/(gamma - 1) downstream in both codes, so only the numerics differ
+   case         reading   Cm annulus  (diff)    PR5 Python   PR5 MATLAB   (diff)     MATLAB, package gas  (effect of cp = 1005)
+   62/8         actual    204.3007  (3e-16)   3.0177544    3.0177544  (4e-09)   3.018552  (+0.0264 %)
+   64/8         entropy   188.3311  (9e-16)   3.3241402    3.3241402  (4e-09)   3.325006  (+0.0260 %)
+   64/8         actual    182.6354  (2e-16)   3.4302405    3.4302405  (4e-09)   3.431127  (+0.0258 %)
+   62/10        entropy   184.5770  (0e+00)   3.3564095    3.3564095  (4e-09)   3.357275  (+0.0258 %)
+   62/10        actual    179.4266  (2e-16)   3.4565179    3.4565179  (4e-09)   3.457404  (+0.0256 %)
+   64/14        entropy   183.3334  (1e-16)   3.3817123    3.3817123  (4e-09)   3.382583  (+0.0258 %)
+   64/14        actual    178.5275  (8e-16)   3.4763133    3.4763132  (4e-09)   3.477204  (+0.0256 %)
+   64/8 vaned   entropy   140.1770  (0e+00)   3.4627241    3.4627241  (4e-09)   3.463494  (+0.0222 %)
+   64/8 vaned   actual    137.5375  (4e-16)   3.5362813    3.5362813  (4e-09)   3.537069  (+0.0223 %)
+
+2. SIZING OF THE EXIT SYSTEM (exitSystem.m), written again from its description. Package gas; the difference contains the 0.025 % of section 1
+   case         r3 mm    i3 deg   beta3    Z   r4 mm    diameter mm (diff)     PR6      (diff)    M6     rows
+   62/8         70.751  +3.50   37.11   15  102.180   230.209  (8e-05)   3.09869  (3e-04)  0.2137  359
+   64/8         70.570  +3.25   33.85   14  98.694   223.009  (8e-05)   3.41190  (3e-04)  0.2032  82+118
+   62/10        70.556  +3.25   33.30   15  97.871   221.592  (8e-05)   3.44224  (2e-04)  0.2009  83+119
+   64/14        70.550  +3.25   33.06   15  97.552   220.956  (8e-05)   3.46988  (2e-04)  0.2000  84+120
+   64/8 vaned   69.929  +2.25   26.29   15  98.073   228.122  (7e-05)   3.51298  (2e-04)  0.1541  95+136
+
+3. FIXED GEOMETRY, BOTH READINGS, consistent gas. Largest relative difference of throat, length, angles | of vane quantities | of states and pressures
+   62/8         actual   geometry 3e-09 | vanes 2e-08 | chain 3e-05    PR6 2.91782 (package gas 2.91852)  M6 0.2278
+   64/8         entropy  geometry 3e-09 | vanes 3e-08 | chain 8e-05    PR6 3.29059 (package gas 3.29127)  M6 0.2111
+   64/8         actual   geometry 3e-09 | vanes 2e-08 | chain 7e-05    PR6 3.37074 (package gas 3.37149)  M6 0.2062
+   62/10        entropy  geometry 8e-09 | vanes 7e-08 | chain 8e-05    PR6 3.33239 (package gas 3.33305)  M6 0.2079
+   62/10        actual   geometry 8e-09 | vanes 5e-08 | chain 7e-05    PR6 3.40711 (package gas 3.40784)  M6 0.2035
+   64/14        entropy  geometry 7e-09 | vanes 6e-08 | chain 8e-05    PR6 3.36097 (package gas 3.36164)  M6 0.2068
+   64/14        actual   geometry 7e-09 | vanes 5e-08 | chain 8e-05    PR6 3.43153 (package gas 3.43226)  M6 0.2027
+   64/8 vaned   entropy  geometry 8e-09 | vanes 4e-08 | chain 1e-04    PR6 3.48828 (package gas 3.48912)  M6 0.1552
+   64/8 vaned   actual   geometry 8e-09 | vanes 4e-08 | chain 1e-04    PR6 3.56544 (package gas 3.56629)  M6 0.1519
+
+   largest differences: annulus 8.9e-16, station 5 3.8e-09, geometry 8.1e-09, vanes 6.7e-08, chain 1.3e-04, sizing 2.5e-04

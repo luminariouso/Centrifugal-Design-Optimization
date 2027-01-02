@@ -1,0 +1,56 @@
+# GNU Octave 8.4.0, x86_64-pc-linux-gnu, commit 9d82dec60536f83377d10672099cd957a64de369, 2027-01-01 21:11:28, 27 s
+# testImpellerAnalysis();   full default options, no baseline update
+
+=== OPTIONAL IMPELLER ANALYSIS, AUNGIER (2000) ===
+
+[opt-in: nothing else in the package knows the analysis]
+  pass  no file outside the optional ones calls or mentions impellerAnalysis
+  pass  the configuration has no option for it
+
+[regression against the independent solution]
+  pass  62/+8: throat passes, 1.01289
+  pass  62/+8, entropy preserved: NO root, peak 0.99052 of the duty
+  pass  62/+8, actual state: root, PR 3.29147, peak 1.04959
+  pass  62/+8: the flag says that the answer depends on the reading
+  pass  62/+8 without choking loss: PR 3.77585 and 3.86564
+  pass  64/+8: PR 3.64437 and 3.76597
+  pass  64/+14: PR 3.70743 and 3.81631
+
+[two readings of (5-25)]
+  pass  entropy preserved: y = 1 - L, ds/R = -ln(1 - L);  actual: y = 1/(1 + L), ds/R = ln(1 + L)
+  pass  the actual state always gives less entropy and more pressure
+
+[conservation and limits]
+  pass  mass, rothalpy, Euler work, entropy from the end states: largest residual 1.1e-15
+  pass  zero coefficients: isentropic from the inlet total state, both readings identical
+  pass  the root lies below the peak, and a root exists exactly where the peak reaches the duty
+  pass  another search range gives the same root and peak
+  pass  a range without the peak stops with an error, not with a wrong answer
+
+[throat too small]
+  pass  reference inlet: throat screen fails, exit not evaluated, no numbers
+  pass  values that do not exist are reported as not evaluated, neither pass nor fail
+
+[inlet, throat and losses by hand, 64/+8]
+  pass  continuity on the net annulus of the generated blade
+  pass  (5-26) OMITTED: the same Cm1 at hub, mean and shroud
+  pass  (5-27): metal term outside the factor 0.8, weights 1:10:1 on the coefficients
+  pass  (5-32): X = 11 - 10 Cr Ath/A*; zero at 64/+14
+  pass  meridional length and camber length belong to the same mean streamline
+  pass  slip factor and exit area equal those of the design
+  pass  lambda = 1/(1 - B2), larger than the sizing value (6-5)
+  pass  eleven losses, none negative; their entropy adds up to the total
+
+[statements that must accompany a result]
+  pass  the omission of (5-26) is part of every result
+  pass  the discharge state is declared an interpretation
+  pass  pressure ratio 3.6 is marked as above the detailed validation
+  pass  the print names the missing root and the omission
+
+[refusals]
+  pass  covered impeller
+  pass  swirl at the inlet
+  pass  throat search ended at its limit
+  pass  incomplete design
+
+ALL TESTS PASSED

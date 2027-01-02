@@ -1,0 +1,56 @@
+old: 894f464342b606e741005128e1b62d247ff0d106, tracked files changed: 0
+new: 9d82dec60536f83377d10672099cd957a64de369, tracked files changed: 0
+
+1 THE SAME NAMED CONFIGURATION IN BOTH REVISIONS
+mode 1, legacy                                                   273 fields compared, 0 differ; options: 0 differ
+mode 3, legacy                                                   273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4                                                    273 fields compared, 0 differ; options: 0 differ
+mode 3, D1-D4                                                    273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4 + D5                                               273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4 + D6                                               273 fields compared, 0 differ; options: 0 differ
+mode 1, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 0 differ
+mode 3, D1-D4 + D6, D7                                           273 fields compared, 0 differ; options: 0 differ
+
+2 ORDINARY DEFAULTS AGAINST THE NAMED CONFIGURATION WITH THE SAME OPTIONS
+mode 1, ordinary defaults (old)  =  mode 1, D1-D4 (new)          273 fields compared, 0 differ; options: 0 differ
+mode 1, ordinary defaults (new)  =  mode 1, D1-D4 (old)          273 fields compared, 0 differ; options: 0 differ
+mode 3, ordinary defaults (old)  =  mode 3, D1-D4 (new)          273 fields compared, 0 differ; options: 0 differ
+mode 3, ordinary defaults (new)  =  mode 3, D1-D4 (old)          273 fields compared, 0 differ; options: 0 differ
+total of parts 1 and 2: 0 differing fields
+
+3 DELIBERATE DIFFERENCES OF THE DEFAULTS (not counted above)
+  no option differs
+mode 1, ordinary defaults: 0 of 273 fields differ
+  quantity                                  old          new
+  speed [rpm]                           80000.0      80000.0
+  blades                                     14           14
+  blade loading BL                       0.8521       0.8521
+  stage PR                               4.3254       4.3254
+  exit width [mm]                        5.5879       5.5879
+  exit blade angle [deg]                -29.046      -29.046
+  mean incidence, requested [deg]        +0.000       +0.000
+  mean incidence, generated [deg]        -1.893       -1.893
+  geometric margin [%]                   -14.53       -14.53
+  C_r A_th/A*, sizing angles             0.8385       0.8385
+  C_r A_th/A*, generated blade           0.8489       0.8489
+  eta_p stage                           0.83195      0.83195
+  eta_s stage                           0.79494      0.79494
+  status old: converged, physically infeasible | fails: impeller geometric throat passes the design flow
+  status new: converged, physically infeasible | fails: impeller geometric throat passes the design flow
+mode 3, ordinary defaults: 0 of 273 fields differ
+  quantity                                  old          new
+  speed [rpm]                           73576.2      73576.2
+  blades                                     13           13
+  blade loading BL                       0.8951       0.8951
+  stage PR                               3.6000       3.6000
+  exit width [mm]                        6.4053       6.4053
+  exit blade angle [deg]                -28.508      -28.508
+  mean incidence, requested [deg]        -0.000       -0.000
+  mean incidence, generated [deg]        -1.183       -1.183
+  geometric margin [%]                    -8.91        -8.91
+  C_r A_th/A*, sizing angles             0.9044       0.9044
+  C_r A_th/A*, generated blade           0.9076       0.9076
+  eta_p stage                           0.84211      0.84211
+  eta_s stage                           0.81185      0.81185
+  status old: converged, physically infeasible | fails: impeller geometric throat passes the design flow
+  status new: converged, physically infeasible | fails: impeller geometric throat passes the design flow
