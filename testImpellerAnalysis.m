@@ -21,10 +21,11 @@ near = @(x, y, tol) all(abs(x(:)./y(:) - 1) < tol);
 
 fprintf('\n[opt-in: nothing else in the package knows the analysis]\n');
 L = dir(fullfile(here, '*.m'));  hit = {};
+own = {'impellerAnalysis.m', 'testImpellerAnalysis.m', 'stageAnalysis.m', 'exitGeometry.m', 'exitAnalysis.m', 'vanedAnalysis.m', 'cascadeAnalysis.m', 'testStageAnalysis.m'};  % the optional files, docs/21 to 23
 for i = 1:numel(L)
-    if ~any(strcmp(L(i).name, {'impellerAnalysis.m', 'testImpellerAnalysis.m'})) && ~isempty(strfind(fileread(fullfile(here, L(i).name)), 'impellerAnalysis')), hit{end+1} = L(i).name; end %#ok<AGROW,STREMP>
+    if ~any(strcmp(L(i).name, own)) && ~isempty(strfind(fileread(fullfile(here, L(i).name)), 'impellerAnalysis')), hit{end+1} = L(i).name; end %#ok<AGROW,STREMP>
 end
-pass = check(pass, 'no other package file calls or mentions impellerAnalysis', isempty(hit));
+pass = check(pass, 'no file outside the optional ones calls or mentions impellerAnalysis', isempty(hit));
 pass = check(pass, 'the configuration has no option for it', ~isfield(D.a.cfg.opts, 'analysis') && ~isfield(D.a, 'analysis'));
 
 fprintf('\n[regression against the independent solution]\n');
